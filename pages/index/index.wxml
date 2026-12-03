@@ -1,5 +1,5 @@
 <!--index.wxml-->
-<view class="app">
+<view class="app {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}">
 
   <!-- 顶栏：名称 + 版本切换 -->
   <view class="header" style="{{headerStyle}}">
@@ -34,6 +34,18 @@
       </picker>
 
       <view class="cond-del" data-id="{{item.id}}" bindtap="removeCondition">✕</view>
+    </view>
+
+    <!-- 实时关键词搜索：法术名 / 英文名 / 职业 / 学派 / 描述 -->
+    <view class="search-row">
+      <view class="search-box {{keyword ? 'has-value' : ''}}">
+        <text class="search-icon">⌕</text>
+        <input class="search-input" type="text" value="{{keyword}}"
+               placeholder="搜索法术名 / 英文名 / 职业 / 学派 / 描述"
+               placeholder-class="search-ph" bindinput="onKeywordInput"
+               confirm-type="search" />
+        <view class="search-clear" wx:if="{{keyword}}" bindtap="onClearKeyword">✕</view>
+      </view>
     </view>
 
     <view class="filter-foot">

@@ -10,6 +10,52 @@
   overflow: hidden;
 }
 
+/* ---------- 横屏适配：高度吃紧，整体压低 ---------- */
+.app.is-land .header { padding-left: 24rpx; }
+.app.is-land .brand-title { font-size: 28rpx; }
+.app.is-land .brand-sub { font-size: 20rpx; }
+.app.is-land .seg-item { height: 44rpx; line-height: 44rpx; font-size: 22rpx; padding: 0 20rpx; }
+.app.is-land .filter { padding: 10rpx 16rpx 6rpx; margin-top: 4rpx; }
+.app.is-land .cond { margin-bottom: 8rpx; }
+.app.is-land .pick,
+.app.is-land .search-box,
+.app.is-land .cond-del { height: 58rpx; line-height: 58rpx; }
+.app.is-land .search-input { height: 56rpx; line-height: 56rpx; }
+.app.is-land .search-clear { height: 56rpx; line-height: 56rpx; }
+.app.is-land .toolbar { padding: 2rpx 34rpx 8rpx; }
+.app.is-land .thead { height: 54rpx; }
+.app.is-land .tr { height: 62rpx; }
+.app.is-land .sheet { max-height: 96vh; min-height: 320rpx; }
+.app.is-land .sheet-body { min-height: 260rpx; }
+
+/* ---------- 大屏（iPad/PC/手机横屏宽窗）：用 px 避免 rpx 被等比放大 ---------- */
+.app.is-wide .brand-title { font-size: 18px; }
+.app.is-wide .brand-sub { font-size: 12px; }
+.app.is-wide .seg { padding: 2px; }
+.app.is-wide .seg-item { height: 26px; line-height: 26px; font-size: 13px; padding: 0 14px; }
+.app.is-wide .filter { padding: 8px 12px 6px; margin-top: 4px; }
+.app.is-wide .cond { margin-bottom: 6px; }
+.app.is-wide .pick,
+.app.is-wide .search-box,
+.app.is-wide .cond-del { height: 34px; line-height: 34px; border-radius: 8px; }
+.app.is-wide .pick-text,
+.app.is-wide .search-input { font-size: 14px; height: 32px; line-height: 32px; }
+.app.is-wide .search-clear { height: 32px; line-height: 32px; }
+.app.is-wide .cond-del { font-size: 13px; }
+.app.is-wide .toolbar { padding: 2px 18px 8px; }
+.app.is-wide .total { font-size: 12px; }
+.app.is-wide .sort { font-size: 12px; }
+.app.is-wide .order { height: 24px; padding: 0 8px; }
+.app.is-wide .thead { height: 32px; }
+.app.is-wide .thead .c { font-size: 12px; }
+.app.is-wide .tr { height: 38px; }
+.app.is-wide .c { font-size: 13px; padding: 0 6px; }
+.app.is-wide .c-level { flex: 0 0 36px; }
+.app.is-wide .c-school { flex: 0 0 40px; }
+.app.is-wide .c-ritual { flex: 0 0 30px; font-size: 12px; }
+.app.is-wide .c-en { font-size: 12px; }
+.app.is-wide .sheet { max-height: 90vh; }
+
 /* ---------- 顶栏 ---------- */
 .header {
   display: flex;
@@ -122,6 +168,51 @@
   color: #A8BCCE;
 }
 
+/* 实时关键词搜索框：与条件选择器同高，但用实框+放大镜体现可输入 */
+.search-row {
+  margin-bottom: 12rpx;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 68rpx;
+  padding: 0 18rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #D9E7F5;
+  border-radius: 14rpx;
+  box-sizing: border-box;
+}
+.search-box.has-value {
+  border-color: #B9D4EC;
+  background: #FDFEFF;
+}
+.search-icon {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  color: #8AA4BC;
+  margin-right: 12rpx;
+  line-height: 1;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 66rpx;
+  line-height: 66rpx;
+  font-size: 26rpx;
+  color: #1F3B54;
+}
+.search-ph {
+  color: #9DB2C6;
+}
+.search-clear {
+  flex: 0 0 40rpx;
+  height: 66rpx;
+  line-height: 66rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #A8BCCE;
+}
+
 .filter-foot {
   display: flex;
   align-items: center;
@@ -197,7 +288,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin: 0 24rpx 20rpx;
+  margin: 0 24rpx calc(20rpx + env(safe-area-inset-bottom));
   background: #FFFFFF;
   border-radius: 22rpx;
   overflow: hidden;

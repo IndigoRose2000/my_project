@@ -99,6 +99,9 @@ Page({
   data: {
     edition: '2014',
     headerStyle: '',
+    keyword: '',
+    isLandscape: false,
+    isWide: false,
 
     conditions: [],
     maxConditions: MAX_COND,
@@ -124,7 +127,12 @@ Page({
     this.applyFilters()
   },
 
-  /** 自定义导航：避让状态栏与右上角胶囊按钮 */
+  /** 窗口尺寸/方向变化：重算导航与适配标记（横竖屏、大屏） */
+  onResize: function () {
+    this.computeNav()
+  },
+
+  /** 自定义导航：避让状态栏与右上角胶囊按钮，同时输出横竖屏/大屏标记 */
   computeNav: function () {
     var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
     var menu = wx.getMenuButtonBoundingClientRect ? wx.getMenuButtonBoundingClientRect() : null
@@ -132,9 +140,13 @@ Page({
     var navH = 44
     if (menu && menu.height) navH = (menu.top - statusBar) * 2 + menu.height
     var rightGap = menu && menu.left ? (info.windowWidth - menu.left + 8) : 16
+    var ww = info.windowWidth || 0
+    var wh = info.windowHeight || 0
     this.setData({
       headerStyle: 'padding-top:' + statusBar + 'px; height:' + (statusBar + navH) +
-        'px; padding-right:' + rightGap + 'px;'
+        'px; padding-right:' + rightGap + 'px;',
+      isLandscape: ww > wh,
+      isWide: ww >= 600
     })
   },
 
@@ -268,6 +280,7 @@ Page({
   buildQuery: function (rows) {
     var q = {
       edition: this.data.edition,
+      keyword: this.data.keyword || '',
       sort: this.data.sort,
       desc: this.data.desc,
       page: 1,
@@ -314,6 +327,23 @@ Page({
   toggleOrder: function () {
     this.setData({ desc: !this.data.desc })
     this.query(this.data.conditions)
+  },
+
+  /**
+   * 关键词搜索：每输入一个字或字母就立即重查。
+   * 匹配范围由 spellService 负责：法术名 / 英文名 / 职业 / 学派 / 描述等。
+   */
+  onKeywordInput: function (e) {
+    var v = e.detail.value || ''
+    if (v === this.data.keyword) return
+    this.setData({ keyword: v })
+    this.applyFilters()
+  },
+
+  onClearKeyword: function () {
+    if (!this.data.keyword) return
+    this.setData({ keyword: '' })
+    this.applyFilters()
   },
 
   /* ---------------- 详情 ---------------- */
