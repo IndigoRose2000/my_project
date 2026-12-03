@@ -1,0 +1,624 @@
+/* pages/index/index.wxss —— 淡蓝底、白卡片、浅描边，整体克制 */
+
+.app {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #E8F1FA;
+  overflow: hidden;
+}
+
+/* ---------- 顶栏 ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding-left: 32rpx;
+  flex-shrink: 0;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.brand-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #17324D;
+  letter-spacing: 0.2rpx;
+}
+.brand-sub {
+  font-size: 22rpx;
+  color: #5C7C99;
+  margin-left: 10rpx;
+}
+
+.seg {
+  display: flex;
+  background: #D8E7F5;
+  border-radius: 999rpx;
+  padding: 4rpx;
+  flex-shrink: 0;
+}
+.seg-item {
+  padding: 0 24rpx;
+  height: 50rpx;
+  line-height: 50rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: #4A6A87;
+}
+.seg-item.is-on {
+  background: #2F6FA8;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ---------- 筛选卡片 ---------- */
+.card {
+  margin: 0 24rpx 16rpx;
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  box-shadow: 0 4rpx 18rpx rgba(47, 111, 168, 0.07);
+  box-sizing: border-box;
+}
+.filter {
+  padding: 16rpx 20rpx 10rpx;
+  margin-top: 8rpx;
+}
+
+.cond {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.cond-pick {
+  flex: 1;
+  margin-right: 12rpx;
+  min-width: 0;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  height: 68rpx;
+  padding: 0 18rpx;
+  background: #F3F8FD;
+  border: 1rpx solid #E3EEF9;
+  border-radius: 14rpx;
+  box-sizing: border-box;
+}
+.pick.is-off {
+  background: #F8FBFE;
+  border-color: #EEF4FA;
+}
+.pick-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: #1F3B54;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pick.is-empty .pick-text {
+  color: #9DB2C6;
+}
+.caret {
+  font-size: 18rpx;
+  color: #8AA4BC;
+  margin-left: 8rpx;
+  flex-shrink: 0;
+}
+
+.cond-del {
+  flex: 0 0 46rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #A8BCCE;
+}
+
+.filter-foot {
+  display: flex;
+  align-items: center;
+}
+.add {
+  font-size: 24rpx;
+  color: #2F6FA8;
+  padding: 8rpx 4rpx;
+}
+.add.is-ghost {
+  color: #AEC1D2;
+}
+
+/* ---------- 排序栏 ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rpx 34rpx 14rpx;
+  flex-shrink: 0;
+}
+.total {
+  font-size: 24rpx;
+  color: #5C7C99;
+}
+.sort {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #2F6FA8;
+}
+.sort-label {
+  color: #8AA4BC;
+  margin-right: 8rpx;
+}
+.sort-value {
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+}
+.order {
+  display: flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 14rpx;
+  margin-left: 14rpx;
+  border-radius: 999rpx;
+  background: #E3EEF9;
+}
+.order-arrow {
+  font-size: 20rpx;
+  color: #2F6FA8;
+  margin-right: 4rpx;
+}
+.order-text {
+  font-size: 20rpx;
+  color: #2F6FA8;
+}
+.order.is-desc {
+  background: #2F6FA8;
+}
+.order.is-desc .order-arrow,
+.order.is-desc .order-text {
+  color: #FFFFFF;
+}
+
+/* ---------- 表格 ---------- */
+.table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 24rpx 20rpx;
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 18rpx rgba(47, 111, 168, 0.07);
+}
+
+.thead {
+  display: flex;
+  align-items: center;
+  height: 66rpx;
+  background: #EFF6FC;
+  border-bottom: 1rpx solid #E4EFF8;
+  flex-shrink: 0;
+}
+.thead .c {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #6E8AA4;
+}
+
+.tr {
+  display: flex;
+  align-items: center;
+  height: 78rpx;
+  border-bottom: 1rpx solid #F0F5FA;
+}
+.tr.is-on {
+  background: #E9F3FC;
+}
+
+.c {
+  box-sizing: border-box;
+  padding: 0 12rpx;
+  font-size: 24rpx;
+  color: #1F3B54;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.c-name {
+  flex: 1.15;
+  min-width: 0;
+}
+.c-level {
+  flex: 0 0 68rpx;
+  padding: 0 4rpx;
+  text-align: center;
+  color: #41627F;
+}
+.c-class {
+  flex: 1.55;
+  min-width: 0;
+  color: #41627F;
+}
+.c-school {
+  flex: 0 0 64rpx;
+  padding: 0 4rpx;
+  text-align: center;
+  color: #41627F;
+}
+.c-ritual {
+  flex: 0 0 52rpx;
+  padding: 0;
+  text-align: center;
+  font-size: 22rpx;
+}
+.c-ritual.is-yes {
+  color: #2F6FA8;
+  font-weight: 600;
+}
+.c-ritual.is-no {
+  color: #C3D2E0;
+}
+.c-en {
+  flex: 0.95;
+  min-width: 0;
+  font-size: 22rpx;
+  color: #6E8AA4;
+}
+
+.tbody {
+  flex: 1;
+  min-height: 0;
+}
+.empty {
+  padding: 96rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #9DB2C6;
+}
+.tail {
+  height: 12rpx;
+}
+
+/* ---------- 底部详情 ---------- */
+
+/* 高度随内容：少则不撑，多了才封顶到 86vh 让描述区滚动 */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86vh;
+  min-height: 420rpx;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -8rpx 40rpx rgba(23, 50, 77, 0.18);
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* 拖动过程中不要过渡，否则跟手会有延迟 */
+.sheet.is-drag {
+  transition: none;
+}
+
+.sheet-grip {
+  flex: 0 0 auto;
+  width: 56rpx;
+  height: 6rpx;
+  margin: 12rpx auto 0;
+  border-radius: 999rpx;
+  background: #D5E2EE;
+}
+
+/* 头部：标题簇 + 环位槽 + 关闭 */
+.sheet-head {
+  flex: 0 0 auto;
+  padding: 14rpx 28rpx 0;
+}
+.head-top {
+  display: flex;
+  align-items: stretch;
+}
+.titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sheet-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #17324D;
+  line-height: 1.3;
+}
+.sheet-en {
+  font-size: 21rpx;
+  color: #8AA4BC;
+  margin-top: 4rpx;
+  line-height: 1.4;
+}
+.tagline {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+.tag {
+  font-size: 19rpx;
+  color: #3A6E9C;
+  background: #EAF3FC;
+  border-radius: 999rpx;
+  padding: 3rpx 14rpx;
+  margin: 0 8rpx 6rpx 0;
+  line-height: 1.5;
+}
+.tag-accent {
+  background: #DCEBF9;
+  color: #2F6FA8;
+  font-weight: 600;
+}
+/* 职业：空心描边，和实心的学派 / 仪式区分开 */
+.tag-class {
+  background: transparent;
+  border: 1rpx solid #C4DAEE;
+  color: #3A6E9C;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 环位槽：竖直小格，后续换图标直接替换内容 */
+.lvslot {
+  flex: 0 0 76rpx;
+  min-height: 96rpx;
+  margin: 2rpx 10rpx 8rpx 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #EAF3FC;
+  border: 1rpx solid #D5E6F6;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+/* 换成图标后槽位不再显形，让图标自己承担轮廓 */
+.lvslot.is-icon {
+  background: transparent;
+  border-color: transparent;
+}
+.lv-img {
+  width: 58rpx;
+  height: 58rpx;
+}
+.lv-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2F6FA8;
+  letter-spacing: 1rpx;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.sheet-close {
+  flex: 0 0 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9DB2C6;
+  align-self: flex-start;
+  margin-top: -4rpx;
+}
+.is-tap {
+  opacity: 0.45;
+}
+
+/* 四格速览 */
+.stats {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 18rpx;
+  padding: 14rpx 0;
+  background: #F4F9FD;
+  border: 1rpx solid #E6F0F9;
+  border-radius: 14rpx;
+}
+.stat {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0 12rpx;
+  display: flex;
+  flex-direction: column;
+}
+.stat-line {
+  position: absolute;
+  right: 0;
+  top: 4rpx;
+  bottom: 4rpx;
+  width: 1rpx;
+  background: #E1EDF8;
+}
+.stat-k {
+  font-size: 19rpx;
+  color: #8AA4BC;
+  line-height: 1.4;
+}
+/* 默认两行：「专注，至多 10 分钟」「自身（10 尺半径半球状）」这类值放不进一行 */
+.stat-v {
+  font-size: 22rpx;
+  color: #1F3B54;
+  margin-top: 5rpx;
+  line-height: 1.4;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* 成分这类放不下的格子向下延伸，整个速览条随之变高 */
+.stat-v.clamp3 {
+  -webkit-line-clamp: 3;
+}
+.stat-v.clamp4 {
+  -webkit-line-clamp: 4;
+}
+.stat-v.clamp5 {
+  -webkit-line-clamp: 5;
+}
+/* 括号内的备注（材料说明、施法触发条件）再降一号，先靠字号省空间 */
+.comp-note {
+  font-size: 17rpx;
+  color: #5F7D96;
+  line-height: 1.55;
+}
+
+/* 主体：圆角大框，插图铺底 */
+.sheet-body {
+  position: relative;
+  /* 内容少时按内容高度，内容多时被压缩到剩余空间，描述区才滚得动 */
+  flex: 1 1 auto;
+  /* 描述区是主体：不低于头部（标题 + 四格最高约 400rpx），保证上下各占一半 */
+  min-height: 400rpx;
+  display: flex;
+  margin: 18rpx 28rpx 0;
+  background: #F7FBFD;
+  border: 1rpx solid #E4EFF8;
+  border-radius: 22rpx;
+  overflow: hidden;
+}
+.art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 浅色遮罩：有插图时保证正文可读，插图仍能透出来 */
+.art-veil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(247, 251, 253, 0.6);
+}
+.body-cols {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  height: 100%;
+}
+
+.desc-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.desc-inner {
+  padding: 22rpx 24rpx 30rpx 24rpx;
+}
+.desc {
+  font-size: 25rpx;
+  line-height: 1.9;
+  color: #2B4257;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* 有插图时给正文一层白色柔光，插图偏深也读得清 */
+.is-art .desc {
+  text-shadow: 0 0 8rpx rgba(255, 255, 255, 0.9);
+}
+
+/* 右侧数据卡：高度随内容，顶到框高才裁 */
+.side-wrap {
+  flex: 0 0 196rpx;
+  margin: 16rpx 16rpx 16rpx 0;
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+  max-height: 100%;
+}
+.side {
+  flex: 1;
+  max-height: 100%;
+  padding: 16rpx 14rpx 2rpx;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1rpx solid #E4EFF8;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.side-item {
+  margin-bottom: 14rpx;
+}
+.side-k {
+  font-size: 18rpx;
+  color: #8AA4BC;
+  line-height: 1.4;
+}
+.side-v {
+  display: block;
+  font-size: 21rpx;
+  color: #1F3B54;
+  margin-top: 4rpx;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* 底部补充条：升环 / 升级提升 */
+.sheet-foot {
+  flex-shrink: 0;
+  margin: 16rpx 28rpx 24rpx;
+  padding: 14rpx 18rpx;
+  background: #F4F9FD;
+  border: 1rpx solid #E6F0F9;
+  border-radius: 16rpx;
+  max-height: 200rpx;
+  overflow: hidden;
+}
+.foot-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 8rpx;
+}
+.foot-k {
+  flex: 0 0 auto;
+  font-size: 19rpx;
+  color: #2F6FA8;
+  background: #DCEBF9;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+  margin-right: 12rpx;
+  line-height: 1.5;
+}
+.foot-v {
+  flex: 1;
+  min-width: 0;
+  font-size: 21rpx;
+  color: #3A6E9C;
+  line-height: 1.65;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}

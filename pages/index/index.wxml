@@ -1,0 +1,168 @@
+<!--index.wxml-->
+<view class="app">
+
+  <!-- 顶栏：名称 + 版本切换 -->
+  <view class="header" style="{{headerStyle}}">
+    <view class="brand">
+      <text class="brand-title">DND5e/5.5e</text>
+      <text class="brand-sub">法表查询</text>
+    </view>
+    <view class="seg">
+      <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
+      <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
+    </view>
+  </view>
+
+  <!-- 筛选条件 -->
+  <view class="card filter">
+    <view class="cond" wx:for="{{conditions}}" wx:key="id">
+      <picker class="cond-pick" mode="selector" range="{{item.categoryLabels}}"
+              value="{{item.categoryIndex}}" data-id="{{item.id}}" bindchange="onCategoryChange">
+        <view class="pick {{item.categoryPicked ? '' : 'is-empty'}}">
+          <text class="pick-text">{{item.categoryLabel}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+
+      <picker class="cond-pick" mode="selector" range="{{item.valueLabels}}"
+              value="{{item.valueIndex}}" data-id="{{item.id}}" bindchange="onValueChange"
+              disabled="{{!item.categoryPicked}}">
+        <view class="pick {{item.valuePicked ? '' : 'is-empty'}} {{item.categoryPicked ? '' : 'is-off'}}">
+          <text class="pick-text">{{item.valueLabel}}</text>
+          <text class="caret" wx:if="{{item.categoryPicked}}">▾</text>
+        </view>
+      </picker>
+
+      <view class="cond-del" data-id="{{item.id}}" bindtap="removeCondition">✕</view>
+    </view>
+
+    <view class="filter-foot">
+      <view class="add" wx:if="{{addable}}" bindtap="addCondition">＋ 添加条件</view>
+      <view class="add is-ghost" wx:else>已达 3 个条件上限</view>
+    </view>
+  </view>
+
+  <!-- 排序 -->
+  <view class="toolbar">
+    <text class="total">共 {{total}} 条</text>
+    <view class="tools">
+      <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
+        <view class="sort">
+          <text class="sort-label">排序</text>
+          <text class="sort-value">{{sortOptions[sortIndex]}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+      <view class="order {{desc ? 'is-desc' : ''}}" bindtap="toggleOrder">
+        <text class="order-arrow">{{desc ? '↓' : '↑'}}</text>
+        <text class="order-text">{{desc ? '倒序' : '正序'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表格 -->
+  <view class="table">
+    <view class="thead">
+      <view class="c c-name">法术名称</view>
+      <view class="c c-level">环位</view>
+      <view class="c c-class">职业</view>
+      <view class="c c-school">学派</view>
+      <view class="c c-ritual">仪式</view>
+      <view class="c c-en">英文名</view>
+    </view>
+
+    <scroll-view class="tbody" scroll-y show-scrollbar="{{false}}">
+      <view class="tr {{selectedId === item.id ? 'is-on' : ''}}"
+            wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onRowTap">
+        <view class="c c-name">{{item.name}}</view>
+        <view class="c c-level">{{item.levelLabel}}</view>
+        <view class="c c-class">{{item.classes}}</view>
+        <view class="c c-school">{{item.school}}</view>
+        <view class="c c-ritual {{item.isRitual ? 'is-yes' : 'is-no'}}">{{item.isRitual ? '是' : '否'}}</view>
+        <view class="c c-en">{{item.nameEn}}</view>
+      </view>
+
+      <view class="empty" wx:if="{{!list.length}}">没有符合条件的法术</view>
+      <view class="tail" wx:if="{{list.length}}"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部详情：高度随内容，超出才封顶 -->
+  <view class="sheet {{dragging ? 'is-drag' : ''}}"
+        style="transform: translateY({{dragY}}px);"
+        wx:if="{{detail}}">
+
+    <view class="sheet-grip"></view>
+
+    <!-- 头部：标题簇 + 环位槽 + 关闭；下拉收起的手势区 -->
+    <view class="sheet-head"
+          bindtouchstart="onSheetTouchStart"
+          bindtouchmove="onSheetTouchMove"
+          bindtouchend="onSheetTouchEnd"
+          bindtouchcancel="onSheetTouchEnd">
+      <view class="head-top">
+        <view class="titles">
+          <text class="sheet-name">{{detail.name}}</text>
+          <text class="sheet-en">{{detail.nameEn}}</text>
+          <view class="tagline">
+            <text class="tag" wx:if="{{detail.school}}">{{detail.school}}</text>
+            <text class="tag tag-class" wx:if="{{detail.classes}}">{{detail.classes}}</text>
+            <text class="tag tag-accent" wx:if="{{detail.isRitual}}">仪式</text>
+            <text class="tag tag-accent" wx:if="{{detail.isConcentration}}">专注</text>
+          </view>
+        </view>
+
+        <!-- 环位槽：配了图标就用图标，没配自动回退文字 -->
+        <view class="lvslot {{detail.levelIcon ? 'is-icon' : ''}}">
+          <image class="lv-img" wx:if="{{detail.levelIcon}}" src="{{detail.levelIcon}}" mode="aspectFit" />
+          <text class="lv-text" wx:else>{{detail.levelLabel}}</text>
+        </view>
+
+        <view class="sheet-close" bindtap="closeDetail" hover-class="is-tap">✕</view>
+      </view>
+
+      <!-- 四格速览 -->
+      <view class="stats" wx:if="{{detail.stats.length}}">
+        <view class="stat" wx:for="{{detail.stats}}" wx:key="key" style="flex:{{item.flex}}">
+          <text class="stat-k">{{item.k}}</text>
+          <view class="stat-v {{item.clamp}}"><text>{{item.main}}<text class="comp-note" wx:if="{{item.note}}">{{item.note}}</text></text></view>
+          <view class="stat-line" wx:if="{{index < detail.stats.length - 1}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 主体：背景插图通道 + 描述 + 右侧数据卡 -->
+    <view class="sheet-body {{detail.art ? 'is-art' : ''}}">
+      <image class="art" wx:if="{{detail.art}}" src="{{detail.art}}" mode="aspectFill" />
+      <view class="art-veil" wx:if="{{detail.art}}"></view>
+
+      <view class="body-cols">
+        <scroll-view class="desc-scroll" scroll-y show-scrollbar="{{false}}">
+          <view class="desc-inner">
+            <text class="desc" user-select>{{detail.desc}}</text>
+          </view>
+        </scroll-view>
+
+        <!-- 右侧数据卡：高度随内容，顶到框高才裁 -->
+        <view class="side-wrap" wx:if="{{detail.side.length}}">
+          <view class="side">
+            <view class="side-item" wx:for="{{detail.side}}" wx:key="key">
+              <text class="side-k">{{item.k}}</text>
+              <text class="side-v">{{item.v}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部：升环 / 升级提升 -->
+    <view class="sheet-foot" wx:if="{{detail.foot.length}}">
+      <view class="foot-row" wx:for="{{detail.foot}}" wx:key="key">
+        <text class="foot-k">{{item.label}}</text>
+        <text class="foot-v">{{item.value}}</text>
+      </view>
+    </view>
+
+  </view>
+
+</view>

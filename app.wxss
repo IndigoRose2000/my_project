@@ -1,0 +1,7 @@
+/**app.wxss**/
+page {
+  background: #E8F1FA;
+  color: #1B2B3A;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
