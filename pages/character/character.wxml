@@ -1,0 +1,95 @@
+<!--pages/character/character.wxml-->
+<view class="char {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
+  <!-- 顶部建卡预览 -->
+  <view class="preview">
+    <view class="pv-top">
+      <view class="back" bindtap="goBack">‹</view>
+      <text class="pv-title">建卡预览</text>
+      <view class="level-badge">LV {{level}}</view>
+    </view>
+
+    <view class="pv-main">
+      <input class="name-input" type="text" value="{{name}}" bindinput="onName"
+             placeholder="输入冒险者名字" placeholder-class="name-ph" />
+      <picker mode="selector" range="{{levelRange}}" value="{{levelIndex}}" bindchange="onLevelChange">
+        <view class="lv-pick">等级 {{level}} <text class="caret">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="pv-chips" wx:if="{{chips.length}}">
+      <view class="chip" wx:for="{{chips}}" wx:key="label">
+        <text class="chip-k">{{item.label}}</text>
+        <text class="chip-v">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="pv-abilities">
+      <view class="ab" wx:for="{{abilities}}" wx:key="key">
+        <text class="ab-k">{{item.short}}</text>
+        <text class="ab-v">{{item.value}}</text>
+        <text class="ab-m">{{item.mod}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主体：左侧类目 + 右侧选项 -->
+  <view class="builder">
+    <scroll-view class="sidebar" scroll-y show-scrollbar="{{false}}">
+      <view class="side-title">创建步骤</view>
+      <view class="cat {{activeCat === item.key ? 'is-on' : ''}}"
+            wx:for="{{categories}}" wx:key="key"
+            data-key="{{item.key}}" bindtap="switchCat">
+        <text class="cat-icon">{{item.icon}}</text>
+        <text class="cat-label">{{item.label}}</text>
+        <text class="cat-arrow" wx:if="{{activeCat === item.key}}">›</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="content" scroll-y scroll-top="{{scrollTop}}" bindscroll="onScroll"
+                 show-scrollbar="{{false}}">
+      <view class="content-head">
+        <text class="ch-title">{{activeLabel}}</text>
+        <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">剩余 {{remainingPoints}} 点</text>
+      </view>
+
+      <view class="spell-search" wx:if="{{activeCat === 'spell'}}">
+        <input type="text" value="{{spellQuery}}" bindinput="onSpellSearch"
+               placeholder="搜索法术名 / 英文名" placeholder-class="sp-ph" />
+      </view>
+
+      <block wx:if="{{activeCat === 'ability'}}">
+        <view class="opt-row ability-row" wx:for="{{abilities}}" wx:key="key">
+          <view class="ab-info">
+            <text class="ab-name">{{item.label}}</text>
+            <text class="ab-sub">{{item.short}} · 调整值 {{item.mod}}</text>
+          </view>
+          <view class="ab-ctrl">
+            <view class="ab-btn" data-key="{{item.key}}" data-delta="-1" bindtap="onAbilityDelta">−</view>
+            <text class="ab-val">{{item.value}}</text>
+            <view class="ab-btn" data-key="{{item.key}}" data-delta="1" bindtap="onAbilityDelta">＋</view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="opt-row {{item.selected ? 'is-on' : ''}} {{item.disabled ? 'is-off' : ''}}"
+              wx:for="{{rows}}" wx:key="name"
+              data-name="{{item.name}}" bindtap="toggleOption">
+          <view class="opt-main">
+            <text class="opt-name">{{item.name}}</text>
+            <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="opt-check" wx:if="{{item.selected}}">✓</text>
+        </view>
+        <view class="empty" wx:if="{{!rows.length}}">暂无可选项</view>
+      </block>
+
+      <view class="content-tail"></view>
+    </scroll-view>
+  </view>
+
+  <view class="to-top" wx:if="{{showTop}}" bindtap="backToTop">
+    <text class="to-top-arrow">↑</text>
+    <text class="to-top-label">顶端</text>
+  </view>
+</view>

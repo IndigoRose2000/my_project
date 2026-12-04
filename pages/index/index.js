@@ -127,6 +127,13 @@ Page({
     this.applyFilters()
   },
 
+  /** 返回主页：有上级页面就返回，否则直接跳转主页 */
+  goBack: function () {
+    var pages = getCurrentPages()
+    if (pages.length > 1) wx.navigateBack()
+    else wx.redirectTo({ url: '/pages/home/home' })
+  },
+
   /** 窗口尺寸/方向变化：重算导航与适配标记（横竖屏、大屏） */
   onResize: function () {
     this.computeNav()

@@ -3,9 +3,12 @@
 
   <!-- 顶栏：名称 + 版本切换 -->
   <view class="header" style="{{headerStyle}}">
-    <view class="brand">
-      <text class="brand-title">DND5e/5.5e</text>
-      <text class="brand-sub">法表查询</text>
+    <view class="head-left">
+      <view class="back-home" bindtap="goBack">‹</view>
+      <view class="brand">
+        <text class="brand-title">DND5e/5.5e</text>
+        <text class="brand-sub">法表查询</text>
+      </view>
     </view>
     <view class="seg">
       <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>

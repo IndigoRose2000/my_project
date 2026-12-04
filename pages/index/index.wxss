@@ -65,6 +65,20 @@
   padding-left: 32rpx;
   flex-shrink: 0;
 }
+.head-left {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.back-home {
+  flex: 0 0 40rpx;
+  height: 44rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 38rpx;
+  color: #2F6FA8;
+  margin-right: 8rpx;
+}
 .brand {
   display: flex;
   align-items: baseline;

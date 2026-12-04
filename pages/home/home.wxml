@@ -1,0 +1,33 @@
+<!--pages/home/home.wxml-->
+<view class="home {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
+  <view class="glow"></view>
+
+  <view class="hero">
+    <view class="crest">✦</view>
+    <view class="title">DND5e/5.5e辅助工具</view>
+    <view class="subtitle">Character &amp; Spell Companion</view>
+    <view class="divider"><text class="diamond">◆</text></view>
+  </view>
+
+  <view class="actions">
+    <view class="big-btn character" bindtap="goCharacter" hover-class="is-tap">
+      <view class="btn-icon">⚔</view>
+      <view class="btn-text">
+        <view class="btn-label">人物建卡</view>
+        <view class="btn-desc">种族 · 职业 · 子职 · 专长 · 法术</view>
+      </view>
+      <view class="btn-arrow">›</view>
+    </view>
+
+    <view class="big-btn spells" bindtap="goSpells" hover-class="is-tap">
+      <view class="btn-icon">✦</view>
+      <view class="btn-text">
+        <view class="btn-label">法术查询</view>
+        <view class="btn-desc">5e / 5.5e 法表检索与两版对比</view>
+      </view>
+      <view class="btn-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="foot">为你的下一次冒险做好准备</view>
+</view>
