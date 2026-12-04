@@ -2,7 +2,8 @@
   "pages": [
     "pages/home/home",
     "pages/index/index",
-    "pages/character/character"
+    "pages/character/character",
+    "pages/character-detail/character-detail"
   ],
   "window": {
     "navigationBarTextStyle": "black",

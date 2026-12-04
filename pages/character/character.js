@@ -1,18 +1,24 @@
 // 人物建卡页：博德之门风格的类目 / 选项式建卡界面（静态数据，不依赖云服务）
-// 数据来源：data/characterData.js（由 reference_data 的 DND2014 职业特点 / 种族指南提取）
+// 数据来源：data/characterData.js（职业特点 / 种族指南）、data/skillFeatData.js（技能专长）
 var svc = require('../../services/spellService')
 var CHAR = require('../../data/characterData')
+var SKF = require('../../data/skillFeatData')
 var app = getApp()
 
+// 类目顺序：属性在前，其次种族
 var CATEGORIES = [
+  { key: 'ability', label: '属性', icon: '◉' },
   { key: 'race', label: '种族', icon: '◈' },
   { key: 'class', label: '职业', icon: '⚔' },
   { key: 'background', label: '背景', icon: '✦' },
   { key: 'subclass', label: '子职', icon: '❖' },
   { key: 'feat', label: '专长', icon: '✧' },
-  { key: 'spell', label: '法术', icon: '✵' },
-  { key: 'ability', label: '属性', icon: '◉' }
+  { key: 'spell', label: '法术', icon: '✵' }
 ]
+
+// 属性：最低 8，最高 30（不设点数购买扣费）
+var ABILITY_MIN = 8
+var ABILITY_MAX = 30
 
 // 种族：直接用参考数据
 var RACES = CHAR.races.map(function (r) {
@@ -33,35 +39,25 @@ var CLASSES = CHAR.classes.map(function (c) {
   return { name: c.name, desc: attrs.join(' · '), data: c }
 })
 
-var BACKGROUNDS = [
-  { name: '学徒', desc: '在导师身边习得技艺的年轻学习者' },
-  { name: '艺人', desc: '以表演取悦观众的街头艺人' },
-  { name: '罪犯', desc: '在阴影中求生的不法之徒' },
-  { name: '平民英雄', desc: '身处平凡却做出不凡之举' },
-  { name: '贵族', desc: '生于权势与礼仪之家' },
-  { name: '隐士', desc: '远离尘世的沉思者' },
-  { name: '士兵', desc: '经历过战火的职业军人' },
-  { name: '水手', desc: '在风浪中讨生活的航海者' },
-  { name: '学者', desc: '埋首书卷的知识追寻者' },
-  { name: '矿工', desc: '在地下深处挖掘宝藏的劳工' }
-]
+// 背景：用技能专长数据（含熟练技能）
+var BACKGROUNDS = SKF.backgrounds.map(function (b) {
+  var skillNames = b.skills.map(function (k) {
+    var s = SKF.skills.filter(function (x) { return x.key === k })[0]
+    return s ? s.name : k
+  })
+  return { name: b.name, desc: '熟练：' + skillNames.join('、') + (b.desc ? ' · ' + b.desc : '') }
+})
 
-var FEATS = [
-  { name: '警觉', desc: '先攻获得加成，不会被突袭' },
-  { name: '坚韧', desc: '生命值上限提升，疾病抗性' },
-  { name: '幸运', desc: '重掷不满意的骰点' },
-  { name: '魔法启蒙', desc: '习得两个戏法与一个 1 环法术' },
-  { name: '神射手', desc: '远程攻击更为精准致命' },
-  { name: '双手战士', desc: '双手武器的强力打击' },
-  { name: '洞察', desc: '看穿对手的意图与破绽' },
-  { name: '研究员', desc: '在图书馆与调查中如鱼得水' },
-  { name: '精灵之血', desc: '获得黑暗视觉与精灵抗性' },
-  { name: '异地之才', desc: '掌握一门额外语言与工具' }
-]
-
-// 标准点数购买：8=0 / 9=1 / 10=2 / 11=3 / 12=4 / 13=5 / 14=7 / 15=9
-var ABILITY_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 }
-var POINT_BUDGET = 27
+// 专长：用技能专长数据（含前置条件、推荐职业）
+var FEATS = SKF.feats.map(function (f) {
+  var src = SKF.featSource[f.name]
+  var from = src && src.from ? (src.from.indexOf('*') > -1 ? '' : src.from.join('、')) : ''
+  var parts = []
+  if (f.prereq) parts.push('前置：' + f.prereq)
+  if (f.attrBonus) parts.push(f.attrBonus)
+  var desc = f.desc + (from ? '　推荐：' + from : '')
+  return { name: f.name, desc: desc, prereq: f.prereq, attrBonus: f.attrBonus }
+})
 
 function abilityModifier(v) {
   var m = Math.floor((v - 10) / 2)
@@ -70,25 +66,15 @@ function abilityModifier(v) {
 
 /* ------------------------------------------------------------------ *
  * 法术环位解锁规则（按职业 + 等级）
- *   - 全施法者（法师/牧师/德鲁伊/术士/吟游诗人/魔契师）：戏法 1 级、1 环 1 级、
- *     2 环 3 级、3 环 5 级、4 环 7 级、5 环 9 级、6 环 11 级、7 环 13 级、
- *     8 环 15 级、9 环 17 级
- *   - 半施法者（圣武士/游侠/奇械师）：1 环 2 级、2 环 5 级、3 环 9 级、
- *     4 环 13 级、5 环 17 级
- *   - 非施法职业：无法术可选
  * ------------------------------------------------------------------ */
-
-// 各职业首次获得对应环位法术位的等级（0 = 戏法）
 var FULL_CASTER_LEVEL = { 0: 1, 1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17 }
 var HALF_CASTER_LEVEL = { 1: 2, 2: 5, 3: 9, 4: 13, 5: 17 }
+// 1/3 施法者（奥法骑士、诡术师）：1 环 3 级、2 环 7 级、3 环 13 级、4 环 19 级
+var THIRD_CASTER_LEVEL = { 1: 3, 2: 7, 3: 13, 4: 19 }
 
-// 法术数据中的职业名 -> 施法节奏类型
 var HALF_CASTERS = { '圣武士': true, '游侠': true, '奇械师': true }
-
-// 法术数据中实际出现的职业名（用于按职业过滤法术）
 var SPELL_CLASS_NAMES = ['牧师', '魔契师', '法师', '吟游诗人', '术士', '德鲁伊', '奇械师', '游侠', '圣武士']
 
-// 建卡职业名 -> 法术数据职业名 的映射
 var CLASS_TO_SPELL_CLASS = {
   '魔契师（邪术师）': '魔契师',
   '魔契师': '魔契师'
@@ -135,12 +121,11 @@ Page({
     levelIndex: 0,
 
     categories: CATEGORIES,
-    activeCat: 'race',
-    activeLabel: '种族',
+    activeCat: 'ability',
+    activeLabel: '属性',
     rows: [],
     spellQuery: '',
     spellOptions: [],
-    // 法术区提示：无职业/无施法能力时显示
     spellHint: '',
 
     selections: {
@@ -154,7 +139,15 @@ Page({
       { key: 'wis', label: '感知', short: 'WIS', value: 10 },
       { key: 'cha', label: '魅力', short: 'CHA', value: 10 }
     ],
-    remainingPoints: POINT_BUDGET,
+
+    // 当前等级是否为 ASI 等级（属性提升/专长可选）
+    isAsiLevel: false,
+    // 当前等级已新增的专长数（每级最多 1 个）
+    featUsedThisLevel: 0,
+    // 子职是否已解锁
+    subclassUnlocked: false,
+    // 当前等级提示
+    levelNote: '',
 
     chips: [],
     scrollTop: 0,
@@ -166,6 +159,7 @@ Page({
     this.applyTheme()
     this.buildSpellOptions('')
     this.buildRows()
+    this.refreshLevelGates()
     this.syncPreview()
   },
 
@@ -203,6 +197,11 @@ Page({
     wx.navigateBack()
   },
 
+  // 跳转到角色详细页
+  goDetail: function () {
+    wx.navigateTo({ url: '/pages/character-detail/character-detail' })
+  },
+
   /* ---------------- 名称 / 等级 ---------------- */
 
   onName: function (e) {
@@ -213,10 +212,41 @@ Page({
     var idx = Number(e.detail.value)
     if (isNaN(idx) || idx < 0 || idx > 19) return
     this.setData({ levelIndex: idx, level: idx + 1 }, function () {
-      // 等级变化会影响法表的可用环位，需重建法术选项与当前行
       this.buildSpellOptions(this.data.spellQuery)
       this.buildRows()
+      this.refreshLevelGates()
       this.syncPreview()
+    })
+  },
+
+  /* ---------------- 等级门槛 ---------------- */
+
+  // 根据当前职业 + 等级，刷新各门槛标记
+  refreshLevelGates: function () {
+    var cls = this.data.selections.class
+    var level = this.data.level
+
+    // ASI 等级：当前职业在 current level 是否为属性提升等级
+    var asiLevels = cls ? (SKF.asiLevels[cls] || []) : []
+    var isAsi = asiLevels.indexOf(level) > -1
+
+    // 子职解锁
+    var subLv = cls ? (SKF.subclassLevel[cls] || 3) : 3
+    var subUnlocked = cls && level >= subLv
+
+    var note = ''
+    if (cls) {
+      if (isAsi) note = level + ' 级：可提升属性或选择 1 个专长'
+      else {
+        var nextAsi = asiLevels.filter(function (l) { return l > level })[0]
+        note = nextAsi ? ('下次属性提升/专长：' + nextAsi + ' 级') : ''
+      }
+    }
+
+    this.setData({
+      isAsiLevel: isAsi,
+      subclassUnlocked: subUnlocked,
+      levelNote: note
     })
   },
 
@@ -227,12 +257,12 @@ Page({
     var cat = CATEGORIES.filter(function (c) { return c.key === key })[0]
     if (!cat || key === this.data.activeCat) return
     this.setData({ activeCat: key, activeLabel: cat.label, scrollTop: 0, showTop: false })
-    // 切到法术类目时，按当前职业/等级重建法表（环位限制 + 环位排序）
     if (key === 'spell') this.buildSpellOptions(this.data.spellQuery)
     this.buildRows()
   },
 
   sourceFor: function (key) {
+    if (key === 'ability') return []
     if (key === 'race') return RACES
     if (key === 'class') return CLASSES
     if (key === 'background') return BACKGROUNDS
@@ -243,6 +273,11 @@ Page({
       if (!cls) {
         return [{ name: '请先选择职业', desc: '子职跟随职业联动', disabled: true }]
       }
+      // 子职等级门槛
+      var subLv = SKF.subclassLevel[cls] || 3
+      if (this.data.level < subLv) {
+        return [{ name: cls + ' 子职', desc: '需达到 ' + subLv + ' 级才能选择子职', locked: true }]
+      }
       if (!subs.length) {
         return [{ name: '该职业无子职', desc: cls + ' 未收录子职选项', disabled: true }]
       }
@@ -250,7 +285,31 @@ Page({
         return { name: s.name, desc: s.desc || (cls + ' 的可选子职') }
       })
     }
-    if (key === 'feat') return FEATS
+    if (key === 'feat') {
+      // 专长：仅在 ASI 等级可选；每级最多 1 个
+      if (!this.data.selections.class) {
+        return [{ name: '请先选择职业', desc: '专长随职业等级解锁', disabled: true }]
+      }
+      if (!this.data.isAsiLevel) {
+        var asiLevels = SKF.asiLevels[this.data.selections.class] || []
+        var nextAsi = asiLevels.filter(function (l) { return l > this.data.level }.bind(this))[0]
+        var msg = nextAsi ? ('需达到 ' + nextAsi + ' 级才可选择专长') : '当前职业无更多专长机会'
+        return [{ name: '等级不足', desc: msg + '（当前 ' + this.data.level + ' 级）', locked: true }]
+      }
+      if (this.data.featUsedThisLevel >= 1) {
+        return [{ name: '本等级已选择', desc: '每个等级最多新增 1 个专长（可用属性提升代替）', disabled: true }]
+      }
+      // 按职业推荐过滤（推荐职业优先，其余置后）
+      var self = this
+      var cls = this.data.selections.class
+      var scored = FEATS.map(function (f) {
+        var src = SKF.featSource[f.name]
+        var recommended = src && src.from && (src.from.indexOf('*') > -1 || src.from.indexOf(cls) > -1)
+        return { name: f.name, desc: f.desc, recommended: recommended }
+      })
+      scored.sort(function (a, b) { return (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) })
+      return scored
+    }
     if (key === 'spell') return this.data.spellOptions
     return []
   },
@@ -270,9 +329,10 @@ Page({
       return {
         name: item.name,
         desc: item.desc || '',
-        ring: item.ring || '',          // 法表的环位标签
-        levelNum: item.levelNum,        // 环位数值（用于排序展示）
-        locked: !!item.locked,          // 因等级不足而锁定
+        ring: item.ring || '',
+        levelNum: item.levelNum,
+        recommended: !!item.recommended,
+        locked: !!item.locked,
         disabled: !!item.disabled,
         selected: self.isSelected(key, item.name)
       }
@@ -298,53 +358,95 @@ Page({
 
     if (key === 'feat' || key === 'spell') {
       var i = next[key].indexOf(name)
-      if (i > -1) next[key].splice(i, 1)
-      else next[key].push(name)
+      if (i > -1) {
+        next[key].splice(i, 1)
+      } else {
+        next[key].push(name)
+      }
     } else {
       next[key] = (next[key] === name) ? '' : name
-      // 换职业后旧子职失效
       if (key === 'class') next.subclass = ''
     }
 
-    this.setData({ selections: next })
-    this.buildRows()
-    this.syncPreview()
+    this.setData({ selections: next }, function () {
+      // 专长选择后更新已用计数
+      if (key === 'feat') {
+        this.setData({ featUsedThisLevel: next.feat.length })
+      }
+      this.buildRows()
+      this.refreshLevelGates()
+      this.syncPreview()
+    })
   },
 
-  /* ---------------- 法术搜索（按职业 + 等级限制，环位排序） ---------------- */
+  /* ---------------- 法术搜索（按职业 + 等级 + 子职施法限制） ---------------- */
 
   buildSpellOptions: function (keyword) {
     var cls = this.data.selections.class
+    var sub = this.data.selections.subclass
     var level = this.data.level
-    var sc = cls ? spellClassName(cls) : ''
 
-    // 未选职业，或该职业不是施法职业 → 无可用法术
-    if (!sc || SPELL_CLASS_NAMES.indexOf(sc) < 0) {
-      var hint = !cls ? '请先在「职业」类目选择职业，法表将按其与等级限制展示'
-        : cls + ' 不具备本职施法能力，无可用法术'
+    // 判定实际施法职业与节奏
+    var spellCls = ''
+    var ringTable = null
+    var isSubclassCaster = false
+
+    var subCaster = sub ? SKF.subclassCaster[sub] : null
+    if (subCaster && subCaster.class === cls) {
+      // 子职施法（奥法骑士/诡术师/四象宗）
+      isSubclassCaster = true
+      if (subCaster.ringType === 'third') {
+        spellCls = subCaster.spellClass
+        ringTable = THIRD_CASTER_LEVEL
+      } else if (subCaster.ringType === 'monk') {
+        // 四象宗：用气施法，不纳入标准法表（这里按无标准法表处理）
+        this.setData({ spellOptions: [], spellHint: '四象宗通过「气」施展元素法门，不适用标准法术环位' })
+        return
+      }
+    } else {
+      var sc = cls ? spellClassName(cls) : ''
+      if (sc && SPELL_CLASS_NAMES.indexOf(sc) > -1) {
+        spellCls = sc
+        ringTable = HALF_CASTERS[sc] ? HALF_CASTER_LEVEL : FULL_CASTER_LEVEL
+      }
+    }
+
+    if (!spellCls) {
+      var hint
+      if (!cls) hint = '请先在「职业」类目选择职业，法表将按其与等级限制展示'
+      else hint = cls + ' 不具备本职施法能力，无可用法术' + (isSubclassCaster ? '' : '（部分子职可解锁施法）')
       this.setData({ spellOptions: [], spellHint: hint })
       return
     }
 
-    // 当前职业在该等级可用的最高环位
-    var maxRingLv = maxRing(sc, level)
+    // 当前可用最高环位
+    var maxRingLv = -1
+    for (var ring in ringTable) {
+      if (Object.prototype.hasOwnProperty.call(ringTable, ring)) {
+        if (level >= ringTable[ring] && Number(ring) > maxRingLv) maxRingLv = Number(ring)
+      }
+    }
 
-    // 查询：按该职业过滤，环位升序（始终环位排序）
+    // 若最高环位仍为 -1（等级太低，如 1 级奥法骑士），提示
+    if (maxRingLv < 0) {
+      var firstRing = Object.keys(ringTable).map(Number).sort(function (a, b) { return a - b })[0]
+      var needLv = ringTable[firstRing]
+      this.setData({ spellOptions: [], spellHint: cls + ' 需达到 ' + needLv + ' 级才获得法术位' })
+      return
+    }
+
     var res = svc.search({
       keyword: keyword || '',
       edition: '2014',
-      classes: [sc],
+      classes: [spellCls],
       sort: 'level',
       desc: false,
       page: 1,
       pageSize: 500
     })
 
-    var self = this
     var items = res.items
-      .filter(function (it) {
-        return it.levelNum <= maxRingLv
-      })
+      .filter(function (it) { return it.levelNum <= maxRingLv })
       .map(function (it) {
         return {
           name: it.name,
@@ -356,7 +458,6 @@ Page({
         }
       })
 
-    // 若 maxRing < 0（理论上不会走到），兜底
     this.setData({
       spellOptions: items,
       spellHint: items.length ? '' : '当前职业在 ' + level + ' 级暂无可选法术'
@@ -371,7 +472,7 @@ Page({
     this.buildRows()
   },
 
-  /* ---------------- 属性点数 ---------------- */
+  /* ---------------- 属性点数（30 上限，无点数购买扣费） ---------------- */
 
   onAbilityDelta: function (e) {
     var key = e.currentTarget.dataset.key
@@ -383,17 +484,11 @@ Page({
     }
     if (idx < 0) return
 
-    var oldV = abilities[idx].value
-    var newV = oldV + delta
-    if (newV < 8 || newV > 15) return
-    var costDiff = (ABILITY_COST[newV] || 0) - (ABILITY_COST[oldV] || 0)
-    if (this.data.remainingPoints - costDiff < 0) return
+    var newV = abilities[idx].value + delta
+    if (newV < ABILITY_MIN || newV > ABILITY_MAX) return
 
     abilities[idx].value = newV
-    this.setData({
-      abilities: abilities,
-      remainingPoints: this.data.remainingPoints - costDiff
-    }, this.syncPreview)
+    this.setData({ abilities: abilities }, this.syncPreview)
   },
 
   /* ---------------- 预览 ---------------- */

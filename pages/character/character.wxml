@@ -1,11 +1,11 @@
 <!--pages/character/character.wxml-->
 <view class="char {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
-  <!-- 顶部建卡预览 -->
-  <view class="preview">
+  <!-- 顶部建卡预览（点击跳转详细页） -->
+  <view class="preview" bindtap="goDetail">
     <view class="pv-top">
-      <view class="back" bindtap="goBack">‹</view>
-      <text class="pv-title">建卡预览</text>
-      <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
+      <view class="back" catchtap="goBack">‹</view>
+      <text class="pv-title">建卡预览 <text class="pv-more">›</text></text>
+      <view class="theme-toggle" catchtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
       <view class="level-badge">LV {{level}}</view>
     </view>
 
@@ -50,7 +50,9 @@
                  show-scrollbar="{{false}}">
       <view class="content-head">
         <text class="ch-title">{{activeLabel}}</text>
-        <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">剩余 {{remainingPoints}} 点</text>
+        <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">上限 30</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'feat' && isAsiLevel}}">本等级可选 1 个</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'subclass' && !subclassUnlocked}}">等级解锁</text>
       </view>
 
       <view class="spell-search" wx:if="{{activeCat === 'spell'}}">
@@ -79,12 +81,13 @@
               data-name="{{item.name}}" bindtap="toggleOption">
           <view class="ring-tag" wx:if="{{item.ring}}">{{item.ring}}</view>
           <view class="opt-main">
-            <text class="opt-name">{{item.name}}</text>
+            <text class="opt-name">{{item.name}}<text class="opt-recommend" wx:if="{{item.recommended}}">荐</text></text>
             <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
           </view>
           <text class="opt-lock" wx:if="{{item.locked}}">🔒</text>
           <text class="opt-check {{item.selected ? 'is-on' : ''}}">{{item.selected ? '✓' : ''}}</text>
         </view>
+        <view class="level-note" wx:if="{{activeCat === 'feat' && levelNote}}">{{levelNote}}</view>
         <view class="empty" wx:if="{{!rows.length && !spellHint}}">暂无可选项</view>
       </block>
 

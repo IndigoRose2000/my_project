@@ -1,0 +1,162 @@
+// 角色详细页：展示建卡所选角色的全部特性（种族特质/职业特性/子职/专长/法术/技能/属性）
+var CHAR = require('../../data/characterData')
+var SKF = require('../../data/skillFeatData')
+var svc = require('../../services/spellService')
+var app = getApp()
+
+function abilityModifier(v) {
+  var m = Math.floor((v - 10) / 2)
+  return m >= 0 ? '+' + m : '' + m
+}
+
+function skillName(key) {
+  var s = SKF.skills.filter(function (x) { return x.key === key })[0]
+  return s ? s.name : key
+}
+
+Page({
+  data: {
+    theme: 'dark',
+    statusStyle: '',
+    isLandscape: false,
+    isWide: false,
+
+    name: '',
+    level: 1,
+    abilities: [],
+    race: null,
+    classInfo: null,
+    background: null,
+    subclass: null,
+    feats: [],
+    spells: [],
+
+    raceTraits: [],
+    classIntro: '',
+    subclassDesc: '',
+    skillList: [],
+    backgroundSkills: []
+  },
+
+  onLoad: function () {
+    this.computeLayout()
+    this.applyTheme()
+    this.buildDetail()
+  },
+
+  onShow: function () {
+    this.applyTheme()
+  },
+
+  onResize: function () {
+    this.computeLayout()
+  },
+
+  applyTheme: function () {
+    this.setData({ theme: app.getTheme() })
+  },
+
+  toggleTheme: function () {
+    var next = this.data.theme === 'dark' ? 'light' : 'dark'
+    app.setTheme(next)
+    this.setData({ theme: next })
+  },
+
+  computeLayout: function () {
+    var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    var statusBar = info.statusBarHeight || 20
+    var ww = info.windowWidth || 0
+    var wh = info.windowHeight || 0
+    this.setData({
+      statusStyle: 'padding-top:' + statusBar + 'px;',
+      isLandscape: ww > wh,
+      isWide: ww >= 600
+    })
+  },
+
+  goBack: function () {
+    wx.navigateBack()
+  },
+
+  // 从建卡页读取角色数据（通过 getCurrentPages 上一页实例）
+  buildDetail: function () {
+    var pages = getCurrentPages()
+    var prev = pages.length > 1 ? pages[pages.length - 2] : null
+    var prevData = prev && prev.data ? prev.data : {}
+
+    var name = prevData.name || '未命名冒险者'
+    var level = prevData.level || 1
+    var abilities = (prevData.abilities || []).map(function (a) {
+      return { key: a.key, label: a.label, short: a.short, value: a.value, mod: abilityModifier(a.value) }
+    })
+    var sel = prevData.selections || {}
+
+    // 种族
+    var raceName = sel.race
+    var race = CHAR.races.filter(function (r) { return r.name === raceName })[0] || null
+    var raceTraits = race ? race.traits.map(function (t) {
+      return { name: t.trait, category: t.category, effect: t.effect }
+    }) : []
+
+    // 职业
+    var className = sel.class
+    var classInfo = CHAR.classes.filter(function (c) { return c.name === className })[0] || null
+    var classIntro = classInfo ? classInfo.intro : ''
+
+    // 背景
+    var backgroundName = sel.background
+    var background = SKF.backgrounds.filter(function (b) { return b.name === backgroundName })[0] || null
+    var backgroundSkills = background ? background.skills.map(skillName) : []
+
+    // 子职
+    var subclassName = sel.subclass
+    var subclass = null
+    var subclassDesc = ''
+    if (classInfo && subclassName) {
+      subclass = classInfo.subclasses.filter(function (s) { return s.name === subclassName })[0] || null
+      subclassDesc = subclass ? (subclass.desc || '') : ''
+    }
+
+    // 专长
+    var featNames = sel.feat || []
+    var feats = featNames.map(function (n) {
+      var f = SKF.feats.filter(function (x) { return x.name === n })[0]
+      return f ? { name: f.name, desc: f.desc, prereq: f.prereq } : { name: n, desc: '' }
+    })
+
+    // 法术（按名称反查详情）
+    var spellNames = sel.spell || []
+    var spells = spellNames.map(function (n) {
+      return { name: n, desc: '' }
+    })
+
+    // 技能熟练（职业可选技能 + 背景熟练技能）
+    var skillList = []
+    if (classInfo) {
+      var classSkills = SKF.classSkills[classInfo.name] || []
+      skillList = classSkills.map(function (k) {
+        return { name: skillName(k), attr: '', source: '职业可选' }
+      })
+    }
+    backgroundSkills.forEach(function (n) {
+      skillList.push({ name: n, attr: '', source: '背景熟练' })
+    })
+
+    this.setData({
+      name: name,
+      level: level,
+      abilities: abilities,
+      race: race ? { name: race.name, nameEn: race.nameEn, size: race.size, speed: race.speed, asi: race.asi, resist: race.resist, darkvision: race.darkvision, role: race.role } : null,
+      raceTraits: raceTraits,
+      classInfo: classInfo ? { name: classInfo.name, nameEn: classInfo.nameEn, hitDie: classInfo.hitDie, primaryAttr: classInfo.primaryAttr, saveProf: classInfo.saveProf, spellType: classInfo.spellType } : null,
+      classIntro: classIntro,
+      background: background ? { name: background.name, desc: background.desc } : null,
+      backgroundSkills: backgroundSkills,
+      subclass: subclass ? { name: subclass.name } : null,
+      subclassDesc: subclassDesc,
+      feats: feats,
+      spells: spells,
+      skillList: skillList
+    })
+  }
+})

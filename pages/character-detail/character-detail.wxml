@@ -1,0 +1,107 @@
+<!--pages/character-detail/character-detail.wxml-->
+<view class="cd {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
+
+  <view class="cd-head">
+    <view class="back" bindtap="goBack">‹</view>
+    <text class="cd-title">角色档案</text>
+    <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
+  </view>
+
+  <scroll-view class="cd-scroll" scroll-y show-scrollbar="{{false}}">
+
+    <!-- 基本信息 -->
+    <view class="cd-card">
+      <view class="cd-name-row">
+        <text class="cd-name">{{name}}</text>
+        <text class="cd-lv">LV {{level}}</text>
+      </view>
+      <view class="cd-abilities">
+        <view class="cd-ab" wx:for="{{abilities}}" wx:key="key">
+          <text class="cd-ab-k">{{item.short}}</text>
+          <text class="cd-ab-v">{{item.value}}</text>
+          <text class="cd-ab-m">{{item.mod}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 种族 -->
+    <view class="cd-card" wx:if="{{race}}">
+      <view class="cd-sec-title">种族 · {{race.name}}</view>
+      <view class="cd-kv"><text class="cd-k">体型</text><text class="cd-v">{{race.size}}</text></view>
+      <view class="cd-kv" wx:if="{{race.speed}}"><text class="cd-k">速度</text><text class="cd-v">{{race.speed}}</text></view>
+      <view class="cd-kv" wx:if="{{race.asi}}"><text class="cd-k">属性加成</text><text class="cd-v">{{race.asi}}</text></view>
+      <view class="cd-kv" wx:if="{{race.resist && race.resist !== '—'}}"><text class="cd-k">抗性</text><text class="cd-v">{{race.resist}}</text></view>
+      <view class="cd-kv" wx:if="{{race.darkvision && race.darkvision !== '—'}}"><text class="cd-k">黑暗视觉</text><text class="cd-v">{{race.darkvision}}</text></view>
+      <view class="cd-block" wx:if="{{raceTraits.length}}">
+        <view class="cd-sub">种族特质</view>
+        <view class="cd-trait" wx:for="{{raceTraits}}" wx:key="name">
+          <text class="cd-trait-name">{{item.name}}</text>
+          <text class="cd-trait-effect" wx:if="{{item.effect}}">{{item.effect}}</text>
+        </view>
+      </view>
+      <view class="cd-block" wx:if="{{race.role}}">
+        <view class="cd-sub">定位</view>
+        <text class="cd-text">{{race.role}}</text>
+      </view>
+    </view>
+
+    <!-- 职业 -->
+    <view class="cd-card" wx:if="{{classInfo}}">
+      <view class="cd-sec-title">职业 · {{classInfo.name}}</view>
+      <view class="cd-kv"><text class="cd-k">生命骰</text><text class="cd-v">{{classInfo.hitDie}}</text></view>
+      <view class="cd-kv" wx:if="{{classInfo.primaryAttr}}"><text class="cd-k">主属性</text><text class="cd-v">{{classInfo.primaryAttr}}</text></view>
+      <view class="cd-kv" wx:if="{{classInfo.saveProf}}"><text class="cd-k">豁免熟练</text><text class="cd-v">{{classInfo.saveProf}}</text></view>
+      <view class="cd-kv" wx:if="{{classInfo.spellType}}"><text class="cd-k">施法类型</text><text class="cd-v">{{classInfo.spellType}}</text></view>
+      <view class="cd-block" wx:if="{{classIntro}}">
+        <view class="cd-sub">简介</view>
+        <text class="cd-text">{{classIntro}}</text>
+      </view>
+    </view>
+
+    <!-- 背景 -->
+    <view class="cd-card" wx:if="{{background}}">
+      <view class="cd-sec-title">背景 · {{background.name}}</view>
+      <view class="cd-kv" wx:if="{{backgroundSkills.length}}"><text class="cd-k">熟练技能</text><text class="cd-v">{{backgroundSkills}}</text></view>
+      <view class="cd-block" wx:if="{{background.desc}}">
+        <view class="cd-sub">说明</view>
+        <text class="cd-text">{{background.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 子职 -->
+    <view class="cd-card" wx:if="{{subclass}}">
+      <view class="cd-sec-title">子职 · {{subclass.name}}</view>
+      <view class="cd-block" wx:if="{{subclassDesc}}">
+        <text class="cd-text">{{subclassDesc}}</text>
+      </view>
+    </view>
+
+    <!-- 专长 -->
+    <view class="cd-card" wx:if="{{feats.length}}">
+      <view class="cd-sec-title">专长</view>
+      <view class="cd-trait" wx:for="{{feats}}" wx:key="name">
+        <text class="cd-trait-name">{{item.name}}</text>
+        <text class="cd-trait-effect" wx:if="{{item.desc}}">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 法术 -->
+    <view class="cd-card" wx:if="{{spells.length}}">
+      <view class="cd-sec-title">已选法术（{{spells.length}}）</view>
+      <view class="cd-spell-row" wx:for="{{spells}}" wx:key="name">
+        <text class="cd-trait-name">{{item.name}}</text>
+      </view>
+    </view>
+
+    <!-- 技能熟练 -->
+    <view class="cd-card" wx:if="{{skillList.length}}">
+      <view class="cd-sec-title">技能熟练</view>
+      <view class="cd-skill-row" wx:for="{{skillList}}" wx:key="name">
+        <text class="cd-skill-name">{{item.name}}</text>
+        <text class="cd-skill-src">{{item.source}}</text>
+      </view>
+    </view>
+
+    <view class="cd-tail"></view>
+  </scroll-view>
+</view>
