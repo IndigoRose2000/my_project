@@ -103,6 +103,20 @@
   padding: 4rpx;
   flex-shrink: 0;
 }
+/* 主题切换按钮（顶栏内） */
+.theme-toggle {
+  flex: 0 0 44rpx;
+  height: 44rpx;
+  line-height: 42rpx;
+  margin-left: 14rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #2F6FA8;
+  background: #EAF3FC;
+  border: 1rpx solid #C4DAEE;
+  border-radius: 10rpx;
+  box-sizing: border-box;
+}
 .seg-item {
   padding: 0 24rpx;
   height: 50rpx;
@@ -727,3 +741,106 @@
   -webkit-line-clamp: 4;
   overflow: hidden;
 }
+
+/* ==================================================================
+ * 中土风古书做旧主题（默认 theme-dark）
+ * 覆盖上面的浅色样式，形成深色羊皮纸 + 金饰的统一观感
+ * ================================================================== */
+.app.theme-dark {
+  background: linear-gradient(155deg, #0C111A 0%, #131C2A 60%, #1A2434 100%);
+  font-family: "Songti SC", "STSong", "PingFang SC", serif;
+}
+
+/* 顶栏 */
+.app.theme-dark .back-home { color: #D4AF37; }
+.app.theme-dark .brand-title { color: #F0D98A; }
+.app.theme-dark .brand-sub { color: #C3B98A; }
+.app.theme-dark .seg { background: #1B2231; }
+.app.theme-dark .seg-item { color: #B7C2D0; }
+.app.theme-dark .seg-item.is-on { background: #D4AF37; color: #1B2231; }
+.app.theme-dark .theme-toggle { color: #D4AF37; background: rgba(212, 175, 55, 0.10); border-color: rgba(212, 175, 55, 0.35); }
+
+/* 筛选卡片 */
+.app.theme-dark .card {
+  background: #1B2231;
+  border: 1rpx solid #4A3A1E;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
+}
+.app.theme-dark .pick { background: #121926; border-color: #2C3849; }
+.app.theme-dark .pick.is-off { background: #151D2A; border-color: #2C3849; }
+.app.theme-dark .pick-text { color: #E8DCC0; }
+.app.theme-dark .pick.is-empty .pick-text { color: #6C7A8D; }
+.app.theme-dark .caret { color: #C9A227; }
+.app.theme-dark .cond-del { color: #6C7A8D; }
+.app.theme-dark .search-box { background: #121926; border-color: #2C3849; }
+.app.theme-dark .search-box.has-value { border-color: rgba(212, 175, 55, 0.45); background: #151D2A; }
+.app.theme-dark .search-icon { color: #C9A227; }
+.app.theme-dark .search-input { color: #E8DCC0; }
+.app.theme-dark .search-ph { color: #6C7A8D; }
+.app.theme-dark .search-clear { color: #6C7A8D; }
+.app.theme-dark .add { color: #D4AF37; }
+.app.theme-dark .add.is-ghost { color: #6C7A8D; }
+
+/* 排序栏 */
+.app.theme-dark .total { color: #C3B98A; }
+.app.theme-dark .sort { color: #D4AF37; }
+.app.theme-dark .sort-label { color: #8C9AAD; }
+.app.theme-dark .order { background: #1B2231; }
+.app.theme-dark .order-arrow { color: #D4AF37; }
+.app.theme-dark .order-text { color: #D4AF37; }
+.app.theme-dark .order.is-desc { background: #D4AF37; }
+.app.theme-dark .order.is-desc .order-arrow,
+.app.theme-dark .order.is-desc .order-text { color: #1B2231; }
+
+/* 表格 */
+.app.theme-dark .table {
+  background: #1B2231;
+  border: 1rpx solid #4A3A1E;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
+}
+.app.theme-dark .thead { background: #161D2A; border-bottom-color: #4A3A1E; }
+.app.theme-dark .thead .c { color: #C3B98A; }
+.app.theme-dark .tr { border-bottom-color: #2C3849; }
+.app.theme-dark .tr.is-on { background: rgba(212, 175, 55, 0.10); }
+.app.theme-dark .c { color: #E8DCC0; }
+.app.theme-dark .c-level { color: #C9B37A; }
+.app.theme-dark .c-class { color: #C9B37A; }
+.app.theme-dark .c-school { color: #C9B37A; }
+.app.theme-dark .c-ritual.is-yes { color: #D4AF37; }
+.app.theme-dark .c-ritual.is-no { color: #5A6A7E; }
+.app.theme-dark .c-en { color: #8C9AAD; }
+.app.theme-dark .empty { color: #6C7A8D; }
+
+/* 底部详情 */
+.app.theme-dark .sheet {
+  background: #1B2231;
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.5);
+}
+.app.theme-dark .sheet-grip { background: #4A3A1E; }
+.app.theme-dark .sheet-name { color: #F0D98A; }
+.app.theme-dark .sheet-en { color: #C3B98A; }
+.app.theme-dark .tag { color: #E8DCC0; background: rgba(212, 175, 55, 0.10); }
+.app.theme-dark .tag-accent { background: rgba(212, 175, 55, 0.18); color: #F0D98A; }
+.app.theme-dark .tag-class { background: transparent; border-color: rgba(212, 175, 55, 0.35); color: #E8DCC0; }
+.app.theme-dark .lvslot { background: rgba(212, 175, 55, 0.10); border-color: rgba(212, 175, 55, 0.30); }
+.app.theme-dark .lvslot.is-icon { background: transparent; border-color: transparent; }
+.app.theme-dark .lv-text { color: #F0D98A; }
+.app.theme-dark .sheet-close { color: #C3B98A; }
+
+.app.theme-dark .stats { background: #121926; border-color: #2C3849; }
+.app.theme-dark .stat-line { background: #2C3849; }
+.app.theme-dark .stat-k { color: #8C9AAD; }
+.app.theme-dark .stat-v { color: #E8DCC0; }
+.app.theme-dark .comp-note { color: #C3B98A; }
+
+.app.theme-dark .sheet-body { background: #151D2A; border-color: #2C3849; }
+.app.theme-dark .art-veil { background: rgba(21, 29, 42, 0.6); }
+.app.theme-dark .desc { color: #E8DCC0; }
+.app.theme-dark .is-art .desc { text-shadow: 0 0 8rpx rgba(0, 0, 0, 0.9); }
+.app.theme-dark .side { background: rgba(18, 25, 38, 0.94); border-color: #2C3849; }
+.app.theme-dark .side-k { color: #8C9AAD; }
+.app.theme-dark .side-v { color: #E8DCC0; }
+
+.app.theme-dark .sheet-foot { background: #121926; border-color: #2C3849; }
+.app.theme-dark .foot-k { color: #F0D98A; background: rgba(212, 175, 55, 0.18); }
+.app.theme-dark .foot-v { color: #E8DCC0; }

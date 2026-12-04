@@ -1,17 +1,36 @@
 // 主入口页：DND5e/5.5e 辅助工具
+var app = getApp()
+
 Page({
   data: {
     statusStyle: '',
     isLandscape: false,
-    isWide: false
+    isWide: false,
+    theme: 'dark'
   },
 
   onLoad: function () {
     this.computeLayout()
+    this.applyTheme()
+  },
+
+  onShow: function () {
+    // 从其他页返回时同步主题（可能在别处切换过）
+    this.applyTheme()
   },
 
   onResize: function () {
     this.computeLayout()
+  },
+
+  applyTheme: function () {
+    this.setData({ theme: app.getTheme() })
+  },
+
+  toggleTheme: function () {
+    var next = this.data.theme === 'dark' ? 'light' : 'dark'
+    app.setTheme(next)
+    this.setData({ theme: next })
   },
 
   /** 状态栏避让 + 横竖屏/大屏标记（与法术页同一套规则） */

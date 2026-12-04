@@ -1,7 +1,60 @@
 /**app.wxss**/
+/* 全局主题变量
+ * 默认主题 = 中土风（深色羊皮纸 / 古书做旧 / 金饰）
+ * .theme-light = 明亮蓝白（法表原风格）
+ * 三页通过根节点挂 theme-dark / theme-light 类切换
+ */
+
 page {
-  background: #E8F1FA;
-  color: #1B2B3A;
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 默认 = 中土风古书做旧 */
+page,
+.theme-dark {
+  --bg: #131A24;
+  --bg-deep: #0C111A;
+  --card: #1B2231;
+  --card-2: #151D2A;
+  --panel: #121926;
+  --panel-2: #192233;
+  --line: #4A3A1E;
+  --line-soft: #2C3849;
+  --ink: #E8DCC0;
+  --ink-strong: #F6EBCC;
+  --ink-weak: #94A3B5;
+  --ink-faint: #6C7A8D;
+  --gold: #D4AF37;
+  --gold-strong: #F0D98A;
+  --gold-dim: #C9A227;
+  --accent: #D4AF37;
+  --input-bg: rgba(0, 0, 0, 0.25);
+  --input-line: #354156;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* 明亮蓝白（法表原风格） */
+.theme-light {
+  --bg: #E8F1FA;
+  --bg-deep: #E8F1FA;
+  --card: #FFFFFF;
+  --card-2: #FFFFFF;
+  --panel: #FFFFFF;
+  --panel-2: #F3F8FD;
+  --line: #E3EEF9;
+  --line-soft: #E4EFF8;
+  --ink: #1F3B54;
+  --ink-strong: #17324D;
+  --ink-weak: #5C7C99;
+  --ink-faint: #9DB2C6;
+  --gold: #2F6FA8;
+  --gold-strong: #2F6FA8;
+  --gold-dim: #3A6E9C;
+  --accent: #2F6FA8;
+  --input-bg: #F3F8FD;
+  --input-line: #E3EEF9;
+  background: var(--bg);
+  color: var(--ink);
 }

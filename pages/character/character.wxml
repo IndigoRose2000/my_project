@@ -1,10 +1,11 @@
 <!--pages/character/character.wxml-->
-<view class="char {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
+<view class="char {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
   <!-- 顶部建卡预览 -->
   <view class="preview">
     <view class="pv-top">
       <view class="back" bindtap="goBack">‹</view>
       <text class="pv-title">建卡预览</text>
+      <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
       <view class="level-badge">LV {{level}}</view>
     </view>
 
@@ -55,6 +56,7 @@
       <view class="spell-search" wx:if="{{activeCat === 'spell'}}">
         <input type="text" value="{{spellQuery}}" bindinput="onSpellSearch"
                placeholder="搜索法术名 / 英文名" placeholder-class="sp-ph" />
+        <text class="spell-hint" wx:if="{{spellHint}}">{{spellHint}}</text>
       </view>
 
       <block wx:if="{{activeCat === 'ability'}}">
@@ -72,16 +74,18 @@
       </block>
 
       <block wx:else>
-        <view class="opt-row {{item.selected ? 'is-on' : ''}} {{item.disabled ? 'is-off' : ''}}"
+        <view class="opt-row {{item.selected ? 'is-on' : ''}} {{item.disabled || item.locked ? 'is-off' : ''}}"
               wx:for="{{rows}}" wx:key="name"
               data-name="{{item.name}}" bindtap="toggleOption">
+          <view class="ring-tag" wx:if="{{item.ring}}">{{item.ring}}</view>
           <view class="opt-main">
             <text class="opt-name">{{item.name}}</text>
             <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
           </view>
-          <text class="opt-check" wx:if="{{item.selected}}">✓</text>
+          <text class="opt-lock" wx:if="{{item.locked}}">🔒</text>
+          <text class="opt-check {{item.selected ? 'is-on' : ''}}">{{item.selected ? '✓' : ''}}</text>
         </view>
-        <view class="empty" wx:if="{{!rows.length}}">暂无可选项</view>
+        <view class="empty" wx:if="{{!rows.length && !spellHint}}">暂无可选项</view>
       </block>
 
       <view class="content-tail"></view>

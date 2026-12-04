@@ -15,6 +15,28 @@
   font-family: "Songti SC", "STSong", "PingFang SC", serif;
 }
 
+/* 主题切换按钮（右上角） */
+.theme-toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 20rpx);
+  right: 32rpx;
+  display: flex;
+  align-items: center;
+  padding: 10rpx 18rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1rpx solid rgba(212, 175, 55, 0.35);
+  border-radius: 999rpx;
+}
+.theme-toggle-icon {
+  font-size: 24rpx;
+  color: #D4AF37;
+  margin-right: 8rpx;
+}
+.theme-toggle-text {
+  font-size: 20rpx;
+  color: #E8DCC0;
+}
+
 .glow {
   position: absolute;
   top: 18%;
@@ -168,3 +190,39 @@
 .home.is-wide .btn-label { font-size: 20px; }
 .home.is-wide .btn-desc { margin-top: 5px; font-size: 12px; }
 .home.is-wide .foot { margin-top: 28px; font-size: 12px; }
+
+/* ---------- 明亮蓝白主题（法表原风格） ---------- */
+.home.theme-light {
+  background: linear-gradient(160deg, #EAF3FC 0%, #D8E7F5 55%, #E8F1FA 100%);
+  font-family: "PingFang SC", sans-serif;
+}
+.home.theme-light .glow {
+  background: radial-gradient(circle, rgba(47, 111, 168, 0.12) 0%, rgba(47, 111, 168, 0) 68%);
+}
+.home.theme-light .crest { color: #2F6FA8; }
+.home.theme-light .title { color: #17324D; text-shadow: none; }
+.home.theme-light .subtitle { color: #5C7C99; }
+.home.theme-light .divider::before { background: linear-gradient(90deg, transparent, #2F6FA8); }
+.home.theme-light .divider::after { background: linear-gradient(90deg, #2F6FA8, transparent); }
+.home.theme-light .diamond { color: #2F6FA8; }
+.home.theme-light .big-btn {
+  border: 1rpx solid #D5E6F6;
+  box-shadow: 0 8rpx 24rpx rgba(47, 111, 168, 0.10), inset 0 1rpx 0 rgba(255, 255, 255, 0.7);
+}
+.home.theme-light .big-btn.character { background: linear-gradient(135deg, #EAF3FC 0%, #D6E8F8 100%); }
+.home.theme-light .big-btn.spells { background: linear-gradient(135deg, #E3EEF9 0%, #CFE2F3 100%); }
+.home.theme-light .btn-icon {
+  color: #2F6FA8;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1rpx solid #C4DAEE;
+}
+.home.theme-light .btn-label { color: #17324D; }
+.home.theme-light .btn-desc { color: #5C7C99; }
+.home.theme-light .btn-arrow { color: #2F6FA8; }
+.home.theme-light .foot { color: #6E8AA4; }
+.home.theme-light .theme-toggle {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1rpx solid #C4DAEE;
+}
+.home.theme-light .theme-toggle-icon { color: #2F6FA8; }
+.home.theme-light .theme-toggle-text { color: #1F3B54; }

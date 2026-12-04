@@ -8,6 +8,7 @@
  *  - 任何筛选/版本变化都清空底部详情。
  */
 var svc = require('../../services/spellService')
+var app = getApp()
 
 var PAGE_SIZE = 500
 var MAX_COND = 3
@@ -102,6 +103,7 @@ Page({
     keyword: '',
     isLandscape: false,
     isWide: false,
+    theme: 'dark',
 
     conditions: [],
     maxConditions: MAX_COND,
@@ -123,8 +125,23 @@ Page({
 
   onLoad: function () {
     this.computeNav()
+    this.applyTheme()
     this.setData({ conditions: [emptyCondition()] })
     this.applyFilters()
+  },
+
+  onShow: function () {
+    this.applyTheme()
+  },
+
+  applyTheme: function () {
+    this.setData({ theme: app.getTheme() })
+  },
+
+  toggleTheme: function () {
+    var next = this.data.theme === 'dark' ? 'light' : 'dark'
+    app.setTheme(next)
+    this.setData({ theme: next })
   },
 
   /** 返回主页：有上级页面就返回，否则直接跳转主页 */
