@@ -5,6 +5,10 @@
     <view class="pv-top">
       <view class="back" catchtap="goBack">‹</view>
       <text class="pv-title">建卡预览 <text class="pv-more">›</text></text>
+      <view class="edition-seg">
+        <view class="edition-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" catchtap="onEdition">5e</view>
+        <view class="edition-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" catchtap="onEdition">5.5e</view>
+      </view>
       <view class="theme-toggle" catchtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
       <view class="level-badge">LV {{level}}</view>
     </view>
@@ -51,6 +55,7 @@
       <view class="content-head">
         <text class="ch-title">{{activeLabel}}</text>
         <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">上限 30</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'skill'}}">已选 {{selections.skill.length}} 项</text>
         <text class="ch-badge" wx:elif="{{activeCat === 'feat' && isAsiLevel}}">本等级可选 1 个</text>
         <text class="ch-badge" wx:elif="{{activeCat === 'subclass' && !subclassUnlocked}}">等级解锁</text>
       </view>
@@ -76,8 +81,23 @@
       </block>
 
       <block wx:else>
+        <!-- 技能熟练：紧凑小选项勾选 -->
+        <view class="skill-hint" wx:if="{{activeCat === 'skill' && skillHint}}">{{skillHint}}</view>
+        <view class="skill-grid" wx:if="{{activeCat === 'skill'}}">
+          <view class="skill-item {{item.selected ? 'is-on' : ''}} {{item.recommended ? 'is-rec' : ''}}"
+                wx:for="{{rows}}" wx:key="name"
+                data-name="{{item.name}}" bindtap="toggleOption">
+            <view class="skill-item-top">
+              <text class="skill-name">{{item.name}}</text>
+              <text class="skill-check">{{item.selected ? '✓' : ''}}</text>
+            </view>
+            <text class="skill-en">{{item.nameEn}}</text>
+            <text class="skill-tag" wx:if="{{item.recommended}}">荐</text>
+          </view>
+        </view>
+
         <view class="opt-row {{item.selected ? 'is-on' : ''}} {{item.disabled || item.locked ? 'is-off' : ''}}"
-              wx:for="{{rows}}" wx:key="name"
+              wx:for="{{activeCat === 'skill' ? [] : rows}}" wx:key="name"
               data-name="{{item.name}}" bindtap="toggleOption">
           <view class="ring-tag" wx:if="{{item.ring}}">{{item.ring}}</view>
           <view class="opt-main">

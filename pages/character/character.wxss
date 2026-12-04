@@ -52,6 +52,7 @@
 }
 .level-badge {
   flex: 0 0 auto;
+  margin-left: 10rpx;
   font-size: 20rpx;
   color: #E8DCC0;
   background: rgba(212, 175, 55, 0.14);
@@ -65,13 +66,38 @@
   width: 44rpx;
   height: 44rpx;
   line-height: 42rpx;
-  margin-left: 14rpx;
+  margin-left: 10rpx;
   text-align: center;
   font-size: 24rpx;
   color: #D4AF37;
   background: rgba(212, 175, 55, 0.10);
   border: 1rpx solid rgba(212, 175, 55, 0.35);
   border-radius: 10rpx;
+  box-sizing: border-box;
+}
+/* 版本切换分段（5e / 5.5e，法表页同款） */
+.edition-seg {
+  flex: 0 0 auto;
+  display: flex;
+  margin-left: 10rpx;
+  padding: 3rpx;
+  background: rgba(212, 175, 55, 0.10);
+  border: 1rpx solid rgba(212, 175, 55, 0.30);
+  border-radius: 999rpx;
+  box-sizing: border-box;
+}
+.edition-item {
+  padding: 0 18rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #B7C2D0;
+}
+.edition-item.is-on {
+  background: #D4AF37;
+  color: #1B2231;
+  font-weight: 700;
 }
 
 .pv-main {
@@ -298,6 +324,79 @@
   font-family: "PingFang SC", sans-serif;
 }
 
+/* ---------- 技能熟练（紧凑小选项勾选） ---------- */
+.skill-hint {
+  margin-bottom: 12rpx;
+  padding: 10rpx 16rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #C9B37A;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1rpx solid rgba(212, 175, 55, 0.22);
+  border-radius: 10rpx;
+  font-family: "PingFang SC", sans-serif;
+}
+.skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.skill-item {
+  position: relative;
+  width: calc(50% - 6rpx);
+  padding: 14rpx 16rpx;
+  background: #192233;
+  border: 1rpx solid #2C3849;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+}
+.skill-item.is-on {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.04));
+  border-color: rgba(212, 175, 55, 0.5);
+}
+.skill-item.is-rec {
+  border-left: 3rpx solid #D4AF37;
+}
+.skill-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skill-name {
+  font-size: 26rpx;
+  color: #F6EBCC;
+  font-weight: 600;
+}
+.skill-item.is-on .skill-name {
+  color: #F0D98A;
+}
+.skill-check {
+  font-size: 26rpx;
+  color: transparent;
+}
+.skill-item.is-on .skill-check {
+  color: #D4AF37;
+}
+.skill-en {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #7E93A8;
+  font-family: "PingFang SC", sans-serif;
+}
+.skill-tag {
+  position: absolute;
+  top: 10rpx;
+  right: 44rpx;
+  font-size: 15rpx;
+  color: #D4AF37;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1rpx solid rgba(212, 175, 55, 0.3);
+  border-radius: 6rpx;
+  padding: 0 6rpx;
+  line-height: 1.5;
+}
+
 .opt-row {
   display: flex;
   align-items: center;
@@ -476,6 +575,8 @@
 .char.is-land .pv-top { height: 34rpx; }
 .char.is-land .back { flex-basis: 34rpx; height: 34rpx; line-height: 32rpx; font-size: 30rpx; }
 .char.is-land .pv-title { font-size: 22rpx; }
+.char.is-land .edition-seg { padding: 2rpx; }
+.char.is-land .edition-item { height: 30rpx; line-height: 30rpx; font-size: 18rpx; padding: 0 14rpx; }
 .char.is-land .pv-main { margin-top: 6rpx; }
 .char.is-land .name-input,
 .char.is-land .lv-pick { height: 46rpx; line-height: 44rpx; font-size: 22rpx; }
@@ -521,6 +622,9 @@
 .char.theme-light .pv-title { color: #17324D; }
 .char.theme-light .level-badge { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
 .char.theme-light .theme-toggle { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
+.char.theme-light .edition-seg { background: #EAF3FC; border-color: #C4DAEE; }
+.char.theme-light .edition-item { color: #4A6A87; }
+.char.theme-light .edition-item.is-on { background: #2F6FA8; color: #FFFFFF; }
 .char.theme-light .name-input { color: #1F3B54; background: #F3F8FD; border-color: #E3EEF9; }
 .char.theme-light .name-ph { color: #9DB2C6; }
 .char.theme-light .lv-pick { color: #1F3B54; background: #EAF3FC; border-color: #C4DAEE; }
@@ -548,6 +652,15 @@
 .char.theme-light .spell-search input { color: #1F3B54; background: #F3F8FD; border-color: #E3EEF9; }
 .char.theme-light .sp-ph { color: #9DB2C6; }
 .char.theme-light .spell-hint { color: #3A6E9C; background: #EAF3FC; border-color: #D5E6F6; }
+.char.theme-light .skill-hint { color: #3A6E9C; background: #EAF3FC; border-color: #D5E6F6; }
+.char.theme-light .skill-item { background: #FFFFFF; border-color: #E4EFF8; }
+.char.theme-light .skill-item.is-on { background: #E9F3FC; border-color: #C4DAEE; }
+.char.theme-light .skill-item.is-rec { border-left-color: #2F6FA8; }
+.char.theme-light .skill-name { color: #17324D; }
+.char.theme-light .skill-item.is-on .skill-name { color: #2F6FA8; }
+.char.theme-light .skill-check.is-on, .char.theme-light .skill-item.is-on .skill-check { color: #2F6FA8; }
+.char.theme-light .skill-en { color: #8AA4BC; }
+.char.theme-light .skill-tag { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
 
 .char.theme-light .opt-row { background: #FFFFFF; border-color: #E4EFF8; }
 .char.theme-light .opt-row.is-on { background: #E9F3FC; border-color: #C4DAEE; border-left-color: #2F6FA8; }

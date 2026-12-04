@@ -3,7 +3,7 @@
 
   <view class="cd-head">
     <view class="back" bindtap="goBack">‹</view>
-    <text class="cd-title">角色档案</text>
+    <text class="cd-title">角色档案 <text class="cd-edition">{{edition === '2024' ? '· 5.5e' : '· 5e'}}</text></text>
     <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
   </view>
 

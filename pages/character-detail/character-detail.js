@@ -1,8 +1,18 @@
 // 角色详细页：展示建卡所选角色的全部特性（种族特质/职业特性/子职/专长/法术/技能/属性）
-var CHAR = require('../../data/characterData')
+var CHAR2014 = require('../../data/characterData')
+var CHAR2024 = require('../../data/characterData2024')
 var SKF = require('../../data/skillFeatData')
 var svc = require('../../services/spellService')
 var app = getApp()
+
+function charData(edition) {
+  return edition === '2024' ? CHAR2024 : CHAR2014
+}
+
+function skfClassName(clsName) {
+  if (clsName === '魔契师') return '魔契师（邪术师）'
+  return clsName
+}
 
 function abilityModifier(v) {
   var m = Math.floor((v - 10) / 2)
@@ -86,6 +96,8 @@ Page({
 
     var name = prevData.name || '未命名冒险者'
     var level = prevData.level || 1
+    var edition = prevData.edition || '2014'
+    var CHAR = charData(edition)
     var abilities = (prevData.abilities || []).map(function (a) {
       return { key: a.key, label: a.label, short: a.short, value: a.value, mod: abilityModifier(a.value) }
     })
@@ -130,21 +142,26 @@ Page({
       return { name: n, desc: '' }
     })
 
-    // 技能熟练（职业可选技能 + 背景熟练技能）
+    // 技能熟练（职业可选 + 背景熟练 + 用户手动勾选）
+    var pickedSkills = sel.skill || []
     var skillList = []
     if (classInfo) {
-      var classSkills = SKF.classSkills[classInfo.name] || []
-      skillList = classSkills.map(function (k) {
-        return { name: skillName(k), attr: '', source: '职业可选' }
+      var classSkills = SKF.classSkills[skfClassName(classInfo.name)] || []
+      classSkills.forEach(function (k) {
+        skillList.push({ name: skillName(k), source: '职业可选' })
       })
     }
     backgroundSkills.forEach(function (n) {
-      skillList.push({ name: n, attr: '', source: '背景熟练' })
+      skillList.push({ name: n, source: '背景熟练' })
+    })
+    pickedSkills.forEach(function (n) {
+      skillList.push({ name: n, source: '手动勾选' })
     })
 
     this.setData({
       name: name,
       level: level,
+      edition: edition,
       abilities: abilities,
       race: race ? { name: race.name, nameEn: race.nameEn, size: race.size, speed: race.speed, asi: race.asi, resist: race.resist, darkvision: race.darkvision, role: race.role } : null,
       raceTraits: raceTraits,

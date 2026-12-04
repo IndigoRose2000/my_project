@@ -15,11 +15,11 @@
   font-family: "Songti SC", "STSong", "PingFang SC", serif;
 }
 
-/* 主题切换按钮（右上角） */
+/* 主题切换按钮（左下角，避免与右上角胶囊按钮遮挡） */
 .theme-toggle {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 20rpx);
-  right: 32rpx;
+  left: 32rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 32rpx);
   display: flex;
   align-items: center;
   padding: 10rpx 18rpx;

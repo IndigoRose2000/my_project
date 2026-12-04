@@ -1,16 +1,18 @@
 // 人物建卡页：博德之门风格的类目 / 选项式建卡界面（静态数据，不依赖云服务）
-// 数据来源：data/characterData.js（职业特点 / 种族指南）、data/skillFeatData.js（技能专长）
+// 数据来源：data/characterData.js（2014 职业特点 / 种族指南）、data/characterData2024.js（2024 版）、data/skillFeatData.js（技能专长）
 var svc = require('../../services/spellService')
-var CHAR = require('../../data/characterData')
+var CHAR2014 = require('../../data/characterData')
+var CHAR2024 = require('../../data/characterData2024')
 var SKF = require('../../data/skillFeatData')
 var app = getApp()
 
-// 类目顺序：属性在前，其次种族
+// 类目顺序：属性在前，其次种族；技能熟练置于背景之后、子职之前
 var CATEGORIES = [
   { key: 'ability', label: '属性', icon: '◉' },
   { key: 'race', label: '种族', icon: '◈' },
   { key: 'class', label: '职业', icon: '⚔' },
   { key: 'background', label: '背景', icon: '✦' },
+  { key: 'skill', label: '技能熟练', icon: '❋' },
   { key: 'subclass', label: '子职', icon: '❖' },
   { key: 'feat', label: '专长', icon: '✧' },
   { key: 'spell', label: '法术', icon: '✵' }
@@ -20,24 +22,42 @@ var CATEGORIES = [
 var ABILITY_MIN = 8
 var ABILITY_MAX = 30
 
-// 种族：直接用参考数据
-var RACES = CHAR.races.map(function (r) {
-  var attrs = []
-  if (r.asi) attrs.push('属性：' + r.asi)
-  if (r.size) attrs.push(r.size)
-  if (r.speed) attrs.push('速度 ' + r.speed)
-  if (r.darkvision && r.darkvision !== '—') attrs.push('黑暗视觉 ' + r.darkvision)
-  return { name: r.name, desc: attrs.join(' · '), data: r }
-})
+// 种族：直接用参考数据（按版本分别构建）
+function buildRaces(ch) {
+  return ch.races.map(function (r) {
+    var attrs = []
+    if (r.asi) attrs.push('属性：' + r.asi)
+    if (r.size) attrs.push(r.size)
+    if (r.speed) attrs.push('速度 ' + r.speed)
+    if (r.darkvision && r.darkvision !== '—') attrs.push('黑暗视觉 ' + r.darkvision)
+    return { name: r.name, desc: attrs.join(' · '), data: r }
+  })
+}
 
-// 职业：直接用参考数据
-var CLASSES = CHAR.classes.map(function (c) {
-  var attrs = []
-  if (c.primaryAttr) attrs.push('主属性 ' + c.primaryAttr)
-  if (c.hitDie) attrs.push('生命骰 ' + c.hitDie)
-  if (c.spellType) attrs.push(c.spellType)
-  return { name: c.name, desc: attrs.join(' · '), data: c }
-})
+// 职业：直接用参考数据（按版本分别构建）
+function buildClasses(ch) {
+  return ch.classes.map(function (c) {
+    var attrs = []
+    if (c.primaryAttr) attrs.push('主属性 ' + c.primaryAttr)
+    if (c.hitDie) attrs.push('生命骰 ' + c.hitDie)
+    if (c.spellType) attrs.push(c.spellType)
+    return { name: c.name, desc: attrs.join(' · '), data: c }
+  })
+}
+
+var RACES_BY_EDITION = { '2014': buildRaces(CHAR2014), '2024': buildRaces(CHAR2024) }
+var CLASSES_BY_EDITION = { '2014': buildClasses(CHAR2014), '2024': buildClasses(CHAR2024) }
+
+// 当前版本的种族 / 职业 / 角色数据
+function charData(edition) {
+  return edition === '2024' ? CHAR2024 : CHAR2014
+}
+function racesOf(edition) {
+  return RACES_BY_EDITION[edition] || RACES_BY_EDITION['2014']
+}
+function classesOf(edition) {
+  return CLASSES_BY_EDITION[edition] || CLASSES_BY_EDITION['2014']
+}
 
 // 背景：用技能专长数据（含熟练技能）
 var BACKGROUNDS = SKF.backgrounds.map(function (b) {
@@ -84,6 +104,12 @@ function spellClassName(clsName) {
   return CLASS_TO_SPELL_CLASS[clsName] || clsName
 }
 
+// 查 SKF（技能/专长/ASI/子职门槛）表所用的职业名：2024 版「魔契师」归一为 SKF 的「魔契师（邪术师）」
+function skfClassName(clsName) {
+  if (clsName === '魔契师') return '魔契师（邪术师）'
+  return clsName
+}
+
 // 判断某职业在指定等级能否使用某环位法术
 function canUseLevel(clsName, level, levelNum) {
   var sc = spellClassName(clsName)
@@ -114,6 +140,7 @@ Page({
     isLandscape: false,
     isWide: false,
     theme: 'dark',
+    edition: '2014',
 
     name: '',
     level: 1,
@@ -128,8 +155,12 @@ Page({
     spellOptions: [],
     spellHint: '',
 
+    // 技能熟练：全部技能（含来源属性），结合职业/背景标记推荐
+    skillOptions: [],
+    skillHint: '',
+
     selections: {
-      race: '', class: '', background: '', subclass: '', feat: [], spell: []
+      race: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: []
     },
     abilities: [
       { key: 'str', label: '力量', short: 'STR', value: 10 },
@@ -158,6 +189,7 @@ Page({
     this.computeLayout()
     this.applyTheme()
     this.buildSpellOptions('')
+    this.buildSkillOptions()
     this.buildRows()
     this.refreshLevelGates()
     this.syncPreview()
@@ -179,6 +211,31 @@ Page({
     var next = this.data.theme === 'dark' ? 'light' : 'dark'
     app.setTheme(next)
     this.setData({ theme: next })
+  },
+
+  // 版本切换：5e(2014) / 5.5e(2024)。切换后重载种族/职业/子职/法术与技能推荐
+  onEdition: function (e) {
+    var ed = e.currentTarget.dataset.ed
+    if (ed !== '2014' && ed !== '2024') return
+    if (ed === this.data.edition) return
+    var self = this
+    this.setData({ edition: ed }, function () {
+      // 版本切换后清空所有已选（两版数据差异较大，避免状态错乱）
+      var sel = self.data.selections
+      var next = {}
+      for (var k in sel) {
+        if (Object.prototype.hasOwnProperty.call(sel, k)) {
+          next[k] = Array.isArray(sel[k]) ? [] : ''
+        }
+      }
+      self.setData({ selections: next, featUsedThisLevel: 0 }, function () {
+        self.buildSpellOptions(self.data.spellQuery)
+        self.buildSkillOptions()
+        self.buildRows()
+        self.refreshLevelGates()
+        self.syncPreview()
+      })
+    })
   },
 
   computeLayout: function () {
@@ -225,13 +282,14 @@ Page({
   refreshLevelGates: function () {
     var cls = this.data.selections.class
     var level = this.data.level
+    var skfCls = skfClassName(cls)
 
     // ASI 等级：当前职业在 current level 是否为属性提升等级
-    var asiLevels = cls ? (SKF.asiLevels[cls] || []) : []
+    var asiLevels = skfCls ? (SKF.asiLevels[skfCls] || []) : []
     var isAsi = asiLevels.indexOf(level) > -1
 
     // 子职解锁
-    var subLv = cls ? (SKF.subclassLevel[cls] || 3) : 3
+    var subLv = skfCls ? (SKF.subclassLevel[skfCls] || 3) : 3
     var subUnlocked = cls && level >= subLv
 
     var note = ''
@@ -263,18 +321,19 @@ Page({
 
   sourceFor: function (key) {
     if (key === 'ability') return []
-    if (key === 'race') return RACES
-    if (key === 'class') return CLASSES
+    if (key === 'race') return racesOf(this.data.edition)
+    if (key === 'class') return classesOf(this.data.edition)
     if (key === 'background') return BACKGROUNDS
+    if (key === 'skill') return this.data.skillOptions
     if (key === 'subclass') {
       var cls = this.data.selections.class
-      var clsData = CLASSES.filter(function (c) { return c.name === cls })[0]
+      var clsData = classesOf(this.data.edition).filter(function (c) { return c.name === cls })[0]
       var subs = clsData ? clsData.data.subclasses : []
       if (!cls) {
         return [{ name: '请先选择职业', desc: '子职跟随职业联动', disabled: true }]
       }
       // 子职等级门槛
-      var subLv = SKF.subclassLevel[cls] || 3
+      var subLv = SKF.subclassLevel[skfClassName(cls)] || 3
       if (this.data.level < subLv) {
         return [{ name: cls + ' 子职', desc: '需达到 ' + subLv + ' 级才能选择子职', locked: true }]
       }
@@ -291,7 +350,7 @@ Page({
         return [{ name: '请先选择职业', desc: '专长随职业等级解锁', disabled: true }]
       }
       if (!this.data.isAsiLevel) {
-        var asiLevels = SKF.asiLevels[this.data.selections.class] || []
+        var asiLevels = SKF.asiLevels[skfClassName(this.data.selections.class)] || []
         var nextAsi = asiLevels.filter(function (l) { return l > this.data.level }.bind(this))[0]
         var msg = nextAsi ? ('需达到 ' + nextAsi + ' 级才可选择专长') : '当前职业无更多专长机会'
         return [{ name: '等级不足', desc: msg + '（当前 ' + this.data.level + ' 级）', locked: true }]
@@ -316,7 +375,7 @@ Page({
 
   isSelected: function (key, name) {
     var v = this.data.selections[key]
-    if (key === 'feat' || key === 'spell') {
+    if (key === 'feat' || key === 'spell' || key === 'skill') {
       return Array.isArray(v) && v.indexOf(name) > -1
     }
     return v === name
@@ -328,6 +387,7 @@ Page({
     var rows = this.sourceFor(key).map(function (item) {
       return {
         name: item.name,
+        nameEn: item.nameEn || '',
         desc: item.desc || '',
         ring: item.ring || '',
         levelNum: item.levelNum,
@@ -356,7 +416,7 @@ Page({
       }
     }
 
-    if (key === 'feat' || key === 'spell') {
+    if (key === 'feat' || key === 'spell' || key === 'skill') {
       var i = next[key].indexOf(name)
       if (i > -1) {
         next[key].splice(i, 1)
@@ -373,13 +433,48 @@ Page({
       if (key === 'feat') {
         this.setData({ featUsedThisLevel: next.feat.length })
       }
+      // 职业 / 背景变化后重算技能推荐
+      if (key === 'class' || key === 'background') {
+        this.buildSkillOptions()
+      }
       this.buildRows()
       this.refreshLevelGates()
       this.syncPreview()
     })
   },
 
-  /* ---------------- 法术搜索（按职业 + 等级 + 子职施法限制） ---------------- */
+  /* ---------------- 技能熟练（结合职业 / 背景推荐） ---------------- */
+
+  buildSkillOptions: function () {
+    var cls = this.data.selections.class
+    var bg = this.data.selections.background
+
+    // 职业可选技能 + 背景熟练技能（用 key 集合标记推荐）
+    var classKeys = cls ? (SKF.classSkills[skfClassName(cls)] || []) : []
+    var bgData = bg ? SKF.backgrounds.filter(function (b) { return b.name === bg })[0] : null
+    var bgKeys = bgData ? (bgData.skills || []) : []
+
+    var options = SKF.skills.map(function (s) {
+      var fromClass = classKeys.indexOf(s.key) > -1
+      var fromBg = bgKeys.indexOf(s.key) > -1
+      var tags = []
+      if (fromClass) tags.push('职业可选')
+      if (fromBg) tags.push('背景熟练')
+      return {
+        name: s.name,
+        key: s.key,
+        nameEn: s.nameEn,
+        desc: '关联属性：' + s.attr + (tags.length ? '　' + tags.join(' · ') : ''),
+        recommended: fromClass || fromBg
+      }
+    })
+
+    var hint = ''
+    if (!cls) hint = '选择职业与背景后，会高亮标记其可选 / 熟练技能'
+    else if (!bg) hint = '已标记「职业可选」技能；选择背景后还会标记「背景熟练」'
+
+    this.setData({ skillOptions: options, skillHint: hint })
+  },
 
   buildSpellOptions: function (keyword) {
     var cls = this.data.selections.class
@@ -437,7 +532,7 @@ Page({
 
     var res = svc.search({
       keyword: keyword || '',
-      edition: '2014',
+      edition: this.data.edition,
       classes: [spellCls],
       sort: 'level',
       desc: false,
@@ -502,6 +597,7 @@ Page({
     add('种族', s.race)
     add('职业', s.class)
     add('背景', s.background)
+    if (s.skill && s.skill.length) add('技能熟练', s.skill.length + ' 项')
     add('子职', s.subclass)
     if (s.feat.length) add('专长', s.feat.join('、'))
     if (s.spell.length) add('法术', s.spell.length + ' 个')
