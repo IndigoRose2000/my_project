@@ -104,6 +104,7 @@
             <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
           </view>
           <text class="opt-lock" wx:if="{{item.locked}}">🔒</text>
+          <view class="opt-detail" wx:if="{{item.detailable}}" data-name="{{item.name}}" catchtap="showOptionDetail">ⓘ</view>
           <text class="opt-check {{item.selected ? 'is-on' : ''}}">{{item.selected ? '✓' : ''}}</text>
         </view>
         <view class="level-note" wx:if="{{activeCat === 'feat' && levelNote}}">{{levelNote}}</view>
@@ -117,5 +118,25 @@
   <view class="to-top" wx:if="{{showTop}}" bindtap="backToTop">
     <text class="to-top-arrow">↑</text>
     <text class="to-top-label">顶端</text>
+  </view>
+
+  <!-- 选项详情弹窗 -->
+  <view class="detail-mask" wx:if="{{detail}}" catchtap="closeOptionDetail">
+    <view class="detail-panel" catchtap="stopProp">
+      <view class="detail-head">
+        <text class="detail-title">{{detail.title}}</text>
+        <text class="detail-sub" wx:if="{{detail.subtitle}}">{{detail.subtitle}}</text>
+        <view class="detail-close" catchtap="closeOptionDetail">✕</view>
+      </view>
+      <scroll-view class="detail-body" scroll-y show-scrollbar="{{false}}">
+        <block wx:for="{{detail.sections}}" wx:for-item="sec" wx:key="label">
+          <view class="detail-sec">
+            <text class="detail-sec-label">{{sec.label}}</text>
+            <text class="detail-sec-text">{{sec.text}}</text>
+          </view>
+        </block>
+        <view class="detail-empty" wx:if="{{!detail.sections.length}}">暂无更多信息</view>
+      </scroll-view>
+    </view>
   </view>
 </view>

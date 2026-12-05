@@ -182,7 +182,9 @@ Page({
 
     chips: [],
     scrollTop: 0,
-    showTop: false
+    showTop: false,
+    // 选项详情弹窗数据（title/subtitle/sections）
+    detail: null
   },
 
   onLoad: function () {
@@ -335,7 +337,7 @@ Page({
         return [{ name: '该职业无子职', desc: cls + ' 未收录子职选项', disabled: true }]
       }
       return subs.map(function (s) {
-        return { name: s.name, desc: s.desc || (cls + ' 的可选子职') }
+        return { name: s.name, desc: s.desc || (cls + ' 的可选子职'), data: s }
       })
     }
     if (key === 'feat') {
@@ -379,6 +381,8 @@ Page({
     var key = this.data.activeCat
     var self = this
     var rows = this.sourceFor(key).map(function (item) {
+      // 是否可查看详情：占位/提示行（locked/disbled）不展示详情按钮
+      var detailable = !item.locked && !item.disabled
       return {
         name: item.name,
         nameEn: item.nameEn || '',
@@ -388,7 +392,11 @@ Page({
         recommended: !!item.recommended,
         locked: !!item.locked,
         disabled: !!item.disabled,
-        selected: self.isSelected(key, item.name)
+        detailable: detailable,
+        selected: self.isSelected(key, item.name),
+        // 详情查询标识：法术用 id，其余用 name 在 sourceFor 中反查
+        id: item.id,
+        data: item.data
       }
     })
     this.setData({ rows: rows })
@@ -436,6 +444,95 @@ Page({
       this.syncPreview()
     })
   },
+
+  /* ---------------- 选项详情弹窗 ---------------- */
+
+  // 把长文本按换行/句读拆成若干段落，便于展示
+  _paragraphs: function (text) {
+    if (!text) return []
+    return String(text).split(/\n+/).map(function (s) { return s.trim() }).filter(Boolean)
+  },
+
+  showOptionDetail: function (e) {
+    var name = e.currentTarget.dataset.name
+    if (!name) return
+    var key = this.data.activeCat
+    var row = this.data.rows.filter(function (r) { return r.name === name })[0]
+    if (!row) return
+
+    var title = row.name
+    var subtitle = row.nameEn || ''
+    var sections = []
+
+    if (key === 'race') {
+      var race = row.data
+      if (race) {
+        if (race.nameEn) subtitle = race.nameEn
+        if (race.role) sections.push({ label: '核心定位', text: race.role })
+        if (race.asi && race.asi !== '—') sections.push({ label: '属性加成', text: race.asi })
+        if (race.prof && race.prof !== '—') sections.push({ label: '熟练项', text: race.prof })
+        if (race.innateSpell && race.innateSpell !== '—') sections.push({ label: '自带法术', text: race.innateSpell })
+        if (race.intro) sections.push({ label: '种族介绍', text: race.intro })
+        if (race.traits && race.traits.length) {
+          var traitText = race.traits.map(function (t) {
+            return t.trait + (t.nameEn ? '（' + t.nameEn + '）' : '') + '：' + (t.effect || '')
+          }).join('\n')
+          sections.push({ label: '种族特质', text: traitText })
+        }
+      }
+    } else if (key === 'class') {
+      var cls = row.data
+      if (cls) {
+        if (cls.nameEn) subtitle = cls.nameEn
+        if (cls.role) sections.push({ label: '核心定位', text: cls.role })
+        var basics = []
+        if (cls.primaryAttr) basics.push('主属性：' + cls.primaryAttr)
+        if (cls.hitDie) basics.push('生命骰：' + cls.hitDie)
+        if (cls.spellType) basics.push('施法：' + cls.spellType)
+        if (cls.saveProf) basics.push('豁免熟练：' + cls.saveProf)
+        if (cls.skillProf) basics.push('技能熟练：' + cls.skillProf)
+        if (cls.weaponProf && cls.weaponProf !== '无') basics.push('武器：' + cls.weaponProf)
+        if (cls.armorProf && cls.armorProf !== '无') basics.push('护甲：' + cls.armorProf)
+        if (basics.length) sections.push({ label: '基本信息', text: basics.join('\n') })
+        if (cls.subclassCat) sections.push({ label: '子职类别', text: cls.subclassCat })
+        if (cls.intro) sections.push({ label: '职业介绍', text: cls.intro })
+      }
+    } else if (key === 'background') {
+      sections.push({ label: '说明', text: row.desc || '' })
+    } else if (key === 'subclass') {
+      var sub = row.data
+      if (sub && sub.traits) sections.push({ label: '子职特性', text: sub.traits })
+      sections.push({ label: '简介', text: row.desc || '' })
+    } else if (key === 'feat') {
+      var feat = this.data.rows.filter(function (r) { return r.name === name })[0]
+      if (feat) sections.push({ label: '描述', text: row.desc || '' })
+    } else if (key === 'spell') {
+      var detail = svc.getDetail(row.id, this.data.edition)
+      if (detail) {
+        subtitle = detail.nameEn || subtitle
+        detail.groups.forEach(function (g) {
+          sections.push({
+            label: g.title,
+            text: g.items.map(function (it) { return it.label + '：' + it.value }).join('\n')
+          })
+        })
+        if (detail.text && detail.text.desc) sections.push({ label: '描述', text: detail.text.desc })
+        detail.text.foot.forEach(function (f) {
+          sections.push({ label: f.label, text: f.value })
+        })
+      } else {
+        sections.push({ label: '描述', text: row.desc || '' })
+      }
+    }
+
+    this.setData({ detail: { title: title, subtitle: subtitle, sections: sections } })
+  },
+
+  closeOptionDetail: function () {
+    this.setData({ detail: null })
+  },
+
+  stopProp: function () {},
 
   /* ---------------- 技能熟练（结合职业 / 背景推荐） ---------------- */
 
@@ -538,6 +635,7 @@ Page({
       .filter(function (it) { return it.levelNum <= maxRingLv })
       .map(function (it) {
         return {
+          id: it.id,
           name: it.name,
           nameEn: it.nameEn,
           desc: it.levelLabel + ' · ' + it.school,
