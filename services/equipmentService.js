@@ -63,7 +63,7 @@ function buildIndex(type) {
       eds[ed] = {
         rec: r,
         text: lower([
-          it.name, it.nameEn,
+          it.name, it.nameEn, (it.alias || []).join(' '),
           r.category, r.range, r.damage, r.damageType, r.price, r.weight,
           (r.properties || []).join(' '), r.propertyText, r.mastery,
           r.ac, r.strength, r.stealth, r.desc
@@ -169,18 +169,16 @@ function matchFilter(e, f) {
   return true
 }
 
-/** 价格换算为 gp 基准值（cp=0.01 / sp=0.1 / ep=0.5 / gp=1 / pp=10） */
+/** 价格换算为 gp 基准值（cp=0.01 / sp=0.1 / ep=0.5 / gp=1 / pp=10）
+ *  兼容「2 gp」「2GP」「2 sp（每张）」等写法：数字与单位成对匹配，缺单位时按数值原样返回。 */
+var PRICE_UNIT = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 }
+
 function priceNum(s) {
   var str = String(s || '')
-  var m = str.match(/([\d,]+(?:\.\d+)?)/)
-  if (!m) return 0
-  var v = parseFloat(m[1].replace(/,/g, ''))
-  if (/\bpp\b/i.test(str)) return v * 10
-  if (/\bgp\b/i.test(str)) return v
-  if (/\bep\b/i.test(str)) return v * 0.5
-  if (/\bsp\b/i.test(str)) return v * 0.1
-  if (/\bcp\b/i.test(str)) return v * 0.01
-  return v
+  var m = str.match(/([\d,]+(?:\.\d+)?)\s*(pp|gp|ep|sp|cp)/i)
+  if (m) return parseFloat(m[1].replace(/,/g, '')) * PRICE_UNIT[m[2].toLowerCase()]
+  m = str.match(/([\d,]+(?:\.\d+)?)/)
+  return m ? parseFloat(m[1].replace(/,/g, '')) : 0
 }
 
 function weightNum(s) {
