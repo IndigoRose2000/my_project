@@ -2,9 +2,9 @@
 <view class="home {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
   <view class="glow"></view>
 
-  <view class="theme-toggle" bindtap="toggleTheme">
-    <text class="theme-toggle-icon">{{theme === 'dark' ? '☀' : '🌙'}}</text>
-    <text class="theme-toggle-text">{{theme === 'dark' ? '明亮' : '中土'}}</text>
+  <view class="theme-toggle" bindtap="toggleTheme" hover-class="is-tap">
+    <text class="theme-toggle-arrow">⇄</text>
+    <text class="theme-toggle-text">切换风格</text>
   </view>
 
   <view class="hero">
@@ -35,4 +35,5 @@
   </view>
 
   <view class="foot">为你的下一次冒险做好准备</view>
+  <button class="feedback-btn" open-type="feedback" hover-class="is-tap">意见反馈</button>
 </view>

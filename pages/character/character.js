@@ -4,6 +4,7 @@ var svc = require('../../services/spellService')
 var CHAR2014 = require('../../data/characterData')
 var CHAR2024 = require('../../data/characterData2024')
 var SKF = require('../../data/skillFeatData')
+var store = require('../../services/characterStore')
 var app = getApp()
 
 // 类目顺序：属性在前，其次种族；技能熟练置于背景之后、子职之前
@@ -190,7 +191,20 @@ Page({
   onLoad: function () {
     this.computeLayout()
     this.applyTheme()
-    this.buildSpellOptions('')
+    // 恢复上次建卡的勾选项与基础输入（仅本地 Storage，无需登录）
+    var saved = store.load()
+    if (saved) {
+      this.setData({
+        edition: saved.edition,
+        name: saved.name,
+        level: saved.level,
+        levelIndex: saved.levelIndex,
+        selections: saved.selections,
+        abilities: saved.abilities,
+        featUsedThisLevel: saved.featUsedThisLevel
+      })
+    }
+    this.buildSpellOptions(this.data.spellQuery)
     this.buildSkillOptions()
     this.buildRows()
     this.refreshLevelGates()
@@ -230,6 +244,7 @@ Page({
         self.buildRows()
         self.refreshLevelGates()
         self.syncPreview()
+        self._saveState()
       })
     })
   },
@@ -246,6 +261,57 @@ Page({
     })
   },
 
+  /** 把当前建卡状态写入本地 Storage（不覆盖主题偏好） */
+  _saveState: function () {
+    store.save({
+      edition: this.data.edition,
+      name: this.data.name,
+      level: this.data.level,
+      levelIndex: this.data.levelIndex,
+      selections: this.data.selections,
+      abilities: this.data.abilities,
+      featUsedThisLevel: this.data.featUsedThisLevel
+    })
+  },
+
+  /** 重置角色卡：二次确认后清空 Storage 与页面状态 */
+  onReset: function () {
+    var self = this
+    wx.showModal({
+      title: '重置角色卡',
+      content: '将清空当前角色的已选项、名称、等级与属性，确定继续？',
+      confirmText: '重置',
+      confirmColor: '#D4AF37',
+      success: function (res) {
+        if (!res.confirm) return
+        store.clear()
+        var d = store.defaultState()
+        self.setData({
+          edition: d.edition,
+          name: d.name,
+          level: d.level,
+          levelIndex: d.levelIndex,
+          selections: d.selections,
+          abilities: d.abilities,
+          featUsedThisLevel: 0,
+          activeCat: 'ability',
+          activeLabel: '属性',
+          spellQuery: '',
+          spellHint: '',
+          detail: null,
+          scrollTop: 0,
+          showTop: false
+        }, function () {
+          self.buildSpellOptions('')
+          self.buildSkillOptions()
+          self.buildRows()
+          self.refreshLevelGates()
+          self.syncPreview()
+        })
+      }
+    })
+  },
+
   goBack: function () {
     wx.navigateBack()
   },
@@ -258,7 +324,11 @@ Page({
   /* ---------------- 名称 / 等级 ---------------- */
 
   onName: function (e) {
-    this.setData({ name: e.detail.value || '' }, this.syncPreview)
+    var self = this
+    this.setData({ name: e.detail.value || '' }, function () {
+      self.syncPreview()
+      self._saveState()
+    })
   },
 
   onLevelChange: function (e) {
@@ -269,6 +339,7 @@ Page({
       this.buildRows()
       this.refreshLevelGates()
       this.syncPreview()
+      this._saveState()
     })
   },
 
@@ -442,6 +513,7 @@ Page({
       this.buildRows()
       this.refreshLevelGates()
       this.syncPreview()
+      this._saveState()
     })
   },
 
@@ -675,7 +747,11 @@ Page({
     if (newV < ABILITY_MIN || newV > ABILITY_MAX) return
 
     abilities[idx].value = newV
-    this.setData({ abilities: abilities }, this.syncPreview)
+    var self = this
+    this.setData({ abilities: abilities }, function () {
+      self.syncPreview()
+      self._saveState()
+    })
   },
 
   /* ---------------- 预览 ---------------- */

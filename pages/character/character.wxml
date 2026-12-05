@@ -47,6 +47,7 @@
         <text class="cat-label">{{item.label}}</text>
         <text class="cat-arrow" wx:if="{{activeCat === item.key}}">›</text>
       </view>
+      <view class="reset-btn" bindtap="onReset" hover-class="is-tap">重置角色卡</view>
     </scroll-view>
 
     <scroll-view class="content" scroll-y scroll-top="{{scrollTop}}" bindscroll="onScroll"

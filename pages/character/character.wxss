@@ -263,6 +263,19 @@
   font-size: 28rpx;
   color: #D4AF37;
 }
+.reset-btn {
+  margin-top: 18rpx;
+  padding: 12rpx 8rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: #C9A227;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1rpx solid rgba(212, 175, 55, 0.35);
+  border-radius: 999rpx;
+}
+.reset-btn.is-tap {
+  opacity: 0.7;
+}
 
 .content {
   flex: 1;
@@ -663,6 +676,7 @@
 .char.theme-light .cat-label { color: #4A6A87; }
 .char.theme-light .cat.is-on { background: linear-gradient(90deg, #EAF3FC, rgba(234, 243, 252, 0.2)); border-left-color: #2F6FA8; }
 .char.theme-light .cat.is-on .cat-label { color: #17324D; }
+.char.theme-light .reset-btn { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
 .char.theme-light .cat-arrow { color: #2F6FA8; }
 
 .char.theme-light .content { background: #FFFFFF; border-color: #E3EEF9; }
