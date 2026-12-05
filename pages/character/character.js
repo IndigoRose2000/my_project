@@ -207,12 +207,6 @@ Page({
     this.setData({ theme: app.getTheme() })
   },
 
-  toggleTheme: function () {
-    var next = this.data.theme === 'dark' ? 'light' : 'dark'
-    app.setTheme(next)
-    this.setData({ theme: next })
-  },
-
   // 版本切换：5e(2014) / 5.5e(2024)。切换后重载种族/职业/子职/法术与技能推荐
   onEdition: function (e) {
     var ed = e.currentTarget.dataset.ed

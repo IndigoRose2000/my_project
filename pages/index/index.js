@@ -138,12 +138,6 @@ Page({
     this.setData({ theme: app.getTheme() })
   },
 
-  toggleTheme: function () {
-    var next = this.data.theme === 'dark' ? 'light' : 'dark'
-    app.setTheme(next)
-    this.setData({ theme: next })
-  },
-
   /** 返回主页：有上级页面就返回，否则直接跳转主页 */
   goBack: function () {
     var pages = getCurrentPages()

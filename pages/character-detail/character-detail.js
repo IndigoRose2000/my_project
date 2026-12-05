@@ -66,12 +66,6 @@ Page({
     this.setData({ theme: app.getTheme() })
   },
 
-  toggleTheme: function () {
-    var next = this.data.theme === 'dark' ? 'light' : 'dark'
-    app.setTheme(next)
-    this.setData({ theme: next })
-  },
-
   computeLayout: function () {
     var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
     var statusBar = info.statusBarHeight || 20
@@ -158,6 +152,18 @@ Page({
       skillList.push({ name: n, source: '手动勾选' })
     })
 
+    // 去重合并：同名技能合并来源（如「职业可选、手动勾选」）
+    var merged = {}
+    skillList.forEach(function (item) {
+      if (!merged[item.name]) merged[item.name] = { name: item.name, sources: [] }
+      if (item.source && merged[item.name].sources.indexOf(item.source) < 0) {
+        merged[item.name].sources.push(item.source)
+      }
+    })
+    var skillListMerged = Object.keys(merged).map(function (k) {
+      return { name: k, source: merged[k].sources.join('、') }
+    })
+
     this.setData({
       name: name,
       level: level,
@@ -173,7 +179,7 @@ Page({
       subclassDesc: subclassDesc,
       feats: feats,
       spells: spells,
-      skillList: skillList
+      skillList: skillListMerged
     })
   }
 })

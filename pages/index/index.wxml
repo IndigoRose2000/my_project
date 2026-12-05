@@ -14,7 +14,6 @@
       <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
       <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
     </view>
-    <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
   </view>
 
   <!-- 筛选条件 -->

@@ -4,7 +4,6 @@
   <view class="cd-head">
     <view class="back" bindtap="goBack">‹</view>
     <text class="cd-title">角色档案 <text class="cd-edition">{{edition === '2024' ? '· 5.5e' : '· 5e'}}</text></text>
-    <view class="theme-toggle" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
   </view>
 
   <scroll-view class="cd-scroll" scroll-y show-scrollbar="{{false}}">
@@ -96,9 +95,8 @@
     <!-- 技能熟练 -->
     <view class="cd-card" wx:if="{{skillList.length}}">
       <view class="cd-sec-title">技能熟练</view>
-      <view class="cd-skill-row" wx:for="{{skillList}}" wx:key="name">
-        <text class="cd-skill-name">{{item.name}}</text>
-        <text class="cd-skill-src">{{item.source}}</text>
+      <view class="cd-skill-tags">
+        <text class="cd-skill-tag" wx:for="{{skillList}}" wx:key="name">{{item.name}}<text class="cd-skill-src" wx:if="{{item.source}}">·{{item.source}}</text></text>
       </view>
     </view>
 

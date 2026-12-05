@@ -9,7 +9,6 @@
         <view class="edition-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" catchtap="onEdition">5e</view>
         <view class="edition-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" catchtap="onEdition">5.5e</view>
       </view>
-      <view class="theme-toggle" catchtap="toggleTheme">{{theme === 'dark' ? '☀' : '🌙'}}</view>
       <view class="level-badge">LV {{level}}</view>
     </view>
 

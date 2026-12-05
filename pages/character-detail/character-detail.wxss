@@ -184,6 +184,28 @@
   font-size: 18rpx;
   color: #8C9AAD;
 }
+.cd-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.cd-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #E8DCC0;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1rpx solid rgba(212, 175, 55, 0.25);
+  border-radius: 999rpx;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-skill-tag .cd-skill-src {
+  margin-left: 6rpx;
+  font-size: 17rpx;
+  color: #C9B37A;
+}
 .cd-tail { height: 24rpx; }
 
 /* ---------- 横屏 / 大屏 ---------- */
@@ -222,4 +244,6 @@
 .cd.theme-light .cd-trait-effect { color: #5C7C99; }
 .cd.theme-light .cd-skill-name { color: #17324D; }
 .cd.theme-light .cd-skill-src { color: #8AA4BC; }
+.cd.theme-light .cd-skill-tag { color: #1F3B54; background: #EAF3FC; border-color: #C4DAEE; }
+.cd.theme-light .cd-skill-tag .cd-skill-src { color: #5C7C99; }
 .cd.theme-light .cd-spell-row, .cd.theme-light .cd-skill-row { border-bottom-color: #E4EFF8; }
