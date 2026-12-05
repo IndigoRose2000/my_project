@@ -164,6 +164,7 @@
 .tagline { display: flex; flex-wrap: wrap; margin-top: 12rpx; }
 .tag { font-size: 19rpx; color: #3A6E9C; background: #EAF3FC; border-radius: 999rpx; padding: 3rpx 14rpx; margin: 0 8rpx 6rpx 0; line-height: 1.5; }
 .tag-accent { background: #DCEBF9; color: #2F6FA8; font-weight: 600; }
+.tag-pack { background: #E6F4EA; color: #2E7D4F; font-weight: 600; }
 .sheet-close { flex: 0 0 56rpx; height: 56rpx; line-height: 56rpx; text-align: center; font-size: 26rpx; color: #9DB2C6; align-self: flex-start; margin-top: -4rpx; }
 .is-tap { opacity: 0.45; }
 
@@ -242,6 +243,7 @@
 .app.theme-dark .sheet-en { color: #C3B98A; }
 .app.theme-dark .tag { color: #E8DCC0; background: rgba(212,175,55,0.10); }
 .app.theme-dark .tag-accent { background: rgba(212,175,55,0.18); color: #F0D98A; }
+.app.theme-dark .tag-pack { background: rgba(94,200,130,0.16); color: #8FE0AB; }
 .app.theme-dark .sheet-close { color: #C3B98A; }
 .app.theme-dark .stats { background: #121926; border-color: #2C3849; }
 .app.theme-dark .stat-line { background: #2C3849; }

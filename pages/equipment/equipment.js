@@ -17,12 +17,14 @@ var TABS = [
 ]
 var EDITIONS = ['2014', '2024']
 var WEAPON_SORTS = [
-  { key: 'relevance', label: '相关度' },
+  { key: 'default', label: '默认' },
   { key: 'name', label: '名称' },
   { key: 'price', label: '价格' },
-  { key: 'weight', label: '重量' }
+  { key: 'weight', label: '重量' },
+  { key: 'relevance', label: '相关度' }
 ]
 var SIMPLE_SORTS = [
+  { key: 'default', label: '默认' },
   { key: 'name', label: '名称' },
   { key: 'price', label: '价格' },
   { key: 'weight', label: '重量' }
@@ -48,7 +50,7 @@ function newTabState(key) {
     key: key,
     keyword: '',
     conditions: [emptyCondition()],
-    sort: key === 'weapon' ? 'relevance' : 'name',
+    sort: 'default',
     sortIndex: 0,
     desc: false
   }
@@ -73,7 +75,7 @@ Page({
     hasCondition: false,
     sortOptions: WEAPON_SORTS.map(function (s) { return s.label }),
     sortIndex: 0,
-    sort: 'relevance',
+    sort: 'default',
     desc: false,
 
     list: [],
@@ -346,6 +348,7 @@ Page({
       name: detail.name,
       nameEn: detail.nameEn,
       edition: detail.edition,
+      isPack: !!detail.isPack,
       stats: detail.stats,
       sections: detail.sections
     }

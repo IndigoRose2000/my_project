@@ -166,6 +166,7 @@
           <text class="sheet-en" wx:if="{{detail.nameEn}}">{{detail.nameEn}}</text>
           <view class="tagline">
             <text class="tag tag-accent">{{detail.edition === '2024' ? '5.5e' : '5e'}}</text>
+            <text class="tag tag-pack" wx:if="{{detail.isPack}}">套组</text>
           </view>
         </view>
         <view class="sheet-close" bindtap="closeDetail" hover-class="is-tap">✕</view>

@@ -76,6 +76,7 @@ function buildIndex(type) {
     return {
       id: it.id, name: it.name, nameEn: it.nameEn,
       nameLower: lower(it.name), nameEnLower: lower(it.nameEn),
+      py: lower(it.py || it.name),
       eds: eds
     }
   })
@@ -131,8 +132,8 @@ function search(q) {
     rows.push({ doc: doc, rec: e.rec, score: score })
   })
 
-  // 排序
-  var sort = q.sort || 'name'
+  // 排序：默认为分组优先级；名称排序按中文拼音首字母
+  var sort = q.sort || 'default'
   var desc = !!q.desc
   rows.sort(function (a, b) {
     var r = 0
@@ -142,8 +143,10 @@ function search(q) {
       r = weightNum(a.rec.weight) - weightNum(b.rec.weight)
     } else if (sort === 'price') {
       r = priceNum(a.rec.price) - priceNum(b.rec.price)
+    } else if (sort === 'name') {
+      r = pyCompare(a, b)
     } else {
-      r = a.doc.name.localeCompare(b.doc.name, 'zh-Hans-CN')
+      r = defaultCompare(a, b, type)
     }
     if (!r) r = a.doc.id - b.doc.id
     return desc ? -r : r
@@ -166,9 +169,18 @@ function matchFilter(e, f) {
   return true
 }
 
+/** 价格换算为 gp 基准值（cp=0.01 / sp=0.1 / ep=0.5 / gp=1 / pp=10） */
 function priceNum(s) {
-  var m = String(s || '').match(/([\d,]+(?:\.\d+)?)/)
-  return m ? parseFloat(m[1].replace(/,/g, '')) : 0
+  var str = String(s || '')
+  var m = str.match(/([\d,]+(?:\.\d+)?)/)
+  if (!m) return 0
+  var v = parseFloat(m[1].replace(/,/g, ''))
+  if (/\bpp\b/i.test(str)) return v * 10
+  if (/\bgp\b/i.test(str)) return v
+  if (/\bep\b/i.test(str)) return v * 0.5
+  if (/\bsp\b/i.test(str)) return v * 0.1
+  if (/\bcp\b/i.test(str)) return v * 0.01
+  return v
 }
 
 function weightNum(s) {
@@ -177,6 +189,48 @@ function weightNum(s) {
   if (m) return parseFloat(m[1]) / parseFloat(m[2])
   m = str.match(/([\d,]+(?:\.\d+)?)/)
   return m ? parseFloat(m[1].replace(/,/g, '')) : 0
+}
+
+/** 从 AC 字段提取数值（如「13＋敏捷调整值(最大2)」→13，「+2」→2） */
+function acNum(s) {
+  var m = String(s || '').match(/\d+/)
+  return m ? parseInt(m[0], 10) : -1
+}
+
+/* 分组优先级：数值越小越靠前；未列出的排最后 */
+var RANK = {
+  category: { '简易': 0, '军用': 1 },
+  range: { '近战': 0, '远程': 1 },
+  armorCat: { '轻甲': 0, '中甲': 1, '重甲': 2, '盾牌': 3 }
+}
+function rankOf(map, v) {
+  return (v != null && map[v] != null) ? map[v] : 99
+}
+
+/**
+ * 默认排序（分组优先级，组内继续比较）：
+ *  武器：类别(简易→军用) → 远近(近战→远程) → 价格 → 中文拼音
+ *  护甲：类别(轻甲→中甲→重甲→盾牌) → AC → 价格 → 中文拼音
+ *  道具：中文拼音
+ */
+function defaultCompare(a, b, type) {
+  var r = 0
+  if (type === 'weapon') {
+    r = rankOf(RANK.category, a.rec.category) - rankOf(RANK.category, b.rec.category)
+    if (!r) r = rankOf(RANK.range, a.rec.range) - rankOf(RANK.range, b.rec.range)
+    if (!r) r = priceNum(a.rec.price) - priceNum(b.rec.price)
+  } else if (type === 'armor') {
+    r = rankOf(RANK.armorCat, a.rec.category) - rankOf(RANK.armorCat, b.rec.category)
+    if (!r) r = acNum(a.rec.ac) - acNum(b.rec.ac)
+    if (!r) r = priceNum(a.rec.price) - priceNum(b.rec.price)
+  }
+  if (!r) r = a.doc.py < b.doc.py ? -1 : (a.doc.py > b.doc.py ? 1 : 0)
+  return r
+}
+
+/** 中文拼音排序（首字母优先，逐字比较） */
+function pyCompare(a, b) {
+  return a.doc.py < b.doc.py ? -1 : (a.doc.py > b.doc.py ? 1 : 0)
 }
 
 function listView(type, doc, rec, ed) {
@@ -254,8 +308,12 @@ function getDetail(type, id, edition) {
       { k: '重量', v: dash(rec.weight) }
     ].filter(function (x) { return !!x.v })
     if (rec.desc) {
-      detail.sections = [{ title: '物品说明', text: rec.desc }]
+      detail.sections = [{
+        title: rec.isPack ? '套件内容' : '物品说明',
+        text: rec.isPack ? rec.desc.replace(/^包含以下物品[:：]?\s*/, '') : rec.desc
+      }]
     }
+    if (rec.isPack) detail.isPack = true
   }
   return detail
 }
@@ -311,5 +369,7 @@ module.exports = {
   getWeaponValues: getWeaponValues,
   editionsOf: editionsOf,
   priceNum: priceNum,
-  weightNum: weightNum
+  weightNum: weightNum,
+  acNum: acNum,
+  defaultCompare: defaultCompare
 }
