@@ -52,5 +52,9 @@ Page({
 
   goSpells: function () {
     wx.navigateTo({ url: '/pages/index/index' })
+  },
+
+  goEquipment: function () {
+    wx.navigateTo({ url: '/pages/equipment/equipment' })
   }
 })

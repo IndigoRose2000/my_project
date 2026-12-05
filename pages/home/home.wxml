@@ -32,6 +32,15 @@
       </view>
       <view class="btn-arrow">›</view>
     </view>
+
+    <view class="big-btn equipment" bindtap="goEquipment" hover-class="is-tap">
+      <view class="btn-icon">⚒</view>
+      <view class="btn-text">
+        <view class="btn-label">装备道具查询</view>
+        <view class="btn-desc">武器 · 护甲 · 道具检索与详情</view>
+      </view>
+      <view class="btn-arrow">›</view>
+    </view>
   </view>
 
   <view class="foot">为你的下一次冒险做好准备</view>

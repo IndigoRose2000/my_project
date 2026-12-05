@@ -1,0 +1,202 @@
+<!--pages/equipment/equipment.wxml-->
+<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}">
+
+  <!-- 顶栏：返回 + 标题 + 版本切换 -->
+  <view class="header" style="{{headerStyle}}">
+    <view class="head-left">
+      <view class="back-home" bindtap="goBack">‹</view>
+      <view class="brand">
+        <text class="brand-title">DND5e/5.5e</text>
+        <text class="brand-sub">装备道具查询</text>
+      </view>
+    </view>
+    <view class="seg">
+      <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
+      <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
+    </view>
+  </view>
+
+  <!-- 三页签 -->
+  <view class="tabs">
+    <view class="tab {{activeTab === item.key ? 'is-on' : ''}}"
+          wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">
+      <text class="tab-ico">{{item.key === 'weapon' ? '⚔' : (item.key === 'armor' ? '🛡' : '🎒')}}</text>
+      <text class="tab-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 筛选 + 搜索 -->
+  <view class="card filter">
+    <!-- 仅武器显示筛选条件 -->
+    <block wx:if="{{activeTab === 'weapon'}}">
+      <view class="cond" wx:for="{{conditions}}" wx:key="id">
+        <picker class="cond-pick" mode="selector" range="{{item.categoryLabels}}"
+                value="{{item.categoryIndex}}" data-id="{{item.id}}" bindchange="onCategoryChange">
+          <view class="pick {{item.categoryPicked ? '' : 'is-empty'}}">
+            <text class="pick-text">{{item.categoryLabel}}</text>
+            <text class="caret">▾</text>
+          </view>
+        </picker>
+        <picker class="cond-pick" mode="selector" range="{{item.valueLabels}}"
+                value="{{item.valueIndex}}" data-id="{{item.id}}" bindchange="onValueChange"
+                disabled="{{!item.categoryPicked}}">
+          <view class="pick {{item.valuePicked ? '' : 'is-empty'}} {{item.categoryPicked ? '' : 'is-off'}}">
+            <text class="pick-text">{{item.valueLabel}}</text>
+            <text class="caret" wx:if="{{item.categoryPicked}}">▾</text>
+          </view>
+        </picker>
+        <view class="cond-del" data-id="{{item.id}}" bindtap="removeCondition">✕</view>
+      </view>
+    </block>
+
+    <view class="search-row">
+      <view class="search-box {{keyword ? 'has-value' : ''}}">
+        <text class="search-icon">⌕</text>
+        <input class="search-input" type="text" value="{{keyword}}"
+               placeholder="{{activeTab === 'weapon' ? '搜索武器名 / 英文名 / 词条' : (activeTab === 'armor' ? '搜索护甲名 / 英文名' : '搜索道具名 / 英文名 / 说明')}}"
+               placeholder-class="search-ph" bindinput="onKeywordInput" confirm-type="search" />
+        <view class="search-clear" wx:if="{{keyword}}" bindtap="onClearKeyword">✕</view>
+      </view>
+    </view>
+
+    <view class="filter-foot" wx:if="{{activeTab === 'weapon'}}">
+      <view class="add" wx:if="{{addable}}" bindtap="addCondition">＋ 添加条件</view>
+      <view class="add is-ghost" wx:else>已达 3 个条件上限</view>
+    </view>
+  </view>
+
+  <!-- 排序 -->
+  <view class="toolbar">
+    <text class="total">共 {{total}} 条</text>
+    <view class="tools">
+      <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
+        <view class="sort">
+          <text class="sort-label">排序</text>
+          <text class="sort-value">{{sortOptions[sortIndex]}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+      <view class="order {{desc ? 'is-desc' : ''}}" bindtap="toggleOrder">
+        <text class="order-arrow">{{desc ? '↓' : '↑'}}</text>
+        <text class="order-text">{{desc ? '倒序' : '正序'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表格：武器 -->
+  <view class="table" wx:if="{{activeTab === 'weapon'}}">
+    <view class="thead">
+      <view class="c c-name">武器名称</view>
+      <view class="c c-cat">类别</view>
+      <view class="c c-range">远近</view>
+      <view class="c c-dmg">伤害</view>
+      <view class="c c-price">价格</view>
+      <view class="c c-en">英文名</view>
+    </view>
+    <scroll-view class="tbody" scroll-y show-scrollbar="{{false}}">
+      <view class="tr {{selectedId === item.id ? 'is-on' : ''}}"
+            wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onRowTap">
+        <view class="c c-name">{{item.name}}</view>
+        <view class="c c-cat">{{item.category}}</view>
+        <view class="c c-range">{{item.range}}</view>
+        <view class="c c-dmg">{{item.damage}}</view>
+        <view class="c c-price">{{item.price}}</view>
+        <view class="c c-en">{{item.nameEn}}</view>
+      </view>
+      <view class="empty" wx:if="{{!list.length}}">没有符合条件的武器</view>
+      <view class="tail" wx:if="{{list.length}}"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 表格：护甲 -->
+  <view class="table" wx:if="{{activeTab === 'armor'}}">
+    <view class="thead">
+      <view class="c c-name">护甲名称</view>
+      <view class="c c-cat">类别</view>
+      <view class="c c-dmg">AC</view>
+      <view class="c c-price">价格</view>
+      <view class="c c-en">英文名</view>
+    </view>
+    <scroll-view class="tbody" scroll-y show-scrollbar="{{false}}">
+      <view class="tr {{selectedId === item.id ? 'is-on' : ''}}"
+            wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onRowTap">
+        <view class="c c-name">{{item.name}}</view>
+        <view class="c c-cat">{{item.category}}</view>
+        <view class="c c-dmg">{{item.ac}}</view>
+        <view class="c c-price">{{item.price}}</view>
+        <view class="c c-en">{{item.nameEn}}</view>
+      </view>
+      <view class="empty" wx:if="{{!list.length}}">没有找到护甲</view>
+      <view class="tail" wx:if="{{list.length}}"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 表格：道具 -->
+  <view class="table" wx:if="{{activeTab === 'gear'}}">
+    <view class="thead">
+      <view class="c c-name">道具名称</view>
+      <view class="c c-price">价格</view>
+      <view class="c c-range">重量</view>
+      <view class="c c-en">英文名</view>
+    </view>
+    <scroll-view class="tbody" scroll-y show-scrollbar="{{false}}">
+      <view class="tr {{selectedId === item.id ? 'is-on' : ''}}"
+            wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onRowTap">
+        <view class="c c-name">{{item.name}}</view>
+        <view class="c c-price">{{item.price}}</view>
+        <view class="c c-range">{{item.weight}}</view>
+        <view class="c c-en">{{item.nameEn}}</view>
+      </view>
+      <view class="empty" wx:if="{{!list.length}}">没有找到道具</view>
+      <view class="tail" wx:if="{{list.length}}"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部详情 -->
+  <view class="sheet {{dragging ? 'is-drag' : ''}}"
+        style="transform: translateY({{dragY}}px);" wx:if="{{detail}}">
+    <view class="sheet-grip"></view>
+
+    <view class="sheet-head"
+          bindtouchstart="onSheetTouchStart" bindtouchmove="onSheetTouchMove"
+          bindtouchend="onSheetTouchEnd" bindtouchcancel="onSheetTouchEnd">
+      <view class="head-top">
+        <view class="titles">
+          <text class="sheet-name">{{detail.name}}</text>
+          <text class="sheet-en" wx:if="{{detail.nameEn}}">{{detail.nameEn}}</text>
+          <view class="tagline">
+            <text class="tag tag-accent">{{detail.edition === '2024' ? '5.5e' : '5e'}}</text>
+          </view>
+        </view>
+        <view class="sheet-close" bindtap="closeDetail" hover-class="is-tap">✕</view>
+      </view>
+
+      <view class="stats" wx:if="{{detail.stats.length}}">
+        <view class="stat" wx:for="{{detail.stats}}" wx:key="k">
+          <text class="stat-k">{{item.k}}</text>
+          <text class="stat-v">{{item.v}}</text>
+          <view class="stat-line" wx:if="{{index < detail.stats.length - 1}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <scroll-view class="sheet-body" scroll-y show-scrollbar="{{false}}">
+      <view class="body-inner">
+        <block wx:for="{{detail.sections}}" wx:key="title">
+          <view class="sec-title">{{item.title}}</view>
+          <block wx:if="{{item.text}}">
+            <text class="sec-text" user-select>{{item.text}}</text>
+          </block>
+          <block wx:if="{{item.items}}">
+            <view class="kv" wx:for="{{item.items}}" wx:for-item="kv" wx:key="name">
+              <text class="kv-name">{{kv.name}}</text>
+              <text class="kv-desc">{{kv.desc}}</text>
+            </view>
+          </block>
+        </block>
+        <view class="no-desc" wx:if="{{!detail.sections.length}}">暂无更多说明</view>
+      </view>
+    </scroll-view>
+  </view>
+
+</view>

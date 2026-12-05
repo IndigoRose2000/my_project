@@ -3,7 +3,8 @@
     "pages/home/home",
     "pages/index/index",
     "pages/character/character",
-    "pages/character-detail/character-detail"
+    "pages/character-detail/character-detail",
+    "pages/equipment/equipment"
   ],
   "window": {
     "navigationBarTextStyle": "black",
