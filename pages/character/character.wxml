@@ -66,6 +66,38 @@
         <text class="spell-hint" wx:if="{{spellHint}}">{{spellHint}}</text>
       </view>
 
+      <!-- 职业类目：已选职业（含兼职）管理 -->
+      <block wx:if="{{activeCat === 'class'}}">
+        <view class="mc-panel">
+          <view class="mc-guide">{{mcGuide}}</view>
+          <view class="mc-sum" wx:if="{{classes.length}}">
+            <text>总等级 {{classSum}}</text>
+            <text>熟练加值 +{{mcProfBonus}}</text>
+          </view>
+          <view class="mc-warn" wx:if="{{!classPrereq.ok}}">
+            <text class="mc-warn-t">⚠ 兼职先决不满足</text>
+            <view class="mc-warn-i" wx:for="{{classPrereq.issues}}" wx:key="name">{{item.name}} 需 {{item.need}}</view>
+          </view>
+          <view class="mc-class" wx:for="{{classes}}" wx:key="name">
+            <view class="mc-class-top">
+              <text class="mc-class-name">{{item.name}}<text class="mc-main-tag" wx:if="{{index === 0}}">主</text></text>
+              <view class="mc-lv-ctrl">
+                <view class="mc-lv-btn" data-index="{{index}}" data-delta="-1" catchtap="onClassLevelDelta">−</view>
+                <text class="mc-lv-val">LV {{item.level}}</text>
+                <view class="mc-lv-btn" data-index="{{index}}" data-delta="1" catchtap="onClassLevelDelta">＋</view>
+              </view>
+            </view>
+            <view class="mc-class-sub" wx:if="{{classSubRanges[index] && classSubRanges[index].length}}">
+              <text class="mc-sub-label">子职</text>
+              <picker mode="selector" range="{{classSubRanges[index]}}" value="{{classSubIndex[index]}}" data-index="{{index}}" bindchange="onClassSubclassChange">
+                <view class="mc-sub-pick">{{classes[index].subclass || '未选择'}} ▾</view>
+              </picker>
+            </view>
+          </view>
+          <view class="mc-tip" wx:if="{{classes.length < 2}}">选择第二个职业即可开始兼职；职业等级之和为角色总等级（上限 20）。</view>
+        </view>
+      </block>
+
       <block wx:if="{{activeCat === 'ability'}}">
         <view class="opt-row ability-row" wx:for="{{abilities}}" wx:key="key">
           <view class="ab-info">
@@ -110,6 +142,25 @@
         </view>
         <view class="level-note" wx:if="{{activeCat === 'feat' && levelNote}}">{{levelNote}}</view>
         <view class="empty" wx:if="{{!rows.length && !spellHint}}">暂无可选项</view>
+      </block>
+
+      <!-- 兼职规则派生汇总（多职业时展示） -->
+      <block wx:if="{{classes.length > 1}}">
+        <view class="mc-summary">
+          <view class="mc-summary-t">兼职规则汇总</view>
+          <view class="mc-summary-row" wx:if="{{mcCaster && (mcCaster.hasSpellcasting || mcCaster.hasPact)}}">
+            <text class="mc-summary-k">施法</text>
+            <text class="mc-summary-v">{{mcCaster.detail}}{{mcSlotText ? '；法术位 ' + mcSlotText : ''}}{{mcCaster.hasPact ? '；契约法术位 ' + mcCaster.pactSlots : ''}}</text>
+          </view>
+          <view class="mc-summary-row" wx:for="{{mcProficiencies}}" wx:key="name">
+            <text class="mc-summary-k">{{item.name}}兼职熟练</text>
+            <text class="mc-summary-v">{{item.text}}</text>
+          </view>
+          <view class="mc-summary-row" wx:for="{{mcConflicts}}" wx:key="title">
+            <text class="mc-summary-k">{{item.title}}</text>
+            <text class="mc-summary-v">{{item.text}}</text>
+          </view>
+        </view>
       </block>
 
       <view class="content-tail"></view>
