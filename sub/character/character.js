@@ -87,16 +87,17 @@ var BACKGROUNDS = SKF.backgrounds.map(function (b) {
   return { name: b.name, desc: '熟练：' + skillNames.join('、') + (b.desc ? ' · ' + b.desc : '') }
 })
 
-// 专长：用技能专长数据（含前置条件、推荐职业）
-var FEATS = SKF.feats.map(function (f) {
-  var src = SKF.featSource[f.name]
-  var from = src && src.from ? (src.from.indexOf('*') > -1 ? '' : src.from.join('、')) : ''
-  var parts = []
-  if (f.prereq) parts.push('前置：' + f.prereq)
-  if (f.attrBonus) parts.push(f.attrBonus)
-  var desc = f.desc + (from ? '　推荐：' + from : '')
-  return { name: f.name, desc: desc, prereq: f.prereq, attrBonus: f.attrBonus }
-})
+// 专长：按版本取清单（2014 / 2024 的专长、前置条件与属性提升不同），带推荐职业
+function featsOf(edition) {
+  return SKF.featsOf(edition).map(function (f) {
+    var src = SKF.featSource[f.name]
+    var from = src && src.from ? (src.from.indexOf('*') > -1 ? '' : src.from.join('、')) : ''
+    var cat = f.cat && f.cat !== '通用' ? f.cat + ' · ' : ''
+    var note = f.cat === '起源' ? '（起源专长：通常由背景给予）' : ''
+    var desc = cat + f.desc + note + (from ? '　推荐：' + from : '')
+    return { name: f.name, desc: desc, prereq: f.prereq, attrBonus: f.attrBonus, cat: f.cat || '' }
+  })
+}
 
 function abilityModifier(v) {
   var m = Math.floor((v - 10) / 2)
@@ -914,7 +915,7 @@ Page({
       }
       var self = this
       var cls = this.data.selections.class
-      var scored = FEATS.map(function (f) {
+      var scored = featsOf(this.data.edition).map(function (f) {
         var src = SKF.featSource[f.name]
         var recommended = src && src.from && (src.from.indexOf('*') > -1 || src.from.indexOf(cls) > -1)
         return { name: f.name, desc: f.desc, recommended: recommended }

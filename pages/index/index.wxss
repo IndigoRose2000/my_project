@@ -53,6 +53,13 @@
 .app.is-wide .c-ritual { flex: 0 0 30px; font-size: 12px; }
 .app.is-wide .c-en { font-size: 12px; }
 .app.is-wide .sheet { max-height: 90vh; }
+/* 资料范围弹层：横屏高度吃紧 / 大屏用 px 放大 */
+.app.is-land .dlc-panel-list { max-height: 40vh; }
+.app.is-wide .dlc-panel { padding: 14px 18px calc(12px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+.app.is-wide .dlc-panel-title { font-size: 17px; }
+.app.is-wide .dlc-panel-desc { font-size: 12px; }
+.app.is-wide .dlc-panel-close { flex: 0 0 30px; height: 30px; line-height: 30px; font-size: 13px; }
+.app.is-wide .dlc-panel-list { max-height: 44vh; }
 
 /* ---------- 顶栏 ---------- */
 .header {
@@ -278,20 +285,71 @@
 .dlc-bar-value .caret {
   font-size: 20rpx;
 }
-.dlc-menu {
+/* 资料范围弹层：遮罩 + 底部面板（替代旧的内嵌下拉，避免压住法表） */
+.dlc-mask {
   position: absolute;
-  z-index: 30;
   left: 0;
   right: 0;
-  top: 62rpx;
+  top: 0;
+  bottom: 0;
+  background: rgba(10, 20, 32, 0.45);
+  z-index: 40;
+}
+.dlc-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
   background: #FFFFFF;
-  border: 1rpx solid #C4DAEE;
-  border-radius: 12rpx;
-  box-shadow: 0 8rpx 24rpx rgba(47, 111, 168, 0.14);
-  padding: 8rpx;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 20rpx 26rpx calc(18rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  max-height: 60vh;
-  overflow-y: auto;
+  box-shadow: 0 -8rpx 40rpx rgba(23, 50, 77, 0.2);
+}
+.dlc-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dlc-panel-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F3B54;
+}
+.dlc-panel-close {
+  flex: 0 0 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8AA4BC;
+}
+.dlc-panel-desc {
+  margin: 2rpx 0 12rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #8AA4BC;
+}
+.dlc-scroll {
+  position: relative;
+}
+.dlc-panel-list {
+  max-height: 44vh;
+  border-bottom: 1rpx solid #EEF4FA;
+  padding-bottom: 4rpx;
+}
+/* 列表底部渐隐，提示还能继续滚动 */
+.dlc-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1rpx;
+  height: 40rpx;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #FFFFFF 88%);
 }
 .dlc-opt {
   display: flex;
@@ -903,7 +961,12 @@
 .app.theme-dark .dlc-bar-label { color: #8C9AAD; }
 .app.theme-dark .dlc-bar-value { color: #D4AF37; }
 .app.theme-dark .dlc-bar-value.has-dlc { color: #F0D98A; }
-.app.theme-dark .dlc-menu { background: #1B2231; border-color: #4A3A1E; box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.45); }
+.app.theme-dark .dlc-panel { background: #1B2231; border-top: 1rpx solid #4A3A1E; box-shadow: 0 -8rpx 40rpx rgba(0,0,0,0.5); }
+.app.theme-dark .dlc-panel-title { color: #F0D98A; }
+.app.theme-dark .dlc-panel-list { border-bottom-color: #2C3849; }
+.app.theme-dark .dlc-fade { background: linear-gradient(180deg, rgba(27, 34, 49, 0), #1B2231 88%); }
+.app.theme-dark .dlc-panel-close,
+.app.theme-dark .dlc-panel-desc { color: #8C9AAD; }
 .app.theme-dark .dlc-opt { border-bottom-color: #2C3849; }
 .app.theme-dark .dlc-opt.dlc-core { background: #121926; }
 .app.theme-dark .dlc-check { border-color: #4A3A1E; }

@@ -207,8 +207,10 @@ Page({
     // 专长
     var featNames = sel.feat || []
     var feats = featNames.map(function (n) {
-      var f = SKF.feats.filter(function (x) { return x.name === n })[0]
-      return f ? { name: f.name, desc: f.desc, prereq: f.prereq } : { name: n, desc: '' }
+      var f = SKF.featOf(n, edition)
+      if (!f) return { name: n, desc: '' }
+      var cat = f.cat && f.cat !== '通用' ? f.cat + ' · ' : ''
+      return { name: f.name, desc: cat + f.desc, prereq: f.prereq, cat: f.cat || '' }
     })
     // 专长名额：职业等级 >= 属性提升等级即累计（与建卡页口径一致）
     var asiTable = SKF.asiLevels[edition] || SKF.asiLevels['2014']

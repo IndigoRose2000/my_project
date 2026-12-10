@@ -55,34 +55,13 @@
       <view class="add is-ghost" wx:else>已达 3 个条件上限</view>
     </view>
 
-    <!-- 资料范围：核心原版 + 各 DLC 独立勾选（默认仅原版） -->
+    <!-- 资料范围：核心原版 + 各 DLC 独立勾选（默认仅原版）；弹层见文件末尾，避免遮住法表 -->
     <view class="dlc-block">
       <view class="dlc-bar" bindtap="toggleDlcMenu" hover-class="is-tap">
         <text class="dlc-bar-label">资料范围</text>
         <view class="dlc-bar-value {{selectedDlcs.length ? 'has-dlc' : ''}}">
           <text>{{dlcLabel}}</text>
           <text class="caret">{{dlcMenuOpen ? '▴' : '▾'}}</text>
-        </view>
-      </view>
-      <view class="dlc-menu" wx:if="{{dlcMenuOpen}}">
-        <view class="dlc-opt dlc-core">
-          <view class="dlc-check is-on">✓</view>
-          <view class="dlc-opt-text">
-            <text class="dlc-opt-name">核心原版（5e / 5.5e）</text>
-            <text class="dlc-opt-count">默认包含</text>
-          </view>
-        </view>
-        <view class="dlc-opt" wx:for="{{dlcs}}" wx:key="code" data-code="{{item.code}}" bindtap="toggleDlc">
-          <view class="dlc-check {{item.checked ? 'is-on' : ''}}">{{item.checked ? '✓' : ''}}</view>
-          <view class="dlc-opt-text">
-            <text class="dlc-opt-name">{{item.name}}</text>
-            <text class="dlc-opt-count">{{item.code}} · {{item.count}} 条</text>
-          </view>
-        </view>
-        <view class="dlc-actions">
-          <text class="dlc-act" bindtap="selectAllDlc">全选</text>
-          <text class="dlc-act" bindtap="clearDlc">仅原版</text>
-          <text class="dlc-done" bindtap="closeDlcMenu">完成</text>
         </view>
       </view>
     </view>
@@ -211,5 +190,43 @@
     </view>
 
   </view>
+
+  <!-- 资料范围弹层：遮罩 + 底部面板（不挡住法表，可滚动） -->
+  <block wx:if="{{dlcMenuOpen}}">
+    <view class="dlc-mask" bindtap="closeDlcMenu"></view>
+    <view class="dlc-panel">
+      <view class="dlc-panel-head">
+        <text class="dlc-panel-title">资料范围</text>
+        <text class="dlc-panel-close" bindtap="closeDlcMenu" hover-class="is-tap">✕</text>
+      </view>
+      <text class="dlc-panel-desc">默认仅核心原版（5e / 5.5e）；勾选后并入对应扩展书的内容</text>
+
+      <view class="dlc-scroll">
+        <scroll-view class="dlc-panel-list" scroll-y show-scrollbar="{{false}}">
+          <view class="dlc-opt dlc-core">
+            <view class="dlc-check is-on">✓</view>
+            <view class="dlc-opt-text">
+              <text class="dlc-opt-name">核心原版（5e / 5.5e）</text>
+              <text class="dlc-opt-count">默认包含</text>
+            </view>
+          </view>
+          <view class="dlc-opt" wx:for="{{dlcs}}" wx:key="code" data-code="{{item.code}}" bindtap="toggleDlc">
+            <view class="dlc-check {{item.checked ? 'is-on' : ''}}">{{item.checked ? '✓' : ''}}</view>
+            <view class="dlc-opt-text">
+              <text class="dlc-opt-name">{{item.name}}</text>
+              <text class="dlc-opt-count">{{item.code}} · {{item.count}} 条</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="dlc-fade"></view>
+      </view>
+
+      <view class="dlc-actions">
+        <text class="dlc-act" bindtap="selectAllDlc">全选</text>
+        <text class="dlc-act" bindtap="clearDlc">仅原版</text>
+        <text class="dlc-done" bindtap="closeDlcMenu">完成</text>
+      </view>
+    </view>
+  </block>
 
 </view>
