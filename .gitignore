@@ -5,3 +5,6 @@ Thumbs.db
 
 # 微信开发者工具本地状态目录
 .project/
+
+# 微信开发者工具自动化测试临时配置
+minitest/
