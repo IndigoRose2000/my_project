@@ -754,3 +754,50 @@
   border-color: rgba(159, 208, 232, 0.45);
 }
 .cd.theme-light .cd-ft-kind.is-race { color: #2F7FA8; border-color: #C4DEEE; }
+
+/* 资源点数块（随等级变化的职业资源，重点展示） */
+.cd-res-block {
+  margin: 8rpx 0 12rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(201, 169, 78, 0.08);
+  border: 1rpx solid rgba(201, 169, 78, 0.3);
+  border-radius: 10rpx;
+}
+.cd.theme-light .cd-res-block {
+  background: rgba(47, 111, 168, 0.06);
+  border-color: rgba(47, 111, 168, 0.28);
+}
+.cd-res-title {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #C9A94E;
+  margin-bottom: 6rpx;
+}
+.cd.theme-light .cd-res-title { color: #2F6FA8; }
+.cd-res-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 4rpx;
+}
+.cd-res-name {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #D8DEE6;
+  margin-right: 10rpx;
+}
+.cd.theme-light .cd-res-name { color: #2A3542; }
+.cd-res-val {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #E8C56A;
+}
+.cd.theme-light .cd-res-val { color: #B8860B; }
+.cd-res-note {
+  display: block;
+  width: 100%;
+  font-size: 18rpx;
+  color: #6F8296;
+}
+.cd.theme-light .cd-res-note { color: #8AA4BC; }

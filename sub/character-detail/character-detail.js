@@ -8,6 +8,7 @@ var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
 var FSD = require('../data/featureSpellData')
+var RS = require('../data/featureScaleData')
 var svc = require('../../services/spellService')
 var FT = require('../../services/featureText')
 var entry = require('../../services/entryGuard')
@@ -455,6 +456,34 @@ Page({
 
     // 职业特性：只列当前职业等级已获得的特性（本职 + 子职），按等级排序
     // 同名特性随等级重复的条目合并为一条，级值拆到 ★ 行
+    // 属性调整值映射（供「次数＝属性调整值」类资源计算）
+    var modMap = {}
+    abilities.forEach(function (a) {
+      if (a.short && a.mod !== undefined) modMap[String(a.short).toLowerCase()] = Number(a.mod)
+      else if (a.key) modMap[String(a.key).toLowerCase()] = a.mod !== undefined ? Number(a.mod) : Math.floor((Number(a.value) - 10) / 2)
+    })
+    function tierText(entry, lv) {
+      var cur = null, next = null
+      entry.tier.forEach(function (t) {
+        if (lv >= t[0]) cur = t[1]
+        else if (!next) next = t
+      })
+      if (!cur) cur = entry.tier[0][1]
+      return cur + (next ? '（' + next[0] + '级起 ' + next[1] + '）' : '')
+    }
+    function calcResources(clsName, clsSub, lv) {
+      var list = RS[edition] && RS[edition][clsName] ? RS[edition][clsName] : []
+      return list.filter(function (entry) {
+        if (entry.sub && entry.sub !== clsSub) return false
+        return true
+      }).map(function (entry) {
+        var value
+        if (entry.tier) value = tierText(entry, lv)
+        else if (entry.modKey) value = Math.max(modMap[entry.modKey] || 0, entry.min || 1) + ' 次'
+        else value = entry.fn ? String(entry.fn(lv, modMap)) : ''
+        return { name: entry.name, value: value, note: entry.note || '' }
+      })
+    }
     var featureCards = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       function pack(list, kind, sourceName) {
@@ -487,7 +516,8 @@ Page({
         subclass: c.subclass || '',
         isMain: idx === 0,
         items: items,
-        count: items.length
+        count: items.length,
+        resources: calcResources(c.name, c.subclass || '', lv)
       }
     })
 

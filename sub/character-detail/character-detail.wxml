@@ -208,6 +208,14 @@
           <text class="cd-cs-name">{{card.name}}</text>
           <text class="cd-cs-lv">LV {{card.level}}{{card.subclass ? ' · ' + card.subclass : ''}} · {{card.count}} 项</text>
         </view>
+        <view class="cd-res-block" wx:if="{{card.resources.length}}">
+          <text class="cd-res-title">★ 资源点数（随等级变化）</text>
+          <view class="cd-res-row" wx:for="{{card.resources}}" wx:for-item="res" wx:key="name">
+            <text class="cd-res-name">{{res.name}}</text>
+            <text class="cd-res-val">{{res.value}}</text>
+            <text class="cd-res-note" wx:if="{{res.note}}">{{res.note}}</text>
+          </view>
+        </view>
         <view class="cd-ft-row" wx:for="{{card.items}}" wx:for-item="ft" wx:key="fid">
           <text class="cd-ft-lv">{{ft.lv}}</text>
           <view class="cd-ft-body">
