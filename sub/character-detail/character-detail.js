@@ -257,6 +257,7 @@ Page({
     var featOver = featNames.length > featCapacity
 
     // 法术（按名称 → 补全 id / 环位 / 学派，供列表标注与查看详细）
+    // 无详细资料的法术不给「查看详细」入口（详情页只有标题没有描述）
     var spellNames = sel.spell || []
     var spells = spellNames.map(function (n) {
       var res = svc.search({ keyword: n, edition: edition, page: 1, pageSize: 50 })
@@ -267,7 +268,8 @@ Page({
         ring: hit ? hit.levelLabel : '',
         ringNum: hit && hit.levelNum !== undefined ? hit.levelNum : 0,
         school: hit ? (hit.school || '') : '',
-        isRitual: hit ? !!hit.isRitual : false
+        isRitual: hit ? !!hit.isRitual : false,
+        detailable: !!(hit && hit.id && svc.getDetail(hit.id, edition))
       }
     })
 

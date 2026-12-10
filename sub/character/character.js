@@ -1043,8 +1043,12 @@ Page({
     var key = this.data.activeCat
     var self = this
     var rows = this.sourceFor(key).map(function (item) {
-      // 是否可查看详情：占位/提示行（locked/disbled）不展示详情按钮
-      var detailable = !item.locked && !item.disabled
+      // 是否可查看详情：占位/提示行（locked/disbled）不展示详情按钮；
+      // 详情弹窗无实质描述（空、或仅复述行内已显示文字）的行同样不给详情入口
+      var detailable = false
+      if (!item.locked && !item.disabled) {
+        detailable = self._detailHasRealDesc(self._buildOptionDetail(key, item), item.desc)
+      }
       return {
         name: item.name,
         nameEn: item.nameEn || '',
@@ -1248,15 +1252,8 @@ Page({
     return String(text).split(/\n+/).map(function (s) { return s.trim() }).filter(Boolean)
   },
 
-  showOptionDetail: function (e) {
-    var ds = e.currentTarget.dataset
-    var name = ds.name
-    var rowId = ds.id || name
-    if (!name) return
-    var key = this.data.activeCat
-    var row = this.data.rows.filter(function (r) { return (r.id || r.name) === rowId })[0] || this.data.rows.filter(function (r) { return r.name === name })[0]
-    if (!row) return
-
+  /** 选项详情弹窗内容（showOptionDetail 与 detailable 判定共用） */
+  _buildOptionDetail: function (key, row) {
     var title = row.name
     var subtitle = row.nameEn || ''
     var sections = []
@@ -1301,10 +1298,9 @@ Page({
       if (sub && sub.traits) sections.push({ label: '子职特性', text: sub.traits })
       sections.push({ label: '简介', text: row.desc || '' })
     } else if (key === 'feat') {
-      var feat = this.data.rows.filter(function (r) { return r.name === name })[0]
-      if (feat) sections.push({ label: '描述', text: row.desc || '' })
+      sections.push({ label: '描述', text: row.desc || '' })
     } else if (key === 'spell') {
-      var detail = svc.getDetail(row.id, this.data.edition)
+      var detail = svc.getDetail(row.id || row.name, this.data.edition)
       if (detail) {
         subtitle = detail.nameEn || subtitle
         // 「描述 / 升环」改用清洁文本，避免与分组内容重复
@@ -1325,7 +1321,31 @@ Page({
       }
     }
 
-    this.setData({ detail: { title: title, subtitle: subtitle, sections: sections } })
+    return { title: title, subtitle: subtitle, sections: sections }
+  },
+
+  /** 详情弹窗是否含实质描述：排除空文本与「仅复述行内 desc」的段落 */
+  _detailHasRealDesc: function (detail, rowDesc) {
+    var desc = (rowDesc || '').trim()
+    var sections = (detail && detail.sections) || []
+    for (var i = 0; i < sections.length; i++) {
+      var t = (sections[i].text || '').trim()
+      if (!t) continue
+      if (desc && t === desc) continue
+      return true
+    }
+    return false
+  },
+
+  showOptionDetail: function (e) {
+    var ds = e.currentTarget.dataset
+    var name = ds.name
+    var rowId = ds.id || name
+    if (!name) return
+    var row = this.data.rows.filter(function (r) { return (r.id || r.name) === rowId })[0] || this.data.rows.filter(function (r) { return r.name === name })[0]
+    if (!row) return
+
+    this.setData({ detail: this._buildOptionDetail(this.data.activeCat, row) })
   },
 
   closeOptionDetail: function () {

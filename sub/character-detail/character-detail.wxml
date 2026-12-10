@@ -181,7 +181,7 @@
             <text class="cd-spell-sub" wx:if="{{item.school}}">{{item.school}}{{item.isRitual ? ' · 仪式' : ''}}</text>
           </view>
         </view>
-        <view class="cd-spell-btn" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="showSpellDetail">查看详细</view>
+        <view class="cd-spell-btn" wx:if="{{item.detailable}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="showSpellDetail">查看详细</view>
       </view>
     </view>
 
