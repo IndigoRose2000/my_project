@@ -696,3 +696,61 @@
 /* 横屏：弹窗更高，卡片间距更紧凑 */
 .cd.is-land .cd-detail-panel { max-height: 90vh; }
 .cd.is-land .cd-cs-skill-desc, .cd.is-land .cd-scale { line-height: 1.5; }
+
+/* 特性视图切换（按职业 / 按主动被动） */
+.cd-sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cd-view-toggle {
+  display: flex;
+  margin-left: 12rpx;
+  border: 1rpx solid rgba(140, 154, 173, 0.36);
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+.cd-view-tab {
+  padding: 4rpx 12rpx;
+  font-size: 19rpx;
+  line-height: 30rpx;
+  color: #9FB0C4;
+}
+.cd-view-tab.is-on {
+  color: #1A2230;
+  background: #C9A94E;
+  font-weight: 600;
+}
+.cd.theme-light .cd-view-tab { color: #5C7C99; }
+.cd.theme-light .cd-view-tab.is-on { color: #FFFFFF; background: #2F6FA8; }
+
+/* 特性授予法术徽标 */
+.cd-spell-name-line {
+  display: flex;
+  align-items: center;
+}
+.cd-spell-grant {
+  margin-left: 10rpx;
+  padding: 0 8rpx;
+  font-size: 16rpx;
+  line-height: 24rpx;
+  color: #8FD3A8;
+  border: 1rpx solid rgba(143, 211, 168, 0.45);
+  border-radius: 4rpx;
+}
+.cd.theme-light .cd-spell-grant { color: #1F7A46; border-color: #A8DCBC; }
+
+/* 主动 / 被动分组视图 */
+.cd-ap-group { margin-bottom: 8rpx; }
+.cd-ap-src {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 17rpx;
+  color: #6F8296;
+}
+.cd.theme-light .cd-ap-src { color: #8AA4BC; }
+.cd-ft-kind.is-race {
+  color: #9FD0E8;
+  border-color: rgba(159, 208, 232, 0.45);
+}
+.cd.theme-light .cd-ft-kind.is-race { color: #2F7FA8; border-color: #C4DEEE; }

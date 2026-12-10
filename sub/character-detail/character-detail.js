@@ -7,6 +7,7 @@ var MC = require('../../services/multiclassService')
 var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
+var FSD = require('../data/featureSpellData')
 var svc = require('../../services/spellService')
 var FT = require('../../services/featureText')
 var entry = require('../../services/entryGuard')
@@ -53,6 +54,18 @@ function subclassFeatures(edition, clsName, subName) {
   return group[k][subName] || []
 }
 
+// 主动 / 被动特性分类启发式：limit 含动作/反应，或 desc 中出现激活类动作描述 → 主动
+function isActiveText(text, limit) {
+  var lim = limit || ''
+  var d = text || ''
+  if (/动作|反应/.test(lim)) return true
+  if (/(?:用|花费|消耗|作为|以)[^。；！？]{0,12}?(?:附赠动作|反应|动作)/.test(d)) return true
+  if (/(?:激活|启动|发动)[^。；]{0,10}?(?:灵光|形态|能力|特性|光环)/.test(d)) return true
+  if (/你可以使用(?:此|该|这一)特性/.test(d)) return true
+  if (/(?:可以|能够)消耗[^。；]{0,10}?(?:法术位|次数|骰)/.test(d)) return true
+  return false
+}
+
 Page({
   data: {
     theme: 'dark',
@@ -86,6 +99,9 @@ Page({
     skillDetail: null,
     // 职业特性（按职业 + 子职，只列当前等级已获得）
     featureCards: [],
+    // 特性视图：class = 按职业分组；type = 按主动 / 被动分组
+    featureView: 'class',
+    apGroups: [],
 
     // 兼职派生
     isMulticlass: false,
@@ -273,6 +289,52 @@ Page({
       }
     })
 
+    // 职业特性授予的常备法术（始终准备，不占准备位）：合并进法术列表并标注来源
+    var grantedBy = {}
+    classes.forEach(function (c) {
+      var lv = Number(c.level) || 1
+      var keys = featureKeyList(c.name)
+      ;(FSD[edition] || []).forEach(function (entry) {
+        if (keys.indexOf(entry.cls) < 0) return
+        if ((entry.featLv || 1) > lv) return
+        if (entry.sub && entry.sub !== c.subclass) return
+        var src = entry.sub ? (c.name + ' · ' + entry.sub) : (c.name + ' · ' + entry.feature)
+        entry.spells.forEach(function (s) {
+          if ((s.atLv || 1) <= lv && !grantedBy[s.name]) grantedBy[s.name] = src
+        })
+      })
+    })
+    var grantedSpellCount = 0
+    Object.keys(grantedBy).forEach(function (n) {
+      var already = spells.filter(function (s) { return s.name === n })[0]
+      if (already) {
+        // 已勾选的同名法术：仅标记授予来源，不重复展示
+        already.granted = true
+        already.source = grantedBy[n]
+        grantedSpellCount += 1
+        return
+      }
+      var res = svc.search({ keyword: n, edition: edition, page: 1, pageSize: 50 })
+      var hit = res.items.filter(function (it) { return it.name === n })[0] || null
+      spells.push({
+        id: hit ? hit.id : '',
+        name: n,
+        ring: hit ? hit.levelLabel : '',
+        ringNum: hit && hit.levelNum !== undefined ? hit.levelNum : 0,
+        school: hit ? (hit.school || '') : '',
+        isRitual: hit ? !!hit.isRitual : false,
+        detailable: !!(hit && hit.id && svc.getDetail(hit.id, edition)),
+        granted: true,
+        source: grantedBy[n]
+      })
+      grantedSpellCount += 1
+    })
+    spells.sort(function (a, b) {
+      if (a.granted !== b.granted) return a.granted ? 1 : -1
+      return a.ringNum - b.ringNum
+    })
+    var selectedSpellCount = spells.length - grantedSpellCount
+
     // 技能：熟练来源（背景/种族自动 + 自选）+ 加值（属性调整值 + 熟练加值）
     var profPlan = SR.plan(classes, {
       edition: edition,
@@ -315,9 +377,10 @@ Page({
     var slotText = caster.slots.map(function (n, i) { return n > 0 ? slotLv[i] + '×' + n : null })
       .filter(Boolean).join(' · ')
 
-    // 各环位已勾选数量（复用法术列表已解析出的环位，避免重复查询）
+    // 各环位已勾选数量（复用法术列表已解析出的环位，避免重复查询；特性授予法术不占准备位，不计入）
     var spellCountByRing = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     spells.forEach(function (s) {
+      if (s.granted) return
       if (s.ringNum >= 1 && s.ringNum <= 9) spellCountByRing[s.ringNum] += 1
     })
     var slotRows = caster.slots.map(function (n, i) {
@@ -413,6 +476,39 @@ Page({
       }
     })
 
+    // 主动 / 被动视图：种族特质 + 全部职业特性，按启发式分类
+    var apItems = []
+    raceTraits.forEach(function (t) {
+      apItems.push({
+        fid: 'race|' + t.name,
+        name: t.name,
+        lv: null,
+        kind: '种族',
+        sourceName: race ? race.name : '',
+        desc: t.effect,
+        scale: t.scale,
+        active: isActiveText(t.effect, '')
+      })
+    })
+    featureCards.forEach(function (card) {
+      card.items.forEach(function (ft) {
+        apItems.push({
+          fid: card.idx + '|' + ft.fid,
+          name: ft.name,
+          lv: ft.lv,
+          kind: ft.kind,
+          sourceName: card.name + (card.subclass ? ' · ' + card.subclass : ''),
+          desc: ft.desc,
+          scale: ft.scale,
+          active: isActiveText(ft.desc, ft.limit)
+        })
+      })
+    })
+    var apGroups = [
+      { key: 'active', title: '主动特性', items: apItems.filter(function (x) { return x.active }) },
+      { key: 'passive', title: '被动特性', items: apItems.filter(function (x) { return !x.active }) }
+    ]
+
     this.setData({
       name: name,
       level: level,
@@ -443,10 +539,14 @@ Page({
       featFreeMode: featFreeMode,
       featOver: featOver,
       spells: spells,
+      selectedSpellCount: selectedSpellCount,
+      grantedSpellCount: grantedSpellCount,
       skillRows: skillRows,
       skillProfCount: skillRows.filter(function (r) { return r.proficient }).length,
       classSkillCards: classSkillCards,
       featureCards: featureCards,
+      featureView: 'class',
+      apGroups: apGroups,
       isMulticlass: classes.length > 1,
       mcGuide: MC.guideText(edition),
       mcCaster: caster,
@@ -502,6 +602,13 @@ Page({
 
   closeSpellDetail: function () {
     this.setData({ spellDetail: null })
+  },
+
+  /* ---------------- 特性视图切换（按职业 / 按主动被动） ---------------- */
+
+  switchFeatureView: function (e) {
+    var v = (e.currentTarget.dataset || {}).view
+    this.setData({ featureView: v === 'type' ? 'type' : 'class' })
   },
 
   /* ---------------- 技能详情弹窗 ---------------- */

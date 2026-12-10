@@ -172,22 +172,37 @@
 
     <!-- 法术 -->
     <view class="cd-card" wx:if="{{spells.length}}">
-      <view class="cd-sec-title">已选法术（{{spells.length}}）</view>
+      <view class="cd-sec-title">已选法术（{{selectedSpellCount}}）<text class="cd-sec-badge" wx:if="{{grantedSpellCount}}">特性授予 {{grantedSpellCount}}</text></view>
       <view class="cd-spell-row" wx:for="{{spells}}" wx:key="name">
         <view class="cd-spell-main">
           <text class="cd-ring-tag {{item.ringNum === 0 ? 'is-cantrip' : ''}}">{{item.ring || '—'}}</text>
           <view class="cd-spell-info">
-            <text class="cd-trait-name">{{item.name}}</text>
-            <text class="cd-spell-sub" wx:if="{{item.school}}">{{item.school}}{{item.isRitual ? ' · 仪式' : ''}}</text>
+            <view class="cd-spell-name-line">
+              <text class="cd-trait-name">{{item.name}}</text>
+              <text class="cd-spell-grant" wx:if="{{item.granted}}">特性</text>
+            </view>
+            <text class="cd-spell-sub" wx:if="{{item.school || item.source}}">{{item.school}}{{item.isRitual ? ' · 仪式' : ''}}{{item.granted ? ' · ' + item.source : ''}}</text>
           </view>
         </view>
         <view class="cd-spell-btn" wx:if="{{item.detailable}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="showSpellDetail">查看详细</view>
+      </view>
+      <view class="cd-block" wx:if="{{grantedSpellCount}}">
+        <text class="cd-text">标注「特性」的法术由职业 / 子职特性自动获得，始终准备着，不占用可装配法术数量。</text>
       </view>
     </view>
 
     <!-- 职业特性（狂暴 / 至圣斩 / 引导神力 等，只列当前等级已获得） -->
     <view class="cd-card" wx:if="{{featureCards.length}}">
-      <view class="cd-sec-title">职业特性 · 按职业</view>
+      <view class="cd-sec-title cd-sec-row">
+        <text>职业特性</text>
+        <view class="cd-view-toggle">
+          <text class="cd-view-tab {{featureView === 'class' ? 'is-on' : ''}}" data-view="class" bindtap="switchFeatureView">按职业</text>
+          <text class="cd-view-tab {{featureView === 'type' ? 'is-on' : ''}}" data-view="type" bindtap="switchFeatureView">主动 / 被动</text>
+        </view>
+      </view>
+
+      <!-- 按职业分组（种族特质见上方种族卡片） -->
+      <block wx:if="{{featureView === 'class'}}">
       <view class="cd-cs-class" wx:for="{{featureCards}}" wx:for-item="card" wx:key="idx">
         <view class="cd-cs-head">
           <text class="cd-cs-name">{{card.name}}</text>
@@ -207,6 +222,28 @@
         </view>
         <text class="cd-cs-empty" wx:if="{{!card.items.length}}">暂未收录该职业的特性数据</text>
       </view>
+      </block>
+
+      <!-- 按主动 / 被动分组（含种族特质） -->
+      <block wx:else>
+      <view class="cd-ap-group" wx:for="{{apGroups}}" wx:for-item="grp" wx:key="key">
+        <view class="cd-sub">{{grp.title}} · {{grp.items.length}} 项</view>
+        <view class="cd-ft-row" wx:for="{{grp.items}}" wx:for-item="ft" wx:key="fid">
+          <text class="cd-ft-lv" wx:if="{{ft.lv}}">{{ft.lv}}</text>
+          <view class="cd-ft-body">
+            <view class="cd-ft-title-line">
+              <text class="cd-cs-skill-name">{{ft.name}}</text>
+              <text class="cd-ft-kind {{ft.kind === '种族' ? 'is-race' : (ft.kind === '子职' ? 'is-sub' : '')}}">{{ft.kind}}</text>
+              <text class="cd-cs-skill-attr" wx:if="{{ft.limit}}">{{ft.limit}}</text>
+            </view>
+            <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
+            <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
+            <text class="cd-ap-src">{{ft.sourceName}}</text>
+          </view>
+        </view>
+        <text class="cd-cs-empty" wx:if="{{!grp.items.length}}">无</text>
+      </view>
+      </block>
     </view>
 
     <!-- 职业 / 子职授予的技能熟练 -->
