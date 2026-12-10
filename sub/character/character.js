@@ -179,6 +179,42 @@ function subclassFeatures(edition, clsName, subName) {
   return subs[subName] || []
 }
 
+// 把特性列表折叠为弹窗文本：同名同文合并等级，同名不同文分行列出
+function _collapseFeatures(feats) {
+  var order = []
+  var byName = {}
+  ;(feats || []).forEach(function (f) {
+    if (!byName[f.name]) {
+      byName[f.name] = []
+      order.push(f.name)
+    }
+    byName[f.name].push(f)
+  })
+  return order.map(function (name) {
+    var list = byName[name]
+    var en = list[0].en || ''
+    var descs = []
+    list.forEach(function (f) {
+      var d = f.desc || ''
+      var hit = descs.filter(function (x) { return x.text === d })[0]
+      if (hit) hit.lvs.push(f.lv)
+      else descs.push({ text: d, lvs: [f.lv] })
+    })
+    return descs.map(function (d, i) {
+      var lvText = d.lvs.join('、')
+      var head = name + (i === 0 && en ? ' ' + en : '') + '（第' + lvText + '级）'
+      return head + '：' + d.text
+    }).join('\n')
+  }).filter(Boolean).join('\n')
+}
+
+// 选项型伪子职（魔能祈唤 / 超魔法选项）→ 对应本职特性名
+var PSEUDO_SUB_FEAT = {
+  '魔能祈唤': '魔能祈唤',
+  '魔能祈唤选项': '魔能祈唤',
+  '超魔法选项': '超魔法'
+}
+
 // 判断某职业在指定等级能否使用某环位法术
 function canUseLevel(clsName, level, levelNum) {
   var sc = spellClassName(clsName)
@@ -1253,8 +1289,8 @@ Page({
     return String(text).split(/\n+/).map(function (s) { return s.trim() }).filter(Boolean)
   },
 
-  /** 选项详情弹窗内容（showOptionDetail 与 detailable 判定共用） */
-  _buildOptionDetail: function (key, row) {
+/** 选项详情弹窗内容（showOptionDetail 与 detailable 判定共用） */
+_buildOptionDetail: function (key, row) {
     var title = row.name
     var subtitle = row.nameEn || ''
     var sections = []
@@ -1289,6 +1325,8 @@ Page({
         if (cls.weaponProf && cls.weaponProf !== '无') basics.push('武器：' + cls.weaponProf)
         if (cls.armorProf && cls.armorProf !== '无') basics.push('护甲：' + cls.armorProf)
         if (basics.length) sections.push({ label: '基本信息', text: basics.join('\n') })
+        var featText = _collapseFeatures(classFeatures(this.data.edition, row.name))
+        if (featText) sections.push({ label: '职业特性', text: featText })
         if (cls.subclassCat) sections.push({ label: '子职类别', text: cls.subclassCat })
         if (cls.intro) sections.push({ label: '职业介绍', text: cls.intro })
       }
@@ -1296,7 +1334,18 @@ Page({
       sections.push({ label: '说明', text: row.desc || '' })
     } else if (key === 'subclass') {
       var sub = row.data
-      if (sub && sub.traits) sections.push({ label: '子职特性', text: sub.traits })
+      var sfeats = subclassFeatures(this.data.edition, row.className || '', row.name)
+      if (sfeats.length) {
+        sections.push({ label: '子职特性', text: _collapseFeatures(sfeats) })
+      } else {
+        // 选项型伪子职（魔能祈唤 / 超魔法选项）：回退到对应本职特性说明 + 选项名单
+        var mainFeatName = PSEUDO_SUB_FEAT[row.name]
+        var mainFeat = mainFeatName
+          ? classFeatures(this.data.edition, row.className || '').filter(function (f) { return f.name === mainFeatName })[0]
+          : null
+        if (mainFeat && mainFeat.desc) sections.push({ label: '特性说明', text: mainFeat.desc })
+        if (sub && sub.traits) sections.push({ label: '可选列表', text: sub.traits })
+      }
       sections.push({ label: '简介', text: row.desc || '' })
     } else if (key === 'feat') {
       sections.push({ label: '描述', text: row.desc || '' })
