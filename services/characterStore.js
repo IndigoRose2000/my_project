@@ -36,7 +36,7 @@ function defaultAbilities() {
 }
 
 function emptySelections() {
-  return { race: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: [] }
+  return { race: '', raceOption: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: [] }
 }
 
 function defaultState() {
@@ -68,7 +68,7 @@ function normalize(raw) {
 
   var s = raw.selections
   if (s && typeof s === 'object') {
-    ['race', 'class', 'background', 'subclass'].forEach(function (k) {
+    ['race', 'raceOption', 'class', 'background', 'subclass'].forEach(function (k) {
       if (typeof s[k] === 'string') d.selections[k] = s[k]
     })
     ;['feat', 'spell', 'skill'].forEach(function (k) {

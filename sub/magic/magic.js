@@ -65,6 +65,8 @@ Page({
     sortIndex: 0,
     sort: 'default',
     desc: false,
+    // 统一选择弹窗（替代原生 picker）
+    picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 },
 
     // 出处（DLC）多选
     sources: DATA.sources.map(function (s) { return { code: s.code, name: s.name, short: s.short, on: true } }),
@@ -123,6 +125,64 @@ Page({
     if (ed === this.data.edition || EDITIONS.indexOf(ed) < 0) return
     this.setData({ edition: ed, selectedId: null, detail: null })
     this.query()
+  },
+
+  /* ---------------- 统一选择弹窗（替代原生 picker） ---------------- */
+
+  openCatPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '物品类别',
+        subtitle: '按魔法物品类别筛选',
+        items: this.data.catOptions,
+        active: this.data.catIndex,
+        kind: 'cat',
+        id: 0
+      }
+    })
+  },
+
+  openRarityPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '稀有度',
+        subtitle: '按稀有度筛选',
+        items: this.data.rarityOptions,
+        active: this.data.rarityIndex,
+        kind: 'rarity',
+        id: 0
+      }
+    })
+  },
+
+  openSortPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '排序方式',
+        subtitle: '选择列表排序依据',
+        items: this.data.sortOptions,
+        active: this.data.sortIndex,
+        kind: 'sort',
+        id: 0
+      }
+    })
+  },
+
+  onPickerSelect: function (e) {
+    var p = this.data.picker
+    var idx = Number(e.detail.index)
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
+    if (isNaN(idx) || idx < 0) return
+    if (p.kind === 'cat') this.onCatChange({ detail: { value: idx } })
+    else if (p.kind === 'rarity') this.onRarityChange({ detail: { value: idx } })
+    else if (p.kind === 'sort') this.onSortChange({ detail: { value: idx } })
+  },
+
+  onPickerClose: function () {
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
   },
 
   onCatChange: function (e) {

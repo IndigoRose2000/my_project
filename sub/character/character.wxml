@@ -16,9 +16,7 @@
       <input class="name-input" type="text" value="{{name}}" bindinput="onName"
              placeholder="输入冒险者名字" placeholder-class="name-ph" catchtap="stopProp" />
       <view class="lv-pick-wrap" catchtap="stopProp">
-        <picker mode="selector" range="{{levelRange}}" value="{{levelIndex}}" bindchange="onLevelChange">
-          <view class="lv-pick">等级 {{level}} <text class="caret">▾</text></view>
-        </picker>
+        <view class="lv-pick" bindtap="openLevelPicker">等级 {{level}} <text class="caret">▾</text></view>
       </view>
     </view>
 
@@ -71,12 +69,8 @@
         <input type="text" value="{{spellQuery}}" bindinput="onSpellSearch"
                placeholder="搜索法术名 / 英文名" placeholder-class="sp-ph" />
         <view class="spell-filter">
-          <picker mode="selector" range="{{spellRingRange}}" value="{{spellRingIndex}}" bindchange="onSpellRing">
-            <view class="sf-pick">{{spellRingRange[spellRingIndex]}} <text class="sf-caret">▾</text></view>
-          </picker>
-          <picker mode="selector" range="{{spellSchoolRange}}" value="{{spellSchoolIndex}}" bindchange="onSpellSchool">
-            <view class="sf-pick">{{spellSchoolRange[spellSchoolIndex]}} <text class="sf-caret">▾</text></view>
-          </picker>
+          <view class="sf-pick" bindtap="openSpellRingPicker">{{spellRingRange[spellRingIndex]}} <text class="sf-caret">▾</text></view>
+          <view class="sf-pick" bindtap="openSpellSchoolPicker">{{spellSchoolRange[spellSchoolIndex]}} <text class="sf-caret">▾</text></view>
           <view class="sf-order {{spellDesc ? 'is-desc' : ''}}" bindtap="toggleSpellOrder">
             {{spellDesc ? '倒序 ↓' : '顺序 ↑'}}
           </view>
@@ -109,9 +103,7 @@
             </view>
             <view class="mc-class-sub" wx:if="{{classSubRanges[index] && classSubRanges[index].length}}">
               <text class="mc-sub-label">子职</text>
-              <picker mode="selector" range="{{classSubRanges[index]}}" value="{{classSubIndex[index]}}" data-index="{{index}}" bindchange="onClassSubclassChange">
-                <view class="mc-sub-pick">{{classes[index].subclass || '未选择'}} ▾</view>
-              </picker>
+              <view class="mc-sub-pick" data-index="{{index}}" bindtap="openSubclassPicker">{{classes[index].subclass || '未选择'}} ▾</view>
             </view>
 
             <!-- 该职业的技能熟练（本职自选 / 子职授予 / 特性授予，均受名额限制） -->
@@ -205,6 +197,48 @@
       </block>
 
       <block wx:elif="{{activeCat === 'feature'}}">
+        <!-- 种族特性：种族给的固定能力 + 可选分支（龙裔龙种 / 精灵血系 / 提夫林遗赠 …） -->
+        <view class="ft-class ft-race" wx:if="{{raceFeatureGroup}}">
+          <view class="ft-head">
+            <view class="ft-head-main">
+              <text class="ft-name">种族 · {{raceFeatureGroup.name}}</text>
+              <text class="ft-en" wx:if="{{raceFeatureGroup.nameEn}}">{{raceFeatureGroup.nameEn}}</text>
+            </view>
+            <text class="ft-count">{{raceFeatureGroup.count}} 项</text>
+          </view>
+          <view class="ft-sub-line" wx:if="{{raceFeatureGroup.note}}">{{raceFeatureGroup.note}}</view>
+
+          <view class="rt-branch" wx:if="{{raceFeatureGroup.branches.length}}"
+                bindtap="openRaceBranchPicker" hover-class="is-tap">
+            <view class="rt-branch-main">
+              <view class="rt-branch-line">
+                <text class="rt-branch-k">{{raceFeatureGroup.branchLabel}}</text>
+                <text class="rt-branch-v {{raceFeatureGroup.branch ? 'is-picked' : ''}}">{{raceFeatureGroup.branch || '未选择'}}</text>
+              </view>
+              <text class="rt-branch-d" wx:if="{{raceFeatureGroup.branchDesc}}">{{raceFeatureGroup.branchDesc}}</text>
+            </view>
+            <view class="rt-branch-btn">{{raceFeatureGroup.branch ? '重选' : '选择'}} ›</view>
+          </view>
+
+          <view class="ft-row" wx:for="{{raceFeatureGroup.traits}}" wx:key="id">
+            <view class="ft-lv-tag">{{item.lv}}</view>
+            <view class="ft-body" data-rid="{{item.id}}" bindtap="showRaceTraitDetail">
+              <view class="ft-title-line">
+                <text class="ft-title">{{item.name}}</text>
+                <text class="ft-en" wx:if="{{item.nameEn}}">{{item.nameEn}}</text>
+                <text class="ft-kind">{{item.cat}}</text>
+              </view>
+              <view class="ft-meta" wx:if="{{item.limit}}">
+                <text class="ft-limit">{{item.limit}}</text>
+              </view>
+              <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+              <text class="rt-note" wx:if="{{item.note}}">已选分支：{{item.note}}</text>
+            </view>
+            <view class="ft-btn" data-rid="{{item.id}}" catchtap="showRaceTraitDetail">详情</view>
+          </view>
+        </view>
+        <view class="ft-empty" wx:if="{{!raceFeatureGroup}}">请先在「种族」类目选择种族。这里会列出该种族的固定特质，以及需要选择的分支（如龙裔的龙种与吐息）。</view>
+
         <!-- 职业特性：狂暴 / 至圣斩 这类随等级获得的职业能力（含子职特性） -->
         <view class="ft-empty" wx:if="{{!classes.length}}">请先在「职业」类目选择职业，这里会按等级列出已获得的职业特性。</view>
         <view class="ft-class" wx:for="{{featureGroups}}" wx:for-item="grp" wx:key="idx">
@@ -360,4 +394,12 @@
       </scroll-view>
     </view>
   </view>
+
+  <!-- 统一选择弹窗：等级 / 法术筛选 / 子职 / 种族分支 -->
+  <choice-sheet show="{{picker.show}}" title="{{picker.title}}" subtitle="{{picker.subtitle}}"
+                items="{{picker.items}}" active="{{picker.active}}"
+                theme="{{theme === 'light' ? 'light' : 'dark'}}"
+                wide="{{isWide}}" land="{{isLandscape}}"
+                bind:select="onPickerSelect" bind:close="onPickerClose" />
+
 </view>

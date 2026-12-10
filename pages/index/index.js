@@ -129,7 +129,9 @@ Page({
     dlcLabel: '仅原版',
     dlcMenuOpen: false,
     dlcDragY: 0,
-    dlcDragging: false
+    dlcDragging: false,
+    // 统一选择弹窗（替代原生 picker）
+    picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 }
   },
 
   onLoad: function () {
@@ -477,6 +479,78 @@ Page({
     if (ed === this.data.edition || EDITIONS.indexOf(ed) < 0) return
     this.setData({ edition: ed })
     this.applyFilters()
+  },
+
+  /* ---------------- 统一选择弹窗（替代原生 picker） ---------------- */
+
+  openCategoryPicker: function (e) {
+    var id = Number(e.currentTarget.dataset.id)
+    var row = this._rowOf(id)
+    if (!row || !row.categoryLabels) return
+    this.setData({
+      picker: {
+        show: true,
+        title: '筛选类别',
+        subtitle: '选一类条件，再选具体取值',
+        items: row.categoryLabels,
+        active: row.categoryIndex,
+        kind: 'category',
+        id: id
+      }
+    })
+  },
+
+  openValuePicker: function (e) {
+    var id = Number(e.currentTarget.dataset.id)
+    var row = this._rowOf(id)
+    if (!row) return
+    if (!row.categoryPicked) {
+      wx.showToast({ title: '请先选择筛选类别', icon: 'none' })
+      return
+    }
+    this.setData({
+      picker: {
+        show: true,
+        title: row.categoryLabel,
+        subtitle: '选择筛选取值',
+        items: row.valueLabels,
+        active: row.valueIndex,
+        kind: 'value',
+        id: id
+      }
+    })
+  },
+
+  openSortPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '排序方式',
+        subtitle: '选择列表排序依据',
+        items: this.data.sortOptions,
+        active: this.data.sortIndex,
+        kind: 'sort',
+        id: 0
+      }
+    })
+  },
+
+  onPickerSelect: function (e) {
+    var p = this.data.picker
+    var idx = Number(e.detail.index)
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
+    if (isNaN(idx) || idx < 0) return
+    if (p.kind === 'category') {
+      this.onCategoryChange({ currentTarget: { dataset: { id: p.id } }, detail: { value: idx } })
+    } else if (p.kind === 'value') {
+      this.onValueChange({ currentTarget: { dataset: { id: p.id } }, detail: { value: idx } })
+    } else if (p.kind === 'sort') {
+      this.onSortChange({ detail: { value: idx } })
+    }
+  },
+
+  onPickerClose: function () {
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
   },
 
   onSortChange: function (e) {

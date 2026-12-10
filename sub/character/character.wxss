@@ -1328,6 +1328,71 @@
   font-family: "PingFang SC", sans-serif;
 }
 
+/* ---------- 种族特性分组 ---------- */
+.ft-race {
+  border-color: rgba(140, 190, 235, 0.28);
+}
+.ft-race .ft-name {
+  color: #CFE3F5;
+}
+
+/* 种族分支选择条（龙裔龙种 / 精灵血系 …） */
+.rt-branch {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 10rpx 0 12rpx;
+  padding: 12rpx 14rpx;
+  background: rgba(140, 190, 235, 0.08);
+  border: 1rpx solid rgba(140, 190, 235, 0.22);
+  border-radius: 10rpx;
+}
+.rt-branch-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rt-branch-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.rt-branch-k {
+  font-size: 19rpx;
+  color: #8FA8BE;
+}
+.rt-branch-v {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #7E8B9C;
+}
+.rt-branch-v.is-picked {
+  color: #E4CB85;
+}
+.rt-branch-d {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.55;
+  color: #8FA8BE;
+}
+.rt-branch-btn {
+  flex: 0 0 auto;
+  padding: 6rpx 16rpx;
+  font-size: 20rpx;
+  color: #CFE3F5;
+  background: rgba(140, 190, 235, 0.14);
+  border-radius: 999rpx;
+}
+.rt-note {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.55;
+  color: #E4CB85;
+}
+
 .mc-summary {
   margin: 18rpx 0;
   padding: 16rpx 18rpx;
@@ -1396,6 +1461,15 @@
 .char.theme-light .ft-btn { color: #2F6FA8; border-color: #C4DAEE; }
 .char.theme-light .ft-toggle { color: #2F6FA8; border-top-color: #E4EEF8; }
 .char.theme-light .ft-note { color: #7C96AF; }
+.char.theme-light .ft-race { background: #FFFFFF; border-color: #C4DAEE; }
+.char.theme-light .ft-race .ft-name { color: #1F3B54; }
+.char.theme-light .rt-branch { background: #F2F8FE; border-color: #D5E6F6; }
+.char.theme-light .rt-branch-k { color: #7C96AF; }
+.char.theme-light .rt-branch-v { color: #8AA4BC; }
+.char.theme-light .rt-branch-v.is-picked { color: #C58A2E; }
+.char.theme-light .rt-branch-d { color: #7C96AF; }
+.char.theme-light .rt-branch-btn { color: #2F6FA8; background: #E4F0FB; }
+.char.theme-light .rt-note { color: #C58A2E; }
 .char.theme-light .cs-noGrant { color: #93A6BA; }
 .char.theme-light .cs-fixed { background: #F7FAFD; border-color: #D5E6F6; }
 

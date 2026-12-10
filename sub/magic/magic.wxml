@@ -17,18 +17,18 @@
   <!-- 筛选 + 搜索 -->
   <view class="card filter">
     <view class="filter-row">
-      <picker class="f-pick" mode="selector" range="{{catOptions}}" value="{{catIndex}}" bindchange="onCatChange">
+      <view class="f-pick" bindtap="openCatPicker">
         <view class="pick {{catIndex ? '' : 'is-empty'}}">
           <text class="pick-text">{{catLabel}}</text>
           <text class="caret">▾</text>
         </view>
-      </picker>
-      <picker class="f-pick" mode="selector" range="{{rarityOptions}}" value="{{rarityIndex}}" bindchange="onRarityChange">
+      </view>
+      <view class="f-pick" bindtap="openRarityPicker">
         <view class="pick {{rarityIndex ? '' : 'is-empty'}}">
           <text class="pick-text">{{rarityLabel}}</text>
           <text class="caret">▾</text>
         </view>
-      </picker>
+      </view>
     </view>
 
     <view class="filter-row">
@@ -55,13 +55,11 @@
   <view class="toolbar">
     <text class="total">共 {{total}} 条</text>
     <view class="tools">
-      <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
-        <view class="sort">
-          <text class="sort-label">排序</text>
-          <text class="sort-value">{{sortOptions[sortIndex]}}</text>
-          <text class="caret">▾</text>
-        </view>
-      </picker>
+      <view class="sort" bindtap="openSortPicker" hover-class="is-tap">
+        <text class="sort-label">排序</text>
+        <text class="sort-value">{{sortOptions[sortIndex]}}</text>
+        <text class="caret">▾</text>
+      </view>
       <view class="order {{desc ? 'is-desc' : ''}}" bindtap="toggleOrder">
         <text class="order-arrow">{{desc ? '↓' : '↑'}}</text>
         <text class="order-text">{{desc ? '倒序' : '正序'}}</text>
@@ -157,5 +155,12 @@
       </view>
     </view>
   </block>
+
+  <!-- 统一选择弹窗：类别 / 稀有度 / 排序 -->
+  <choice-sheet show="{{picker.show}}" title="{{picker.title}}" subtitle="{{picker.subtitle}}"
+                items="{{picker.items}}" active="{{picker.active}}"
+                theme="{{theme === 'light' ? 'light' : 'dark'}}"
+                wide="{{isWide}}" land="{{isLandscape}}"
+                bind:select="onPickerSelect" bind:close="onPickerClose" />
 
 </view>

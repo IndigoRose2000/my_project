@@ -1,5 +1,7 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "choice-sheet": "/components/choice-sheet/choice-sheet"
+  },
   "navigationStyle": "custom",
   "disableScroll": true,
   "pageOrientation": "auto"

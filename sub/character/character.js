@@ -9,6 +9,7 @@ var MC = require('../../services/multiclassService')
 var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
+var RB = require('../../data/raceBranchData')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -216,6 +217,10 @@ Page({
     categories: CATEGORIES,
     activeCat: 'ability',
     activeLabel: '属性',
+    // 统一选择弹窗（替代原生 picker；kind = level / spellRing / spellSchool / subclass / raceBranch）
+    picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 },
+    // 种族特性分组（特性类目顶部）
+    raceFeatureGroup: null,
     rows: [],
     spellQuery: '',
     spellOptions: [],
@@ -354,6 +359,7 @@ Page({
     this._syncSkillSelection()
     this.buildSpellOptions(this.data.spellQuery)
     this.buildSkillOptions()
+    this.buildRaceFeatures()
     this.buildFeatureGroups()
     this.buildRows()
     this.refreshLevelGates()
@@ -666,6 +672,7 @@ Page({
           self.refreshMulticlass()
           self.buildSpellOptions('')
           self.buildSkillOptions()
+          self.buildRaceFeatures()
           self.buildFeatureGroups()
           self.buildRows()
           self.refreshLevelGates()
@@ -725,6 +732,101 @@ Page({
       self.syncPreview()
       self._saveState()
     })
+  },
+
+  /* ---------------- 统一选择弹窗（替代原生 picker） ---------------- */
+
+  openLevelPicker: function () {
+    var lv = Number(this.data.level) || 1
+    this.setData({
+      picker: {
+        show: true,
+        title: '角色等级',
+        subtitle: '1 ~ 20 级；兼职时等于各职业等级之和',
+        items: this.data.levelRange,
+        active: Math.max(0, Math.min(19, lv - 1)),
+        kind: 'level',
+        id: 0
+      }
+    })
+  },
+
+  openSpellRingPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '法术环位',
+        subtitle: '只列出当前职业与等级可用的环位',
+        items: this.data.spellRingRange,
+        active: this.data.spellRingIndex,
+        kind: 'spellRing',
+        id: 0
+      }
+    })
+  },
+
+  openSpellSchoolPicker: function () {
+    this.setData({
+      picker: {
+        show: true,
+        title: '法术学派',
+        subtitle: '',
+        items: this.data.spellSchoolRange,
+        active: this.data.spellSchoolIndex,
+        kind: 'spellSchool',
+        id: 0
+      }
+    })
+  },
+
+  openSubclassPicker: function (e) {
+    var idx = Number(e.currentTarget.dataset.index)
+    var classes = this.data.classes || []
+    var cls = classes[idx]
+    if (!cls) return
+    var ranges = (this.data.classSubRanges || [])[idx] || []
+    if (!ranges.length) {
+      wx.showToast({ title: '该职业暂无可选子职', icon: 'none' })
+      return
+    }
+    var subLv = subclassLevelOf(cls.name, this.data.edition)
+    if ((Number(cls.level) || 1) < subLv) {
+      wx.showToast({ title: cls.name + ' 需达 ' + subLv + ' 级选子职', icon: 'none' })
+      return
+    }
+    var active = (this.data.classSubIndex || [])[idx]
+    if (typeof active !== 'number' || active < 0) active = ranges.indexOf(cls.subclass || '')
+    this.setData({
+      picker: {
+        show: true,
+        title: '选择子职',
+        subtitle: cls.name + ' · LV ' + cls.level,
+        items: ranges,
+        active: active,
+        kind: 'subclass',
+        id: idx
+      }
+    })
+  },
+
+  onPickerSelect: function (e) {
+    var p = this.data.picker
+    var idx = Number(e.detail.index)
+    this.closePicker()
+    if (isNaN(idx) || idx < 0) return
+    if (p.kind === 'level') this.onLevelChange({ detail: { value: idx } })
+    else if (p.kind === 'spellRing') this.onSpellRing({ detail: { value: idx } })
+    else if (p.kind === 'spellSchool') this.onSpellSchool({ detail: { value: idx } })
+    else if (p.kind === 'subclass') this.onClassSubclassChange({ currentTarget: { dataset: { index: p.id } }, detail: { value: idx } })
+    else if (p.kind === 'raceBranch') this.applyRaceBranch(idx, p.id)
+  },
+
+  closePicker: function () {
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
+  },
+
+  onPickerClose: function () {
+    this.closePicker()
   },
 
   onLevelChange: function (e) {
@@ -1041,6 +1143,8 @@ Page({
     } else {
       next[key] = (next[key] === name) ? '' : name
       if (key === 'class') next.subclass = ''
+      // 换种族时清空旧分支（龙种 / 血系 …），避免出现不属于该种族的选择
+      if (key === 'race') next.raceOption = ''
     }
 
     this.setData({ selections: next }, function () {
@@ -1049,6 +1153,7 @@ Page({
         this.setData({ featCount: next.feat.length, featUsedThisLevel: next.feat.length })
       }
       // 种族 / 背景 / 专长变化会影响技能名额，先剔除非法选择
+      if (key === 'race') this.buildRaceFeatures()
       if (key === 'race' || key === 'background' || key === 'feat') {
         this._syncSkillSelection()
       }
@@ -1517,6 +1622,165 @@ Page({
    * 职业特性（狂暴 / 至圣斩 / 引导神力 / 传奇恩惠 等）
    * 按「职业 + 子职」分组，按获得等级排序；当前等级未获得的可展开预览。
    * ================================================================== */
+
+  /* ---------------- 种族特性（种族给的固定能力 + 可选分支） ---------------- */
+
+  /** 当前种族：数据 + 已选分支 */
+  _raceOf: function () {
+    var name = (this.data.selections || {}).race
+    if (!name) return null
+    var list = racesOf(this.data.edition)
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name === name) return list[i]
+    }
+    return null
+  },
+
+  /** 分支的可读说明（含龙裔吐息的具体数值） */
+  _branchDesc: function (raceName, b, edition) {
+    var text = ''
+    if (b.lv1 && b.lv1 !== '—') text = b.lv1
+    else if (b.desc && b.desc !== '—') text = b.desc
+    if (raceName === '龙裔') {
+      var breath = RB.breathText(b.name, edition)
+      if (breath) text = text ? text + ' · ' + breath : breath
+    }
+    return text
+  },
+
+  /** 构建「种族特性」分组：无种族时置空，供特性类目顶部展示 */
+  buildRaceFeatures: function () {
+    var race = this._raceOf()
+    if (!race || !race.data) {
+      this.setData({ raceFeatureGroup: null })
+      return
+    }
+    var rd = race.data
+    var edition = this.data.edition
+    var branches = rd.subraces || []
+    var picked = (this.data.selections || {}).raceOption || ''
+    var chosen = null
+    var self = this
+    branches.forEach(function (b) { if (b.name === picked) chosen = b })
+
+    var traits = (rd.traits || []).map(function (t, k) {
+      return {
+        id: 'rt' + k,
+        name: t.trait,
+        nameEn: t.nameEn || '',
+        cat: t.category || '',
+        lv: t.level || '',
+        limit: t.limit || '',
+        desc: t.effect || '',
+        note: RB.traitNote(rd.name, t.trait, chosen ? chosen.name : '', edition)
+      }
+    })
+
+    var branchItems = branches.map(function (b) {
+      return { name: b.name, desc: self._branchDesc(rd.name, b, edition), category: b.category || '' }
+    })
+    var chosenItem = null
+    branchItems.forEach(function (b) { if (chosen && b.name === chosen.name) chosenItem = b })
+
+    this.setData({
+      raceFeatureGroup: {
+        name: rd.name,
+        nameEn: rd.nameEn || '',
+        note: rd.subraceNote && rd.subraceNote !== '—' ? rd.subraceNote : '',
+        count: traits.length,
+        branchLabel: branches.length ? (branches[0].category || '种族分支') : '',
+        branch: chosen ? chosen.name : '',
+        branchDesc: chosenItem ? chosenItem.desc : '',
+        branches: branchItems,
+        traits: traits
+      }
+    })
+  },
+
+  /** 打开种族分支选择（龙裔龙种 / 精灵血系 / 提夫林遗赠 / 歌利亚先祖 …） */
+  openRaceBranchPicker: function () {
+    var g = this.data.raceFeatureGroup
+    if (!g || !g.branches.length) return
+    var items = g.branches.map(function (b) {
+      return { label: b.name, desc: b.desc }
+    })
+    // 只有单一分支（人类变体 / 提夫林地狱遗赠）时，给一个「不启用」选项方便回退
+    var offset = 0
+    if (items.length === 1) {
+      items = [{ label: '默认（不启用该分支）', desc: '' }].concat(items)
+      offset = 1
+    }
+    var active = -1
+    for (var i = 0; i < g.branches.length; i++) {
+      if (g.branches[i].name === g.branch) active = i
+    }
+    if (active >= 0) active += offset
+    else if (offset && !g.branch) active = 0
+
+    this.setData({
+      picker: {
+        show: true,
+        title: g.branchLabel || '种族分支',
+        subtitle: g.name + (g.note ? ' · ' + g.note : ''),
+        items: items,
+        active: active,
+        kind: 'raceBranch',
+        id: offset
+      }
+    })
+  },
+
+  /** 落盘所选分支（offset=1 表示首项是「不启用」） */
+  applyRaceBranch: function (idx, offset) {
+    var g = this.data.raceFeatureGroup
+    if (!g) return
+    offset = Number(offset) || 0
+    var b = null
+    if (offset) b = idx === 0 ? null : g.branches[idx - 1]
+    else b = g.branches[idx]
+    if (!offset && !b) return
+
+    var sel = this.data.selections
+    var next = {}
+    for (var k in sel) {
+      if (Object.prototype.hasOwnProperty.call(sel, k)) {
+        next[k] = Array.isArray(sel[k]) ? sel[k].slice() : sel[k]
+      }
+    }
+    next.raceOption = b ? b.name : ''
+    var self = this
+    this.setData({ selections: next }, function () {
+      self.buildRaceFeatures()
+      self.buildRows()
+      self._saveState()
+      wx.showToast({ title: b ? '已选 ' + b.name : '已取消分支', icon: 'none' })
+    })
+  },
+
+  /** 种族特性详情（与职业特性详情同款弹窗） */
+  showRaceTraitDetail: function (e) {
+    var rid = e.currentTarget.dataset.rid
+    var g = this.data.raceFeatureGroup
+    if (!g) return
+    var t = (g.traits || []).filter(function (x) { return x.id === rid })[0]
+    if (!t) return
+    var sections = []
+    if (t.cat) sections.push({ label: '分类', text: t.cat })
+    if (t.lv) sections.push({ label: '获得等级', text: t.lv })
+    if (t.limit) sections.push({ label: '使用限制', text: t.limit })
+    if (t.desc) sections.push({ label: '效果', text: t.desc })
+    if (t.note) sections.push({ label: '按所选分支', text: t.note })
+    if (g.branch && (t.name === '龙族血统' || /血系|遗赠|先祖|天启/.test(g.branchLabel))) {
+      sections.push({ label: '已选分支', text: g.branch + (g.branchDesc ? '：' + g.branchDesc : '') })
+    }
+    this.setData({
+      featureDetail: {
+        title: t.name,
+        subtitle: g.name + (t.nameEn ? ' · ' + t.nameEn : ''),
+        sections: sections
+      }
+    })
+  },
 
   buildFeatureGroups: function () {
     var classes = this.data.classes || []

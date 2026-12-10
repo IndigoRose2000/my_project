@@ -2,6 +2,7 @@
 var CHAR2014 = require('../../data/characterData')
 var CHAR2024 = require('../../data/characterData2024')
 var SKF = require('../../data/skillFeatData')
+var RB = require('../../data/raceBranchData')
 var MC = require('../../services/multiclassService')
 var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
@@ -192,12 +193,36 @@ Page({
       }
     })
 
-    // 种族
+    // 种族（含所选分支：龙种 / 血系 / 遗赠 …）
     var raceName = sel.race
     var race = CHAR.races.filter(function (r) { return r.name === raceName })[0] || null
+    var branchName = sel.raceOption || ''
+    var branch = null
+    if (race && branchName) {
+      (race.subraces || []).forEach(function (b) { if (b.name === branchName) branch = b })
+    }
+    var branchDesc = ''
+    if (branch) {
+      branchDesc = (branch.lv1 && branch.lv1 !== '—') ? branch.lv1 : (branch.desc && branch.desc !== '—' ? branch.desc : '')
+      if (raceName === '龙裔') {
+        var breath = RB.breathText(branch.name, edition)
+        if (breath) branchDesc = branchDesc ? branchDesc + ' · ' + breath : breath
+      }
+    }
     var raceTraits = race ? race.traits.map(function (t) {
-      return { name: t.trait, category: t.category, effect: t.effect }
+      return {
+        name: t.trait,
+        category: t.category,
+        effect: t.effect,
+        note: RB.traitNote(raceName, t.trait, branch ? branch.name : '', edition)
+      }
     }) : []
+    // 抗性：龙裔按所选龙种落到具体伤害类型
+    var resistText = race ? race.resist : ''
+    if (raceName === '龙裔' && branch) {
+      var rt = RB.resistText(branch.name)
+      if (rt) resistText = rt
+    }
 
     // 背景
     var backgroundName = sel.background
@@ -383,7 +408,19 @@ Page({
       level: level,
       edition: edition,
       abilities: abilities,
-      race: race ? { name: race.name, nameEn: race.nameEn, size: race.size, speed: race.speed, asi: race.asi, resist: race.resist, darkvision: race.darkvision, role: race.role } : null,
+      race: race ? {
+        name: race.name,
+        nameEn: race.nameEn,
+        size: race.size,
+        speed: race.speed,
+        asi: race.asi,
+        resist: resistText,
+        darkvision: race.darkvision,
+        role: race.role,
+        branchLabel: (race.subraces && race.subraces.length && race.subraces[0].category) || '',
+        branch: branch ? branch.name : '',
+        branchDesc: branchDesc
+      } : null,
       raceTraits: raceTraits,
       multiClasses: multiClasses,
       singleClass: multiClasses.length === 1 ? multiClasses[0] : null,

@@ -29,21 +29,18 @@
     <!-- 仅武器显示筛选条件 -->
     <block wx:if="{{activeTab === 'weapon'}}">
       <view class="cond" wx:for="{{conditions}}" wx:key="id">
-        <picker class="cond-pick" mode="selector" range="{{item.categoryLabels}}"
-                value="{{item.categoryIndex}}" data-id="{{item.id}}" bindchange="onCategoryChange">
+        <view class="cond-pick" data-id="{{item.id}}" bindtap="openCategoryPicker">
           <view class="pick {{item.categoryPicked ? '' : 'is-empty'}}">
             <text class="pick-text">{{item.categoryLabel}}</text>
             <text class="caret">▾</text>
           </view>
-        </picker>
-        <picker class="cond-pick" mode="selector" range="{{item.valueLabels}}"
-                value="{{item.valueIndex}}" data-id="{{item.id}}" bindchange="onValueChange"
-                disabled="{{!item.categoryPicked}}">
+        </view>
+        <view class="cond-pick" data-id="{{item.id}}" bindtap="openValuePicker">
           <view class="pick {{item.valuePicked ? '' : 'is-empty'}} {{item.categoryPicked ? '' : 'is-off'}}">
             <text class="pick-text">{{item.valueLabel}}</text>
             <text class="caret" wx:if="{{item.categoryPicked}}">▾</text>
           </view>
-        </picker>
+        </view>
         <view class="cond-del" data-id="{{item.id}}" bindtap="removeCondition">✕</view>
       </view>
     </block>
@@ -68,13 +65,11 @@
   <view class="toolbar">
     <text class="total">共 {{total}} 条</text>
     <view class="tools">
-      <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
-        <view class="sort">
-          <text class="sort-label">排序</text>
-          <text class="sort-value">{{sortOptions[sortIndex]}}</text>
-          <text class="caret">▾</text>
-        </view>
-      </picker>
+      <view class="sort" bindtap="openSortPicker" hover-class="is-tap">
+        <text class="sort-label">排序</text>
+        <text class="sort-value">{{sortOptions[sortIndex]}}</text>
+        <text class="caret">▾</text>
+      </view>
       <view class="order {{desc ? 'is-desc' : ''}}" bindtap="toggleOrder">
         <text class="order-arrow">{{desc ? '↓' : '↑'}}</text>
         <text class="order-text">{{desc ? '倒序' : '正序'}}</text>
@@ -200,5 +195,12 @@
       </scroll-view>
     </view>
   </view>
+
+  <!-- 统一选择弹窗：筛选条件 / 排序 -->
+  <choice-sheet show="{{picker.show}}" title="{{picker.title}}" subtitle="{{picker.subtitle}}"
+                items="{{picker.items}}" active="{{picker.active}}"
+                theme="{{theme === 'light' ? 'light' : 'dark'}}"
+                wide="{{isWide}}" land="{{isLandscape}}"
+                bind:select="onPickerSelect" bind:close="onPickerClose" />
 
 </view>

@@ -55,11 +55,19 @@
       <view class="cd-kv" wx:if="{{race.asi}}"><text class="cd-k">属性加成</text><text class="cd-v">{{race.asi}}</text></view>
       <view class="cd-kv" wx:if="{{race.resist && race.resist !== '—'}}"><text class="cd-k">抗性</text><text class="cd-v">{{race.resist}}</text></view>
       <view class="cd-kv" wx:if="{{race.darkvision && race.darkvision !== '—'}}"><text class="cd-k">黑暗视觉</text><text class="cd-v">{{race.darkvision}}</text></view>
+      <view class="cd-kv" wx:if="{{race.branch}}">
+        <text class="cd-k">{{race.branchLabel || '种族分支'}}</text>
+        <text class="cd-v">{{race.branch}}</text>
+      </view>
+      <view class="cd-block" wx:if="{{race.branchDesc}}">
+        <text class="cd-branch">{{race.branchDesc}}</text>
+      </view>
       <view class="cd-block" wx:if="{{raceTraits.length}}">
         <view class="cd-sub">种族特质</view>
         <view class="cd-trait" wx:for="{{raceTraits}}" wx:key="name">
           <text class="cd-trait-name">{{item.name}}</text>
           <text class="cd-trait-effect" wx:if="{{item.effect}}">{{item.effect}}</text>
+          <text class="cd-trait-note" wx:if="{{item.note}}">已选分支：{{item.note}}</text>
         </view>
       </view>
       <view class="cd-block" wx:if="{{race.role}}">

@@ -161,6 +161,21 @@
   line-height: 1.6;
   font-family: "PingFang SC", sans-serif;
 }
+.cd-trait-note {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #E4CB85;
+  line-height: 1.55;
+}
+.cd-branch {
+  display: block;
+  font-size: 21rpx;
+  color: #B7C2D0;
+  line-height: 1.7;
+  font-family: "PingFang SC", sans-serif;
+  word-break: break-word;
+}
 .cd-spell-row {
   display: flex;
   align-items: center;
@@ -429,7 +444,7 @@
 .cd.is-wide .cd-card { margin: 10px 14px 0; padding: 14px 16px; border-radius: 10px; }
 .cd.is-wide .cd-sec-title { font-size: 16px; }
 .cd.is-wide .cd-name { font-size: 20px; }
-.cd.is-wide .cd-v, .cd.is-wide .cd-text, .cd.is-wide .cd-trait-effect { font-size: 13px; }
+.cd.is-wide .cd-v, .cd.is-wide .cd-text, .cd.is-wide .cd-trait-effect, .cd.is-wide .cd-branch { font-size: 13px; }
 .cd.is-wide .cd-k { flex-basis: 90px; font-size: 13px; }
 
 /* ---------- 明亮蓝白主题 ---------- */
@@ -457,6 +472,8 @@
 .cd.theme-light .cd-text { color: #4A6A87; }
 .cd.theme-light .cd-trait-name { color: #17324D; }
 .cd.theme-light .cd-trait-effect { color: #5C7C99; }
+.cd.theme-light .cd-trait-note { color: #C58A2E; }
+.cd.theme-light .cd-branch { color: #5C7C99; }
 .cd.theme-light .cd-skill-table { border-color: #C4DAEE; }
 .cd.theme-light .cd-skill-head { background: #EAF3FC; }
 .cd.theme-light .cd-skill-head .cd-sk-c1,

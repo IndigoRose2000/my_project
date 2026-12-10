@@ -1,0 +1,197 @@
+/* 统一选择弹窗：与「资料范围」「详细描述」同一套底部面板语言 */
+.cs {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+}
+
+.cs-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 20, 32, 0.42);
+  animation: csFade 0.2s ease-out both;
+}
+@keyframes csFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cs-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -8rpx 40rpx rgba(23, 50, 77, 0.2);
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.cs-panel.is-drag {
+  transition: none;
+}
+
+.cs-head {
+  flex: 0 0 auto;
+}
+
+.cs-grip {
+  width: 56rpx;
+  height: 6rpx;
+  margin: 12rpx auto 0;
+  border-radius: 999rpx;
+  background: #D5E2EE;
+}
+
+.cs-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12rpx 26rpx 8rpx;
+}
+.cs-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cs-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F3B54;
+  line-height: 1.35;
+}
+.cs-sub {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #8AA4BC;
+}
+.cs-close {
+  flex: 0 0 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8AA4BC;
+}
+
+.cs-list {
+  height: 46vh;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border-top: 1rpx solid #EEF4FA;
+}
+
+.cs-opt {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 8rpx;
+  border-bottom: 1rpx solid #EEF4FA;
+}
+.cs-opt.is-on {
+  background: #F2F8FE;
+  border-radius: 8rpx;
+}
+.cs-opt-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cs-name {
+  font-size: 26rpx;
+  color: #1F3B54;
+  line-height: 1.4;
+}
+.cs-opt.is-on .cs-name {
+  font-weight: 600;
+  color: #2F6FA8;
+}
+.cs-desc {
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  line-height: 1.45;
+  color: #8AA4BC;
+}
+
+.cs-mark {
+  flex: 0 0 40rpx;
+  height: 40rpx;
+  line-height: 38rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #2F6FA8;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.cs-mark.is-on {
+  background: #EAF3FC;
+  font-weight: bold;
+}
+
+.cs-empty {
+  padding: 70rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8AA4BC;
+}
+.cs-tail {
+  height: 16rpx;
+}
+.cs-tap {
+  opacity: 0.6;
+}
+
+/* ---------- 暗色 ---------- */
+.cs.is-dark .cs-panel {
+  background: #1B2231;
+  border-top: 1rpx solid #4A3A1E;
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.5);
+}
+.cs.is-dark .cs-grip { background: #3C4A5E; }
+.cs.is-dark .cs-title { color: #F0D98A; }
+.cs.is-dark .cs-sub,
+.cs.is-dark .cs-close,
+.cs.is-dark .cs-desc,
+.cs.is-dark .cs-empty { color: #8C9AAD; }
+.cs.is-dark .cs-list { border-top-color: #2C3849; }
+.cs.is-dark .cs-opt { border-bottom-color: #2C3849; }
+.cs.is-dark .cs-opt.is-on { background: #222B3C; }
+.cs.is-dark .cs-name { color: #E8DCC0; }
+.cs.is-dark .cs-opt.is-on .cs-name { color: #F0D98A; }
+.cs.is-dark .cs-mark { color: #F0D98A; }
+.cs.is-dark .cs-mark.is-on { background: rgba(212, 175, 55, 0.16); }
+
+/* ---------- 大屏（iPad / PC / 横屏宽窗）：px 放大 ---------- */
+.cs.is-wide .cs-panel {
+  max-height: 88vh;
+  border-radius: 16px 16px 0 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+.cs.is-wide .cs-grip { width: 32px; height: 4px; margin-top: 7px; }
+.cs.is-wide .cs-head-row { padding: 7px 18px 6px; }
+.cs.is-wide .cs-title { font-size: 17px; }
+.cs.is-wide .cs-sub { font-size: 12px; margin-top: 3px; }
+.cs.is-wide .cs-close { flex: 0 0 30px; height: 30px; line-height: 30px; font-size: 13px; }
+.cs.is-wide .cs-list { height: 52vh; padding: 0 12px; }
+.cs.is-wide .cs-opt { padding: 8px 6px; }
+.cs.is-wide .cs-name { font-size: 14px; }
+.cs.is-wide .cs-desc { font-size: 11px; }
+.cs.is-wide .cs-mark { flex: 0 0 22px; height: 22px; line-height: 21px; font-size: 12px; }
+.cs.is-wide .cs-empty { font-size: 13px; padding: 40px 0; }
+
+/* ---------- 横屏：高度吃紧 ---------- */
+.cs.is-land .cs-panel { max-height: 94vh; }
+.cs.is-land .cs-list { height: 56vh; }
