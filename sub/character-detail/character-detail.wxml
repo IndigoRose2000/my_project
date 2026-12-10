@@ -36,7 +36,7 @@
       </view>
       <view class="cd-kv" wx:if="{{mcSlotText}}"><text class="cd-k">法术位</text><text class="cd-v">{{mcSlotText}}</text></view>
       <view class="cd-kv" wx:if="{{mcCaster && mcCaster.hasPact}}"><text class="cd-k">契约法术位</text><text class="cd-v">{{mcCaster.pactSlots}}</text></view>
-      <view class="cd-kv" wx:if="{{!mcPrereqOk}}"><text class="cd-k">⚠ 先决</text><text class="cd-v">{{mcPrereqIssues[0].name}} 需 {{mcPrereqIssues[0].need}}</text></view>
+      <view class="cd-kv" wx:for="{{mcPrereqIssues}}" wx:key="name"><text class="cd-k">⚠ 先决</text><text class="cd-v">{{item.text}}</text></view>
       <view class="cd-block" wx:for="{{mcProficiencies}}" wx:key="name">
         <view class="cd-sub">{{item.name}} · 兼职熟练项</view>
         <text class="cd-text">{{item.text}}</text>

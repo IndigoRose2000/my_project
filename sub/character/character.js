@@ -48,6 +48,9 @@ function buildClasses(ch) {
     if (c.primaryAttr) attrs.push('主属性 ' + c.primaryAttr)
     if (c.hitDie) attrs.push('生命骰 ' + c.hitDie)
     if (c.spellType) attrs.push(c.spellType)
+    // 兼职先决：单一属性 / 任一属性（战士）/ 两项属性（武僧·圣武士·游侠）
+    var need = MC.prereqBrief(c.name)
+    if (need) attrs.push('兼职需 ' + need)
     return { name: c.name, desc: attrs.join(' · '), data: c }
   })
 }
@@ -486,7 +489,7 @@ Page({
       var prereq = self.data.classPrereq
       if (!prereq.ok) {
         var last = prereq.issues[prereq.issues.length - 1]
-        wx.showToast({ title: last.name + ' 需 ' + last.need, icon: 'none', duration: 2500 })
+        wx.showToast({ title: last.text || (last.name + ' 需 ' + last.need), icon: 'none', duration: 2600 })
       }
     })
   },

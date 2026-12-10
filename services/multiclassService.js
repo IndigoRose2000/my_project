@@ -6,31 +6,40 @@
  * 结构：classes = [{ name, level, subclass }]，总等级 = 各职业等级之和。
  */
 
-var ABILITY_KEYS = { '力量': 'str', '敏捷': 'dex', '体质': 'con', '智力': 'int', '感知': 'wis', '魅力': 'cha' }
-
-// 职业主属性（用于 2024 版兼职先决：新职业与当前职业主属性均需 ≥13）
+// 职业主属性（界面展示用；兼职先决请看下面的 PREREQ 表）
 var PRIMARY_ATTR = {
   '野蛮人': '力量', '吟游诗人': '魅力', '牧师': '感知', '德鲁伊': '感知',
-  '战士': '力量', '武僧': '敏捷', '圣武士': '力量与魅力', '游侠': '敏捷',
-  '游荡者': '敏捷', '术士': '魅力', '魔契师': '魅力', '魔契师（邪术师）': '魅力', '法师': '智力'
+  '战士': '力量或敏捷', '武僧': '敏捷与感知', '圣武士': '力量与魅力', '游侠': '敏捷与感知',
+  '游荡者': '敏捷', '术士': '魅力', '魔契师': '魅力', '魔契师（邪术师）': '魅力', '法师': '智力',
+  '奇械师': '智力'
 }
 
-// 2014 兼职先决条件：每种职业的属性门槛（kind: all=全部满足 / any=满足其一）
-var PREREQ_2014 = {
-  '野蛮人': { kind: 'all', list: [['str', 13]] },
-  '吟游诗人': { kind: 'all', list: [['cha', 13]] },
-  '牧师': { kind: 'all', list: [['wis', 13]] },
-  '德鲁伊': { kind: 'all', list: [['wis', 13]] },
-  '战士': { kind: 'any', list: [['str', 13], ['dex', 13]] },
-  '武僧': { kind: 'all', list: [['dex', 13], ['wis', 13]] },
-  '圣武士': { kind: 'all', list: [['str', 13], ['cha', 13]] },
-  '游侠': { kind: 'all', list: [['dex', 13], ['wis', 13]] },
-  '游荡者': { kind: 'all', list: [['dex', 13]] },
-  '术士': { kind: 'all', list: [['cha', 13]] },
-  '魔契师': { kind: 'all', list: [['cha', 13]] },
-  '魔契师（邪术师）': { kind: 'all', list: [['cha', 13]] },
-  '法师': { kind: 'all', list: [['int', 13]] }
+/**
+ * 兼职先决条件（2014 PHB「兼职先决条件」表 / 2024 XPHB「先决」）。
+ * 两版门槛一致：新职业与现有职业的主要属性均需 ≥13。
+ *   kind: 'all' = 表内属性全部达标（且）   'any' = 满足其一即可（或）
+ *   list: [属性 key, 门槛]
+ * 只有一个职业（战士）是「或」，其余要么单项、要么两项「且」。
+ */
+var PREREQ = {
+  '野蛮人': { kind: 'all', list: [['str', 13]] },              // 力量 13
+  '吟游诗人': { kind: 'all', list: [['cha', 13]] },            // 魅力 13
+  '牧师': { kind: 'all', list: [['wis', 13]] },                // 感知 13
+  '德鲁伊': { kind: 'all', list: [['wis', 13]] },              // 感知 13
+  '战士': { kind: 'any', list: [['str', 13], ['dex', 13]] },   // 力量 13 或 敏捷 13
+  '武僧': { kind: 'all', list: [['dex', 13], ['wis', 13]] },   // 敏捷 13 且 感知 13
+  '圣武士': { kind: 'all', list: [['str', 13], ['cha', 13]] }, // 力量 13 且 魅力 13
+  '游侠': { kind: 'all', list: [['dex', 13], ['wis', 13]] },   // 敏捷 13 且 感知 13
+  '游荡者': { kind: 'all', list: [['dex', 13]] },              // 敏捷 13
+  '术士': { kind: 'all', list: [['cha', 13]] },                // 魅力 13
+  '魔契师': { kind: 'all', list: [['cha', 13]] },              // 魅力 13
+  '魔契师（邪术师）': { kind: 'all', list: [['cha', 13]] },    // 魅力 13
+  '法师': { kind: 'all', list: [['int', 13]] },                // 智力 13
+  '奇械师': { kind: 'all', list: [['int', 13]] }               // 智力 13（TCE）
 }
+
+// 兼容旧命名（早期导出）
+var PREREQ_2014 = PREREQ
 
 // 兼职熟练项表（2014 版 PHB 表；2024 版改在各职业描述中给出，此处沿用同一表作为速查）
 var MULTICLASS_PROF = {
@@ -105,55 +114,43 @@ function totalLevel(classes) {
 
 /**
  * 校验兼职先决条件。
- * 返回 { ok:boolean, issues:[{ name, need }] }
- * 说明：主职业（第 1 个）自身不做先决校验；仅校验后加入的兼职职业。
+ * 规则（2014 PHB / 2024 XPHB 同）：获得新职业时，新职业与现有职业的主要属性都要 ≥13；
+ * 其中战士为「力量 13 或 敏捷 13」，武僧 / 圣武士 / 游侠为两项属性「且」。
+ * 返回 { ok:boolean, issues:[{ name, need, mode, role, missing, text }] }
+ * 说明：第一个职业不做先决校验；从第 2 个职业起，逐级校验新职业与此前所有职业。
  */
 function checkPrerequisites(classes, abilities, edition) {
   var am = abilityMap(abilities)
-  var issues = []
   var list = classes || []
-  var mainName = list.length ? normClass(list[0].name) : ''
-  var mainNeed = edition === '2024' && mainName ? mainNeedAttr(mainName) : ''
+  var failed = {}
+  var order = []
+
+  function test(clsName, role, target) {
+    var req = prereqOf(clsName)
+    if (!req) return
+    var miss = missingOf(req, am)
+    if (!miss.length) return
+    if (failed[clsName]) return
+    var brief = prereqBrief(clsName)
+    failed[clsName] = {
+      name: clsName,
+      need: brief,
+      mode: prereqMode(clsName),
+      role: role || '',
+      target: target || '',
+      missing: miss,
+      text: clsName + (role ? '（' + role + (target ? '·加入' + target : '') + '）' : '') + ' 需 ' + brief
+    }
+    order.push(clsName)
+  }
 
   for (var i = 1; i < list.length; i++) {
-    var name = normClass(list[i].name)
-    if (edition === '2024') {
-      // 2024：新职业与当前职业主属性均需 ≥13
-      var need = mainNeedAttr(name)
-      var missing = []
-      if (need && need.indexOf('与') > -1) {
-        need.split('与').forEach(function (label) {
-          var k = ABILITY_KEYS[label]
-          if (k && (am[k] || 10) < 13) missing.push(label + '13')
-        })
-      } else if (need) {
-        var k2 = ABILITY_KEYS[need]
-        if (k2 && (am[k2] || 10) < 13) missing.push(need + '13')
-      }
-      if (mainNeed) {
-        var mk = ABILITY_KEYS[mainNeed]
-        if (mk && (am[mk] || 10) < 13) missing.push(mainNeed + '13（本职）')
-      }
-      if (missing.length) issues.push({ name: name, need: missing.join('、') })
-    } else {
-      var req = PREREQ_2014[name]
-      if (!req) continue
-      var ok = false
-      if (req.kind === 'any') {
-        ok = req.list.some(function (p) { return (am[p[0]] || 10) >= p[1] })
-      } else {
-        ok = req.list.every(function (p) { return (am[p[0]] || 10) >= p[1] })
-      }
-      if (!ok) {
-        issues.push({
-          name: name,
-          need: req.list.map(function (p) {
-            return abilityLabel(p[0]) + ' ' + p[1]
-          }).join(req.kind === 'any' ? ' 或 ' : ' 及 ')
-        })
-      }
-    }
+    var newName = normClass(list[i].name)
+    test(newName, '新职业')
+    for (var j = 0; j < i; j++) test(normClass(list[j].name), '现有职业', newName)
   }
+
+  var issues = order.map(function (k) { return failed[k] })
   return { ok: issues.length === 0, issues: issues }
 }
 
@@ -162,10 +159,49 @@ function abilityLabel(key) {
   return map[key] || key
 }
 
-function mainNeedAttr(name) {
-  var v = PRIMARY_ATTR[normClass(name)] || ''
-  if (v.indexOf('与') > -1) return v.split('与')[0] // 圣武士按力量处理（魅力另计）
-  return v
+/** 某职业的兼职先决（职业名已归一） */
+function prereqOf(name) {
+  return PREREQ[normClass(name)] || null
+}
+
+/** 先决形态：single=单一属性 / either=任一属性（或）/ both=两项属性（且） */
+function prereqMode(name) {
+  var r = prereqOf(name)
+  if (!r) return ''
+  if (r.kind === 'any') return 'either'
+  return r.list.length > 1 ? 'both' : 'single'
+}
+
+/** 先决条件文本：力量 13 / 力量 13 或 敏捷 13 / 敏捷 13 且 感知 13 */
+function prereqBrief(name) {
+  var r = prereqOf(name)
+  if (!r) return ''
+  return r.list.map(function (p) { return abilityLabel(p[0]) + ' ' + p[1] })
+    .join(r.kind === 'any' ? ' 或 ' : ' 且 ')
+}
+
+/** 先决形态说明，用于界面提示 */
+function prereqNote(name) {
+  var m = prereqMode(name)
+  if (m === 'either') return '任一属性达标即可'
+  if (m === 'both') return '两项属性都要达标'
+  if (m === 'single') return '单一属性达标即可'
+  return ''
+}
+
+/** 列出未达标的属性中文名；「或」类（战士）只要有任一项达标就算通过 */
+function missingOf(req, am) {
+  if (!req) return []
+  var low = []
+  ;(req.list || []).forEach(function (p) {
+    var v = am[p[0]]
+    if (v === undefined || v === null) v = 10
+    if (Number(v) < p[1]) low.push(abilityLabel(p[0]))
+  })
+  if (req.kind === 'any') {
+    return low.length === req.list.length ? low : []
+  }
+  return low
 }
 
 /**
@@ -399,12 +435,14 @@ function hasNormalCaster(names) {
 
 /** 兼职范例说明（用于界面提示） */
 function guideText(edition) {
+  var common = '先决：新职业与现有职业的主要属性都需 ≥13（多数职业只看一项；战士力量或敏捷任一；武僧/圣武士/游侠需两项都达标）。'
   return edition === '2024'
-    ? '2 级起可用新职业等级代替当前职业等级；新职业与本职主属性均需 ≥13。FYI：圣武士/游侠施法等级折半向上取整。'
-    : '2 级起可兼职；须满足新职业属性先决（如兼职德鲁伊需感知13），且只能获得首次职业的起始装备。经验值与熟练加值按角色总等级计算。'
+    ? '2 级起可用新职业等级代替当前职业等级。' + common + '圣武士/游侠施法等级折半向上取整。'
+    : '2 级起可兼职，只能获得首次职业的起始装备。' + common + '经验与熟练加值按总等级计算。'
 }
 
 module.exports = {
+  PREREQ: PREREQ,
   PREREQ_2014: PREREQ_2014,
   MULTICLASS_PROF: MULTICLASS_PROF,
   PRIMARY_ATTR: PRIMARY_ATTR,
@@ -414,6 +452,10 @@ module.exports = {
   normClass: normClass,
   abilityMap: abilityMap,
   abilityLabel: abilityLabel,
+  prereqOf: prereqOf,
+  prereqBrief: prereqBrief,
+  prereqMode: prereqMode,
+  prereqNote: prereqNote,
   totalLevel: totalLevel,
   checkPrerequisites: checkPrerequisites,
   calcSpellcasting: calcSpellcasting,

@@ -96,7 +96,7 @@
           <view class="mc-skill-hint" wx:if="{{skillUsage}}">技能熟练名额：{{skillUsage}}</view>
           <view class="mc-warn" wx:if="{{!classPrereq.ok}}">
             <text class="mc-warn-t">⚠ 兼职先决不满足</text>
-            <view class="mc-warn-i" wx:for="{{classPrereq.issues}}" wx:key="name">{{item.name}} 需 {{item.need}}</view>
+            <view class="mc-warn-i" wx:for="{{classPrereq.issues}}" wx:key="name">{{item.text}}</view>
           </view>
           <view class="mc-class" wx:for="{{classes}}" wx:key="name">
             <view class="mc-class-top">
