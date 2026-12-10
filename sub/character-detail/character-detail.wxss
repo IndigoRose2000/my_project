@@ -616,6 +616,14 @@
   color: #A9B6C6;
   font-family: "PingFang SC", sans-serif;
 }
+.cd-scale {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.6;
+  color: #D4AF37;
+  font-family: "PingFang SC", sans-serif;
+}
 .cd-cs-empty {
   display: block;
   margin-top: 10rpx;
@@ -636,6 +644,7 @@
 .cd.theme-light .cd-cs-skill-attr { color: #8AA4BC; }
 .cd.theme-light .cd-cs-btn { color: #2F6FA8; border-color: #C4DAEE; }
 .cd.theme-light .cd-cs-skill-desc { color: #5C7C99; }
+.cd.theme-light .cd-scale { color: #B98E2E; }
 .cd.theme-light .cd-cs-empty { color: #93A6BA; }
 .cd.theme-light .cd-spell-sub { color: #5C7C99; }
 .cd.theme-light .cd-spell-btn { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
@@ -679,11 +688,11 @@
 .cd.is-wide .cd-cs-picked-t { font-size: 12px; }
 .cd.is-wide .cd-cs-skill-name { font-size: 14px; }
 .cd.is-wide .cd-cs-skill-attr { font-size: 11px; }
-.cd.is-wide .cd-cs-skill-desc { font-size: 12px; }
+.cd.is-wide .cd-cs-skill-desc, .cd.is-wide .cd-scale { font-size: 12px; }
 .cd.is-wide .cd-cs-btn { font-size: 11px; padding: 1px 9px; }
 .cd.is-wide .cd-cs-class { padding: 8px 10px; }
 .cd.is-wide .cd-detail-panel { max-width: 560px; }
 
 /* 横屏：弹窗更高，卡片间距更紧凑 */
 .cd.is-land .cd-detail-panel { max-height: 90vh; }
-.cd.is-land .cd-cs-skill-desc { line-height: 1.5; }
+.cd.is-land .cd-cs-skill-desc, .cd.is-land .cd-scale { line-height: 1.5; }

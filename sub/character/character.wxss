@@ -1294,22 +1294,18 @@
   line-height: 1.6;
   color: #B4A98F;
   font-family: "PingFang SC", sans-serif;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   word-break: break-word;
   overflow-wrap: break-word;
 }
-.ft-btn {
-  flex: 0 0 auto;
-  margin-top: 2rpx;
-  padding: 4rpx 12rpx;
-  font-size: 18rpx;
+.ft-scale {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.6;
   color: #C9A94E;
-  border: 1rpx solid rgba(212, 175, 55, 0.35);
-  border-radius: 8rpx;
+  font-family: "PingFang SC", sans-serif;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 .ft-toggle {
   margin-top: 10rpx;
@@ -1465,7 +1461,7 @@
 .char.theme-light .ft-cat,
 .char.theme-light .ft-limit { color: #7C96AF; }
 .char.theme-light .ft-desc { color: #5B7590; }
-.char.theme-light .ft-btn { color: #2F6FA8; border-color: #C4DAEE; }
+.char.theme-light .ft-scale { color: #B98E2E; }
 .char.theme-light .ft-toggle { color: #2F6FA8; border-top-color: #E4EEF8; }
 .char.theme-light .ft-note { color: #7C96AF; }
 .char.theme-light .ft-race { background: #FFFFFF; border-color: #C4DAEE; }

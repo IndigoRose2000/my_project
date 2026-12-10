@@ -10,6 +10,7 @@ var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
 var RB = require('../../data/raceBranchData')
+var FT = require('../../services/featureText')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -21,7 +22,7 @@ var CATEGORIES = [
   { key: 'raceFeature', label: '种族特性', title: '种族特性', icon: '◇' },
   { key: 'class', label: '职业', icon: '⚔' },
   { key: 'subclass', label: '子职', icon: '❖' },
-  { key: 'feature', label: '特性', title: '职业特性', icon: '✹' },
+  { key: 'feature', label: '职业特性', title: '职业特性', icon: '✹' },
   { key: 'background', label: '背景', icon: '✦' },
   { key: 'feat', label: '专长', icon: '✧' },
   { key: 'spell', label: '法术', icon: '✵' }
@@ -253,8 +254,6 @@ Page({
 
     // 职业特性（按职业 + 子职，按等级展示）：[{ name, level, items:[...], ... }]
     featureGroups: [],
-    // 职业特性详情弹窗
-    featureDetail: null,
     // 职业特性头部徽标：已获得 / 总计
     featureAcquired: 0,
     featureTotal: 0,
@@ -1693,14 +1692,18 @@ Page({
     if (picked && picked !== '纯血种' && !chosenName) display = picked
 
     var traits = (rd.traits || []).map(function (t, k) {
+      var baseLv = FT.baseLevelOf(t.level)
+      var sp = FT.splitScaling(t.effect || '', baseLv)
       return {
         id: 'rt' + k,
         name: t.trait,
         nameEn: t.nameEn || '',
         cat: t.category || '',
-        lv: t.level || '',
+        // 左侧等级标只显示基础等级（随等级提升不标在等级上）
+        lv: baseLv || '',
         limit: t.limit || '',
-        desc: t.effect || '',
+        desc: sp.desc,
+        scale: sp.scale,
         note: RB.traitNote(rd.name, t.trait, chosenName, edition)
       }
     })
@@ -1773,31 +1776,6 @@ Page({
     })
   },
 
-  /** 种族特性详情（与职业特性详情同款弹窗） */
-  showRaceTraitDetail: function (e) {
-    var rid = e.currentTarget.dataset.rid
-    var g = this.data.raceFeatureGroup
-    if (!g) return
-    var t = (g.traits || []).filter(function (x) { return x.id === rid })[0]
-    if (!t) return
-    var sections = []
-    if (t.cat) sections.push({ label: '分类', text: t.cat })
-    if (t.lv) sections.push({ label: '获得等级', text: t.lv })
-    if (t.limit) sections.push({ label: '使用限制', text: t.limit })
-    if (t.desc) sections.push({ label: '效果', text: t.desc })
-    if (t.note) sections.push({ label: '按所选分支', text: t.note })
-    if (g.branch && (t.name === '龙族血统' || /血系|遗赠|先祖|天启/.test(g.branchLabel))) {
-      sections.push({ label: '已选亚种', text: g.branch + (g.branchDesc ? '：' + g.branchDesc : '') })
-    }
-    this.setData({
-      featureDetail: {
-        title: t.name,
-        subtitle: g.name + (t.nameEn ? ' · ' + t.nameEn : ''),
-        sections: sections
-      }
-    })
-  },
-
   buildFeatureGroups: function () {
     var classes = this.data.classes || []
     var edition = this.data.edition
@@ -1814,8 +1792,9 @@ Page({
     var groups = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       var all = !!prevAll[idx]
-      var mainList = classFeatures(edition, c.name)
-      var subList = subclassFeatures(edition, c.name, c.subclass)
+      // 同名特性随等级重复的条目合并为一条（等级标只显示获得等级，级值进 ★ 行）
+      var mainList = FT.mergeFeatureList(classFeatures(edition, c.name))
+      var subList = FT.mergeFeatureList(subclassFeatures(edition, c.name, c.subclass))
 
       function pack(list, kind, sourceName) {
         return list.map(function (f) {
@@ -1828,6 +1807,7 @@ Page({
             cat: f.cat || '',
             limit: f.limit || '',
             desc: f.desc || '',
+            scale: f.scale || '',
             kind: kind,
             sourceName: sourceName,
             got: flv <= lv
@@ -1875,39 +1855,6 @@ Page({
     patch['featureGroups[' + idx + '].all'] = !groups[idx].all
     var self = this
     this.setData(patch, function () { self.buildFeatureGroups() })
-  },
-
-  /** 特性详情弹窗：等级 / 类别 / 使用限制 / 描述 */
-  showFeatureDetail: function (e) {
-    var ds = e.currentTarget.dataset
-    var idx = Number(ds.idx)
-    var fid = ds.fid
-    var groups = this.data.featureGroups || []
-    var group = groups[idx]
-    if (!group) return
-    var item = (group.items || []).filter(function (f) { return f.fid === fid })[0]
-    if (!item) return
-    var sections = []
-    sections.push({
-      label: '获得等级',
-      text: item.lv + ' 级' + (item.got ? '（已获得）' : '（尚未获得）') +
-        ' · ' + (item.kind === '子职' ? ('子职 · ' + (item.sourceName || group.subclass)) : ('本职 · ' + group.name))
-    })
-    if (item.cat) sections.push({ label: '类别', text: item.cat })
-    if (item.limit) sections.push({ label: '使用限制', text: item.limit })
-    if (item.desc) sections.push({ label: '效果说明', text: item.desc })
-    else sections.push({ label: '效果说明', text: '暂未收录该特性的详细描述。' })
-    this.setData({
-      featureDetail: {
-        title: item.name,
-        subtitle: item.nameEn || '',
-        sections: sections
-      }
-    })
-  },
-
-  closeFeatureDetail: function () {
-    this.setData({ featureDetail: null })
   },
 
   buildSpellOptions: function (keyword) {

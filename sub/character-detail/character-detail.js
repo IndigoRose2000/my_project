@@ -8,6 +8,7 @@ var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
 var svc = require('../../services/spellService')
+var FT = require('../../services/featureText')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -85,7 +86,6 @@ Page({
     skillDetail: null,
     // 职业特性（按职业 + 子职，只列当前等级已获得）
     featureCards: [],
-    featureDetail: null,
 
     // 兼职派生
     isMulticlass: false,
@@ -214,10 +214,12 @@ Page({
       branchDesc = '仅保留种族基础特质，不启用亚种或变体加成'
     }
     var raceTraits = race ? race.traits.map(function (t) {
+      var sp = FT.splitScaling(t.effect || '', FT.baseLevelOf(t.level))
       return {
         name: t.trait,
         category: t.category,
-        effect: t.effect,
+        effect: sp.desc,
+        scale: sp.scale,
         note: RB.traitNote(raceName, t.trait, branch ? branch.name : '', edition)
       }
     }) : []
@@ -372,6 +374,7 @@ Page({
     })
 
     // 职业特性：只列当前职业等级已获得的特性（本职 + 子职），按等级排序
+    // 同名特性随等级重复的条目合并为一条，级值拆到 ★ 行
     var featureCards = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       function pack(list, kind, sourceName) {
@@ -385,13 +388,14 @@ Page({
               cat: f.cat || '',
               limit: f.limit || '',
               desc: f.desc || '',
+              scale: f.scale || '',
               kind: kind,
               sourceName: sourceName
             }
           })
       }
-      var items = pack(classFeatures(edition, c.name), '本职', c.name)
-        .concat(pack(subclassFeatures(edition, c.name, c.subclass), '子职', c.subclass || ''))
+      var items = pack(FT.mergeFeatureList(classFeatures(edition, c.name)), '本职', c.name)
+        .concat(pack(FT.mergeFeatureList(subclassFeatures(edition, c.name, c.subclass)), '子职', c.subclass || ''))
       items.sort(function (a, b) {
         if (a.lv !== b.lv) return a.lv - b.lv
         return a.kind === b.kind ? 0 : (a.kind === '本职' ? -1 : 1)
@@ -549,32 +553,6 @@ Page({
 
   closeSkillDetail: function () {
     this.setData({ skillDetail: null })
-  },
-
-  /* ---------------- 职业特性详情弹窗 ---------------- */
-
-  showFeatureDetail: function (e) {
-    var ds = e.currentTarget.dataset || {}
-    var idx = Number(ds.idx)
-    var fid = ds.fid
-    var card = (this.data.featureCards || [])[idx]
-    if (!card) return
-    var item = (card.items || []).filter(function (f) { return f.fid === fid })[0]
-    if (!item) return
-    var sections = [{
-      label: '获得等级',
-      text: item.lv + ' 级 · ' + (item.kind === '子职' ? ('子职 · ' + (item.sourceName || card.subclass)) : ('本职 · ' + card.name))
-    }]
-    if (item.cat) sections.push({ label: '类别', text: item.cat })
-    if (item.limit) sections.push({ label: '使用限制', text: item.limit })
-    sections.push({ label: '效果说明', text: item.desc || '暂未收录该特性的详细描述。' })
-    this.setData({
-      featureDetail: { title: item.name, subtitle: item.nameEn || '', badge: 'LV ' + item.lv, sections: sections }
-    })
-  },
-
-  closeFeatureDetail: function () {
-    this.setData({ featureDetail: null })
   },
 
   stopProp: function () {}

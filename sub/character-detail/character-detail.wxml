@@ -68,6 +68,7 @@
         <view class="cd-trait" wx:for="{{raceTraits}}" wx:key="name">
           <text class="cd-trait-name">{{item.name}}</text>
           <text class="cd-trait-effect" wx:if="{{item.effect}}">{{item.effect}}</text>
+          <text class="cd-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
           <text class="cd-trait-note" wx:if="{{item.note}}">已选亚种：{{item.note}}</text>
         </view>
       </view>
@@ -201,8 +202,8 @@
               <text class="cd-cs-skill-attr" wx:if="{{ft.limit}}">{{ft.limit}}</text>
             </view>
             <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
+            <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
           </view>
-          <view class="cd-cs-btn" data-idx="{{card.idx}}" data-fid="{{ft.fid}}" catchtap="showFeatureDetail">详情</view>
         </view>
         <text class="cd-cs-empty" wx:if="{{!card.items.length}}">暂未收录该职业的特性数据</text>
       </view>
@@ -329,26 +330,6 @@
       </view>
       <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
         <view class="cd-detail-sec" wx:for="{{skillDetail.sections}}" wx:key="label">
-          <text class="cd-detail-label">{{item.label}}</text>
-          <text class="cd-detail-text">{{item.text}}</text>
-        </view>
-      </scroll-view>
-    </view>
-  </view>
-
-  <!-- 职业特性详情弹窗 -->
-  <view class="cd-detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
-    <view class="cd-detail-panel" catchtap="stopProp">
-      <view class="cd-detail-head">
-        <view class="cd-detail-titles">
-          <text class="cd-detail-title">{{featureDetail.title}}</text>
-          <text class="cd-detail-sub" wx:if="{{featureDetail.badge}}">{{featureDetail.badge}}</text>
-          <text class="cd-detail-en" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
-        </view>
-        <view class="cd-detail-close" catchtap="closeFeatureDetail">✕</view>
-      </view>
-      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
-        <view class="cd-detail-sec" wx:for="{{featureDetail.sections}}" wx:key="label">
           <text class="cd-detail-label">{{item.label}}</text>
           <text class="cd-detail-text">{{item.text}}</text>
         </view>

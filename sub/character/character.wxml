@@ -225,7 +225,7 @@
 
           <view class="ft-row" wx:for="{{raceFeatureGroup.traits}}" wx:key="id">
             <view class="ft-lv-tag">{{item.lv}}</view>
-            <view class="ft-body" data-rid="{{item.id}}" bindtap="showRaceTraitDetail">
+            <view class="ft-body">
               <view class="ft-title-line">
                 <text class="ft-title">{{item.name}}</text>
                 <text class="ft-en" wx:if="{{item.nameEn}}">{{item.nameEn}}</text>
@@ -235,9 +235,9 @@
                 <text class="ft-limit">{{item.limit}}</text>
               </view>
               <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+              <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
               <text class="rt-note" wx:if="{{item.note}}">已选亚种：{{item.note}}</text>
             </view>
-            <view class="ft-btn" data-rid="{{item.id}}" catchtap="showRaceTraitDetail">详情</view>
           </view>
         </view>
         <view class="ft-empty" wx:if="{{!raceFeatureGroup}}">请先在「种族」类目选择种族。这里会列出该种族的固定特质，并可选择亚种或纯血种（如龙裔的龙种与吐息）。</view>
@@ -259,7 +259,7 @@
 
           <view class="ft-row {{item.got ? '' : 'is-pending'}}" wx:for="{{grp.items}}" wx:for-item="item" wx:key="fid">
             <view class="ft-lv-tag">{{item.lv}}</view>
-            <view class="ft-body" data-idx="{{grp.idx}}" data-fid="{{item.fid}}" bindtap="showFeatureDetail">
+            <view class="ft-body">
               <view class="ft-title-line">
                 <text class="ft-title">{{item.name}}</text>
                 <text class="ft-en" wx:if="{{item.nameEn}}">{{item.nameEn}}</text>
@@ -270,8 +270,8 @@
                 <text class="ft-limit" wx:if="{{item.limit}}">{{item.limit}}</text>
               </view>
               <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+              <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
             </view>
-            <view class="ft-btn" data-idx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="showFeatureDetail">详情</view>
           </view>
 
           <view class="ft-toggle" wx:if="{{grp.pendingCount}}" data-idx="{{grp.idx}}" bindtap="toggleFeatureAll">
@@ -381,16 +381,16 @@
     </view>
   </view>
 
-  <!-- 职业特性详情弹窗 -->
-  <view class="detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
+  <!-- 技能详情弹窗 -->
+  <view class="detail-mask" wx:if="{{skillDetail}}" catchtap="closeSkillDetail">
     <view class="detail-panel" catchtap="stopProp">
       <view class="detail-head">
-        <text class="detail-title">{{featureDetail.title}}</text>
-        <text class="detail-sub" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
-        <view class="detail-close" catchtap="closeFeatureDetail">✕</view>
+        <text class="detail-title">{{skillDetail.title}}</text>
+        <text class="detail-sub" wx:if="{{skillDetail.subtitle}}">{{skillDetail.subtitle}}</text>
+        <view class="detail-close" catchtap="closeSkillDetail">✕</view>
       </view>
       <scroll-view class="detail-body" scroll-y show-scrollbar="{{false}}">
-        <block wx:for="{{featureDetail.sections}}" wx:for-item="sec" wx:key="label">
+        <block wx:for="{{skillDetail.sections}}" wx:for-item="sec" wx:key="label">
           <view class="detail-sec">
             <text class="detail-sec-label">{{sec.label}}</text>
             <text class="detail-sec-text">{{sec.text}}</text>
