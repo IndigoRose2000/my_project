@@ -191,15 +191,28 @@
 
   </view>
 
-  <!-- 资料范围弹层：遮罩 + 底部面板（不挡住法表，可滚动） -->
+  <!-- 资料范围：与「详细描述」同款的底部弹窗（抓手 + 下滑关闭） -->
   <block wx:if="{{dlcMenuOpen}}">
     <view class="dlc-mask" bindtap="closeDlcMenu"></view>
-    <view class="dlc-panel">
-      <view class="dlc-panel-head">
-        <text class="dlc-panel-title">资料范围</text>
-        <text class="dlc-panel-close" bindtap="closeDlcMenu" hover-class="is-tap">✕</text>
+
+    <view class="dlc-panel {{dlcDragging ? 'is-drag' : ''}}"
+          style="transform: translateY({{dlcDragY}}px);">
+
+      <!-- 抓手 + 标题：下滑手势区，与详情面板一致 -->
+      <view class="dlc-grip-zone"
+            bindtouchstart="onDlcTouchStart"
+            bindtouchmove="onDlcTouchMove"
+            bindtouchend="onDlcTouchEnd"
+            bindtouchcancel="onDlcTouchEnd">
+        <view class="dlc-grip"></view>
+        <view class="dlc-panel-head">
+          <view class="dlc-head-text">
+            <text class="dlc-panel-title">资料范围</text>
+            <text class="dlc-panel-desc">默认仅核心原版（5e / 5.5e），勾选后并入对应扩展书；下滑可收起</text>
+          </view>
+          <view class="dlc-panel-close" bindtap="closeDlcMenu" hover-class="is-tap">✕</view>
+        </view>
       </view>
-      <text class="dlc-panel-desc">默认仅核心原版（5e / 5.5e）；勾选后并入对应扩展书的内容</text>
 
       <view class="dlc-scroll">
         <scroll-view class="dlc-panel-list" scroll-y show-scrollbar="{{false}}">

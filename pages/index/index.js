@@ -123,11 +123,13 @@ Page({
     dragY: 0,
     dragging: false,
     hasCondition: false,
-    // 资料范围：DLC 多选
+    // 资料范围：DLC 多选（底部弹窗，与详情面板同款下滑关闭）
     dlcs: [],
     selectedDlcs: [],
     dlcLabel: '仅原版',
-    dlcMenuOpen: false
+    dlcMenuOpen: false,
+    dlcDragY: 0,
+    dlcDragging: false
   },
 
   onLoad: function () {
@@ -147,16 +149,97 @@ Page({
     var list = svc.getDlcs().map(function (d) {
       return { code: d.code, name: d.name, count: d.count, checked: false }
     })
-    this.setData({ dlcs: list, selectedDlcs: [], dlcLabel: '仅原版', dlcMenuOpen: false })
+    this.setData({
+      dlcs: list, selectedDlcs: [], dlcLabel: '仅原版',
+      dlcMenuOpen: false, dlcDragY: 0, dlcDragging: false
+    })
   },
 
-  /** 展开 / 收起 DLC 下拉（展开时点空白关闭由 closeDlcMenu 完成） */
+  /** 打开资料范围弹窗：先落到底部外，再过渡上滑（与详情面板同一套 transform 过渡） */
   toggleDlcMenu: function () {
-    this.setData({ dlcMenuOpen: !this.data.dlcMenuOpen })
+    if (this.data.dlcMenuOpen && !this._dlcClosing) {
+      this.closeDlcMenu()
+      return
+    }
+    var self = this
+    clearTimeout(this._dlcTimer)
+    clearTimeout(this._dlcOpenTimer)
+    this._dlcClosing = false
+    this._dlcDragStartY = null
+    this._dlcDragY = 0
+    this.setData({ dlcMenuOpen: true, dlcDragY: 900, dlcDragging: false }, function () {
+      self._dlcOpenTimer = setTimeout(function () {
+        // 打开过程中又被关掉则不再上滑，避免动画打架
+        if (!self.data.dlcMenuOpen || self._dlcClosing) return
+        self.setData({ dlcDragY: 0 })
+      }, 24)
+    })
   },
 
+  /** 关闭：先滑出屏幕再移除节点，与详情面板一致 */
   closeDlcMenu: function () {
-    this.setData({ dlcMenuOpen: false })
+    if (!this.data.dlcMenuOpen) return
+    var self = this
+    clearTimeout(this._dlcTimer)
+    clearTimeout(this._dlcOpenTimer)
+    this._dlcClosing = true
+    this._dlcDragStartY = null
+    this._dlcDragY = 0
+    this.setData({ dlcDragging: false, dlcDragY: 900 })
+    this._dlcTimer = setTimeout(function () {
+      self._dlcClosing = false
+      self.setData({ dlcMenuOpen: false, dlcDragY: 0, dlcDragging: false })
+    }, 240)
+  },
+
+  /* ---------------- 资料范围：下滑收起 ---------------- */
+
+  onDlcTouchStart: function (e) {
+    var t = e.touches && e.touches[0]
+    if (!t || this._dlcClosing) return
+    clearTimeout(this._dlcTimer)
+    this._dlcDragStartY = t.clientY
+    this._dlcDragStartAt = Date.now()
+    this._dlcDragY = 0
+    this._dlcLastMoveAt = 0
+    this.setData({ dlcDragging: true, dlcDragY: 0 })
+  },
+
+  onDlcTouchMove: function (e) {
+    var t = e.touches && e.touches[0]
+    if (!t || this._dlcDragStartY == null) return
+
+    var dy = t.clientY - this._dlcDragStartY
+    if (dy <= 0) {
+      if (this._dlcDragY !== 0) {
+        this._dlcDragY = 0
+        this.setData({ dlcDragY: 0 })
+      }
+      return
+    }
+
+    var now = Date.now()
+    if (now - this._dlcLastMoveAt < 16) return
+    this._dlcLastMoveAt = now
+
+    var y = Math.min(dy * 0.85, 260)
+    this._dlcDragY = y
+    this.setData({ dlcDragY: y })
+  },
+
+  onDlcTouchEnd: function () {
+    if (this._dlcDragStartY == null) return
+    var dy = this._dlcDragY || 0
+    var dt = Date.now() - this._dlcDragStartAt
+    this._dlcDragStartY = null
+    this._dlcDragY = 0
+
+    // 拖过大半屏，或者短促地甩一下，都算收起
+    if (dy > 88 || (dt < 240 && dy > 28)) {
+      this.closeDlcMenu()
+      return
+    }
+    this.setData({ dlcDragging: false, dlcDragY: 0 })
   },
 
   /** 勾选 / 取消某个 DLC */
@@ -570,6 +653,8 @@ Page({
 
   onUnload: function () {
     clearTimeout(this._hideTimer)
+    clearTimeout(this._dlcTimer)
+    clearTimeout(this._dlcOpenTimer)
   },
 
   onShareAppMessage: function () {
