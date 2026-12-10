@@ -289,12 +289,14 @@ Page({
       }
     })
 
-    // 职业特性授予的常备法术（始终准备，不占准备位）：合并进法术列表并标注来源
+    // 职业特性 / 种族授予的「始终准备」法术（不占准备位）：合并进法术列表并标注来源。
+    // mode=list（如 2014 魔契师宗主扩展法术）只是法表扩展，不算自动准备，不在此展示。
     var grantedBy = {}
     classes.forEach(function (c) {
       var lv = Number(c.level) || 1
       var keys = featureKeyList(c.name)
       ;(FSD[edition] || []).forEach(function (entry) {
+        if ((entry.mode || 'always') !== 'always') return
         if (keys.indexOf(entry.cls) < 0) return
         if ((entry.featLv || 1) > lv) return
         if (entry.sub && entry.sub !== c.subclass) return
@@ -303,6 +305,19 @@ Page({
           if ((s.atLv || 1) <= lv && !grantedBy[s.name]) grantedBy[s.name] = src
         })
       })
+    })
+    var raceGrantedSrc = {}
+    ;((FSD.race && FSD.race[edition]) || []).forEach(function (entry) {
+      if (entry.race !== raceName) return
+      if (entry.sub && entry.sub !== branchName) return
+      entry.spells.forEach(function (s) {
+        if ((s.atLv || 1) <= level && !raceGrantedSrc[s.name]) {
+          raceGrantedSrc[s.name] = '种族 · ' + entry.race + (entry.sub ? ' · ' + entry.sub : '')
+        }
+      })
+    })
+    Object.keys(raceGrantedSrc).forEach(function (n) {
+      if (!grantedBy[n]) grantedBy[n] = raceGrantedSrc[n]
     })
     var grantedSpellCount = 0
     Object.keys(grantedBy).forEach(function (n) {

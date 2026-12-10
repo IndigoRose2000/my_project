@@ -9,6 +9,7 @@ var MC = require('../../services/multiclassService')
 var SR = require('../../services/skillRulesService')
 var SD = require('../../data/skillProfData')
 var CF = require('../data/classFeatureData')
+var FSD = require('../data/featureSpellData')
 var RB = require('../../data/raceBranchData')
 var FT = require('../../services/featureText')
 var entry = require('../../services/entryGuard')
@@ -1941,13 +1942,18 @@ Page({
     if (!spellClassList.length && !hasMonkCaster) {
       var hint = classes.map(function (c) { return c.name }).join('、') + ' 不具备本职施法能力' +
         '（战士奥法骑士 / 游荡者诡术师 / 武僧四象宗等子职可解锁施法）'
+      // 非施法职业：仍展示种族 / 职业特性授予的法术（如有）
+      var granted0 = this._grantedSpellMap()
+      var rows0 = Object.keys(granted0).length
+        ? this._grantedSpellRows(granted0, {}, keyword, null, null, '')
+        : []
       this.setData({
-        spellOptions: [],
+        spellOptions: rows0,
         spellSchoolRange: schoolRange,
         spellRingRange: ringRange,
         spellRingIndex: rIdx,
         spellSchoolIndex: sIdx,
-        spellHint: hint
+        spellHint: rows0.length ? '以下为种族 / 职业特性授予的法术；' + hint : hint
       })
       return
     }
@@ -1958,6 +1964,17 @@ Page({
     }
 
     if (maxRingLv < 1) {
+      var grantedLv0 = this._grantedSpellMap()
+      var rowsLv0 = Object.keys(grantedLv0).length
+        ? this._grantedSpellRows(grantedLv0, {}, keyword, null, null, '')
+        : []
+      if (rowsLv0.length) {
+        this.setData({
+          spellOptions: rowsLv0,
+          spellHint: '当前等级尚未获得法术位；以下为种族 / 职业特性授予的法术'
+        })
+        return
+      }
       this.setData({ spellOptions: [], spellHint: '当前等级尚未获得法术位（需达对应施法等级）' })
       return
     }
@@ -1995,6 +2012,16 @@ Page({
           locked: false
         }
       })
+
+    // 职业特性 / 种族授予的法术：法表未包含时补充进列表。
+    // 只补「真法术」（法术库命中的才能施放、耗法术位）；消耗职业技能次数 / 特殊点数的特性技能天然被排除。
+    var edition = this.data.edition
+    var grantedMap = this._grantedSpellMap()
+    var haveNames = {}
+    items.forEach(function (it) { haveNames[it.name] = 1 })
+    var schoolName = sIdx > 0 ? schoolRange[sIdx] : ''
+    var grantedRows = this._grantedSpellRows(grantedMap, haveNames, keyword, ringSel, maxRingLv, schoolName)
+    items = items.concat(grantedRows).sort(function (a, b) { return a.levelNum - b.levelNum })
 
     var hintParts = []
     if (caster.detail) hintParts.push('施法等级：' + caster.detail)
@@ -2054,12 +2081,91 @@ Page({
     return lv
   },
 
+  /**
+   * 把「授予法术」映射转成法表行：跳过已在法表中的名字；法术库命中才补（真法术）。
+   * ringSel = null 表示全部环位（按 maxRingLv 过滤）；schoolName 为空表示不限学派。
+   */
+  _grantedSpellRows: function (grantedMap, haveNames, keyword, ringSel, maxRingLv, schoolName) {
+    var edition = this.data.edition
+    var rows = []
+    Object.keys(grantedMap).forEach(function (n) {
+      if (haveNames[n]) return
+      if (keyword && n.indexOf(keyword) < 0) return
+      var hit = svc.search({ keyword: n, edition: edition, page: 1, pageSize: 50 }).items
+        .filter(function (it) { return it.name === n })[0] || null
+      if (!hit) return
+      if (maxRingLv !== null && hit.levelNum > maxRingLv) return
+      if (ringSel !== null && hit.levelNum !== ringSel) return
+      if (schoolName && hit.school !== schoolName) return
+      var g = grantedMap[n]
+      haveNames[n] = 1
+      rows.push({
+        id: hit.id,
+        name: hit.name,
+        nameEn: hit.nameEn,
+        desc: hit.levelLabel + ' · ' + (hit.school || '') + (hit.isRitual ? ' · 仪式' : '') +
+          ' · ' + g.source + (g.mode === 'always' ? '（始终准备）' : ''),
+        ring: hit.levelLabel,
+        school: hit.school || '',
+        levelNum: hit.levelNum,
+        granted: true,
+        locked: false
+      })
+    })
+    return rows
+  },
+
+  /**
+   * 当前角色已获得的「授予法术」映射：name -> { source, mode }
+   * 来源：职业 / 子职特性（featureSpellData）+ 种族 / 血系自带法术。
+   * mode: always = 始终准备（不占装配额度）；list = 法表扩展（可学习，占额度）。
+   * 判定为真法术的前提是其存在于法术库（法表补充时再校验一次）。
+   */
+  _grantedSpellMap: function () {
+    var ed = this.data.edition
+    var map = {}
+    var classes = this.data.classes || []
+    classes.forEach(function (c) {
+      var lv = Number(c.level) || 1
+      var keys = featureKeyList(c.name)
+      ;(FSD[ed] || []).forEach(function (entry) {
+        if (keys.indexOf(entry.cls) < 0) return
+        if ((entry.featLv || 1) > lv) return
+        if (entry.sub && entry.sub !== c.subclass) return
+        var src = entry.sub ? (entry.cls + ' · ' + entry.sub) : (entry.cls + ' · ' + entry.feature)
+        entry.spells.forEach(function (s) {
+          if ((s.atLv || 1) > lv) return
+          if (!map[s.name] || map[s.name].mode !== 'always') {
+            map[s.name] = { source: src, mode: entry.mode || 'always' }
+          }
+        })
+      })
+    })
+    var raceName = this.data.selections.race || ''
+    var branchName = this.data.selections.raceOption || ''
+    if (branchName === '默认（不启用该分支）') branchName = ''
+    var level = this.data.level
+    ;((FSD.race && FSD.race[ed]) || []).forEach(function (entry) {
+      if (entry.race !== raceName) return
+      if (entry.sub && entry.sub !== branchName) return
+      var src = entry.race + (entry.sub ? ' · ' + entry.sub : '')
+      entry.spells.forEach(function (s) {
+        if ((s.atLv || 1) > level) return
+        if (!map[s.name]) map[s.name] = { source: src, mode: 'always' }
+      })
+    })
+    return map
+  },
+
   /** 重算「可装配上限」与已占用数量（戏法不占上限） */
   refreshSpellMeta: function () {
     var self = this
+    var granted = this._grantedSpellMap()
     var prep = MC.spellPreparation(this.data.classes || [], this.data.abilities, this.data.edition)
     var count = 0
     ;(this.data.selections.spell || []).forEach(function (n) {
+      // 特性 / 种族授予的「始终准备」法术不占装配额度
+      if (granted[n] && granted[n].mode === 'always') return
       var lv = self._spellRing(n)
       if (lv !== null && lv >= 1) count += 1
     })
@@ -2082,6 +2188,9 @@ Page({
    * 超限时弹窗提醒并阻止添加。
    */
   _canAddSpell: function (nextSel, name) {
+    // 特性 / 种族授予的「始终准备」法术不占装配额度
+    var granted = this._grantedSpellMap()
+    if (granted[name] && granted[name].mode === 'always') return true
     var lv = this._spellRing(name)
     if (lv === null || lv < 1) return true
     var limit = this.data.spellLimit

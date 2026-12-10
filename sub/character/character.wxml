@@ -312,7 +312,7 @@
               data-id="{{item.id}}" data-name="{{item.name}}" bindtap="toggleOption">
           <view class="ring-tag" wx:if="{{item.ring}}">{{item.ring}}</view>
           <view class="opt-main">
-            <text class="opt-name">{{item.name}}<text class="opt-recommend" wx:if="{{item.recommended}}">荐</text></text>
+            <text class="opt-name">{{item.name}}<text class="opt-recommend" wx:if="{{item.recommended}}">荐</text><text class="opt-recommend is-grant" wx:if="{{item.granted}}">授</text></text>
             <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
           </view>
           <text class="opt-lock" wx:if="{{item.locked}}">🔒</text>

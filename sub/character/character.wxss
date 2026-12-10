@@ -1522,3 +1522,11 @@
 /* 横屏：弹窗高度放宽，避免遮挡预览区 */
 .char.is-land .detail-panel { max-height: 90vh; }
 .char.is-land .cs-chip { padding-top: 3rpx; padding-bottom: 3rpx; }
+
+/* 授予法术徽标（特性 / 种族自动习得，补入法表的行） */
+.opt-recommend.is-grant {
+  color: #8FD3A8;
+  background: rgba(143, 211, 168, 0.12);
+  border-color: rgba(143, 211, 168, 0.4);
+}
+.char.theme-light .opt-recommend.is-grant { color: #1F7A46; background: #EAF8EF; border-color: #A8DCBC; }
