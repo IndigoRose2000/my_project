@@ -501,7 +501,7 @@ Page({
               nameEn: f.en || '',
               cat: f.cat || '',
               limit: f.limit || '',
-              desc: f.desc || '',
+              desc: FT.formatDescLines(f.desc) || '',
               scale: f.scale || '',
               kind: kind,
               sourceName: sourceName,

@@ -195,7 +195,7 @@ function _collapseFeatures(feats) {
     var en = list[0].en || ''
     var descs = []
     list.forEach(function (f) {
-      var d = f.desc || ''
+      var d = FT.formatDescLines(f.desc) || ''
       var hit = descs.filter(function (x) { return x.text === d })[0]
       if (hit) hit.lvs.push(f.lv)
       else descs.push({ text: d, lvs: [f.lv] })
@@ -1348,7 +1348,7 @@ _buildOptionDetail: function (key, row) {
         var mainFeat = mainFeatName
           ? classFeatures(this.data.edition, row.className || '').filter(function (f) { return f.name === mainFeatName })[0]
           : null
-        if (mainFeat && mainFeat.desc) sections.push({ label: '特性说明', text: mainFeat.desc })
+        if (mainFeat && mainFeat.desc) sections.push({ label: '特性说明', text: FT.formatDescLines(mainFeat.desc) })
         if (sub && sub.traits) sections.push({ label: '可选列表', text: sub.traits })
       }
       sections.push({ label: '简介', text: row.desc || '' })
@@ -1884,7 +1884,7 @@ _buildOptionDetail: function (key, row) {
             nameEn: f.en || '',
             cat: f.cat || '',
             limit: f.limit || '',
-            desc: f.desc || '',
+            desc: FT.formatDescLines(f.desc) || '',
             scale: f.scale || '',
             kind: kind,
             sourceName: sourceName,

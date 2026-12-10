@@ -152,8 +152,28 @@ function mergeFeatureList(list) {
     out.lvs = lvs
     out.desc = sp.desc
     out.scale = scale
+    // 属性值提升（ASI）：随等级重复、每条描述相同，统一为一条清晰描述——
+    // 说明「到哪些等级、每次一次选择、可选提升属性或换取专长」
+    if (/属性值提升|属性提升/.test(name)) {
+      out.desc = '你可以选择将一项属性提升 2 点，或选择两项属性各提升 1 点（上限 20）；也可以用一次属性提升换取一个专长。'
+      out.scale = '第' + lvs.join('、') + '级各可获得一次'
+    }
     return out
   })
+}
+
+/**
+ * 把「有选择」特性描述里的并列选项拆成每项一行，便于阅览。
+ * 例：「可选风格：·射箭术 Archery——…；·防御 Defense——…」
+ *   → 「可选风格：\n·射箭术 Archery——…\n·防御 Defense——…」
+ * 规则：冒号后紧跟「·」换行；选项间「；·」换行（兼容全角/半角）。
+ */
+function formatDescLines(desc) {
+  var s = String(desc || '')
+  if (!s) return s
+  s = s.replace(/([：:])\s*·/g, '$1\n·')
+  s = s.replace(/[；;]\s*·/g, '\n·')
+  return s
 }
 
 module.exports = {
@@ -161,7 +181,8 @@ module.exports = {
   levelMentions: levelMentions,
   splitScaling: splitScaling,
   mergeFeatureList: mergeFeatureList,
-  parseFeatureChoices: parseFeatureChoices
+  parseFeatureChoices: parseFeatureChoices,
+  formatDescLines: formatDescLines
 }
 
 /**

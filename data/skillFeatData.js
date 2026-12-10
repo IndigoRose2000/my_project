@@ -746,6 +746,15 @@ module.exports = {
       "level": 0,
       "attrBonus": "力量或敏捷 +1",
       "desc": "获得四项自选的简易或军用武器熟练。"
+    },
+    {
+      "name": "属性提升",
+      "nameEn": "Ability Score Improvement",
+      "cat": "通用",
+      "prereq": "",
+      "level": 4,
+      "attrBonus": "一项 +2 或两项各 +1",
+      "desc": "将一项属性 +2，或两项属性各 +1，上限 20。可重复选择。"
     }
   ],
   "feats2024": [
