@@ -168,6 +168,15 @@
   color: #E4CB85;
   line-height: 1.55;
 }
+.cd-branch-tag {
+  display: inline-block;
+  margin-left: 8rpx;
+  padding: 2rpx 10rpx;
+  font-size: 17rpx;
+  color: #8FA8BE;
+  background: rgba(140, 190, 235, 0.12);
+  border-radius: 999rpx;
+}
 .cd-branch {
   display: block;
   font-size: 21rpx;
@@ -474,6 +483,7 @@
 .cd.theme-light .cd-trait-effect { color: #5C7C99; }
 .cd.theme-light .cd-trait-note { color: #C58A2E; }
 .cd.theme-light .cd-branch { color: #5C7C99; }
+.cd.theme-light .cd-branch-tag { color: #7C96AF; background: #EEF4FA; }
 .cd.theme-light .cd-skill-table { border-color: #C4DAEE; }
 .cd.theme-light .cd-skill-head { background: #EAF3FC; }
 .cd.theme-light .cd-skill-head .cd-sk-c1,

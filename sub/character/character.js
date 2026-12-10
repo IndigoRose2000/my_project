@@ -13,11 +13,12 @@ var RB = require('../../data/raceBranchData')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
-// 类目顺序：属性 → 种族 → 职业 → 子职 → 职业特性 → 背景 → 专长 → 法术
+// 类目顺序：属性 → 种族 → 种族特性 → 职业 → 子职 → 职业特性 → 背景 → 专长 → 法术
 // 技能熟练不再是独立步骤，改在「职业」类目下按职业分组选择
 var CATEGORIES = [
   { key: 'ability', label: '属性', icon: '◉' },
   { key: 'race', label: '种族', icon: '◈' },
+  { key: 'raceFeature', label: '种族特性', title: '种族特性', icon: '◇' },
   { key: 'class', label: '职业', icon: '⚔' },
   { key: 'subclass', label: '子职', icon: '❖' },
   { key: 'feature', label: '特性', title: '职业特性', icon: '✹' },
@@ -818,7 +819,7 @@ Page({
     else if (p.kind === 'spellRing') this.onSpellRing({ detail: { value: idx } })
     else if (p.kind === 'spellSchool') this.onSpellSchool({ detail: { value: idx } })
     else if (p.kind === 'subclass') this.onClassSubclassChange({ currentTarget: { dataset: { index: p.id } }, detail: { value: idx } })
-    else if (p.kind === 'raceBranch') this.applyRaceBranch(idx, p.id)
+    else if (p.kind === 'raceBranch') this.applyRaceBranch(idx)
   },
 
   closePicker: function () {
@@ -956,6 +957,8 @@ Page({
     if (key === 'background') return BACKGROUNDS
     // 职业特性走独立面板（featureGroups），不用通用行列表
     if (key === 'feature') return []
+    // 种族特性走独立面板（raceFeatureGroup），不用通用行列表
+    if (key === 'raceFeature') return []
     if (key === 'subclass') {
       // 兼职时列出所有已选职业的子职，按当前职业自身等级判断解锁
       var classes = this.data.classes || []
@@ -1657,11 +1660,37 @@ Page({
     }
     var rd = race.data
     var edition = this.data.edition
-    var branches = rd.subraces || []
+    var subs = rd.subraces || []
+    // 旧存档的空值视为「纯血种」
     var picked = (this.data.selections || {}).raceOption || ''
-    var chosen = null
+    if (picked === '默认（不启用该分支）') picked = '纯血种'
     var self = this
-    branches.forEach(function (b) { if (b.name === picked) chosen = b })
+
+    // 选项：纯血种（仅基础特质） + 各亚种 / 变体 / 龙族血统
+    var branchItems = [{
+      name: '纯血种',
+      desc: '仅保留种族基础特质，不启用亚种或变体加成',
+      category: '亚种',
+      isBase: true
+    }]
+    subs.forEach(function (b) {
+      branchItems.push({
+        name: b.name,
+        desc: self._branchDesc(rd.name, b, edition),
+        category: b.category || '亚种',
+        isBase: false
+      })
+    })
+
+    // 选定项（纯血种不带分支专属说明）
+    var chosenName = ''
+    branchItems.forEach(function (b) {
+      if (!b.isBase && b.name === picked) chosenName = b.name
+    })
+    var display = picked === '纯血种' || !picked ? '纯血种' : chosenName
+    if (!display) display = picked === '纯血种' ? '纯血种' : (picked || '纯血种')
+    // 若存的是子集名但已被数据移除，仍按原名显示
+    if (picked && picked !== '纯血种' && !chosenName) display = picked
 
     var traits = (rd.traits || []).map(function (t, k) {
       return {
@@ -1672,15 +1701,12 @@ Page({
         lv: t.level || '',
         limit: t.limit || '',
         desc: t.effect || '',
-        note: RB.traitNote(rd.name, t.trait, chosen ? chosen.name : '', edition)
+        note: RB.traitNote(rd.name, t.trait, chosenName, edition)
       }
     })
 
-    var branchItems = branches.map(function (b) {
-      return { name: b.name, desc: self._branchDesc(rd.name, b, edition), category: b.category || '' }
-    })
     var chosenItem = null
-    branchItems.forEach(function (b) { if (chosen && b.name === chosen.name) chosenItem = b })
+    branchItems.forEach(function (b) { if (b.name === display) chosenItem = b })
 
     this.setData({
       raceFeatureGroup: {
@@ -1688,8 +1714,9 @@ Page({
         nameEn: rd.nameEn || '',
         note: rd.subraceNote && rd.subraceNote !== '—' ? rd.subraceNote : '',
         count: traits.length,
-        branchLabel: branches.length ? (branches[0].category || '种族分支') : '',
-        branch: chosen ? chosen.name : '',
+        branchLabel: subs.length ? (subs[0].category || '亚种') : '亚种',
+        branch: display,
+        branchTag: chosenItem && !chosenItem.isBase ? (chosenItem.category || '') : '',
         branchDesc: chosenItem ? chosenItem.desc : '',
         branches: branchItems,
         traits: traits
@@ -1704,41 +1731,30 @@ Page({
     var items = g.branches.map(function (b) {
       return { label: b.name, desc: b.desc }
     })
-    // 只有单一分支（人类变体 / 提夫林地狱遗赠）时，给一个「不启用」选项方便回退
-    var offset = 0
-    if (items.length === 1) {
-      items = [{ label: '默认（不启用该分支）', desc: '' }].concat(items)
-      offset = 1
-    }
-    var active = -1
+    var active = 0
     for (var i = 0; i < g.branches.length; i++) {
       if (g.branches[i].name === g.branch) active = i
     }
-    if (active >= 0) active += offset
-    else if (offset && !g.branch) active = 0
 
     this.setData({
       picker: {
         show: true,
-        title: g.branchLabel || '种族分支',
-        subtitle: g.name + (g.note ? ' · ' + g.note : ''),
+        title: '选择亚种',
+        subtitle: g.name + ' · ' + (g.branchLabel || '亚种') + (g.note ? ' · ' + g.note : ''),
         items: items,
         active: active,
         kind: 'raceBranch',
-        id: offset
+        id: 0
       }
     })
   },
 
   /** 落盘所选分支（offset=1 表示首项是「不启用」） */
-  applyRaceBranch: function (idx, offset) {
+  applyRaceBranch: function (idx) {
     var g = this.data.raceFeatureGroup
     if (!g) return
-    offset = Number(offset) || 0
-    var b = null
-    if (offset) b = idx === 0 ? null : g.branches[idx - 1]
-    else b = g.branches[idx]
-    if (!offset && !b) return
+    var b = g.branches[Number(idx) || 0]
+    if (!b) return
 
     var sel = this.data.selections
     var next = {}
@@ -1747,13 +1763,13 @@ Page({
         next[k] = Array.isArray(sel[k]) ? sel[k].slice() : sel[k]
       }
     }
-    next.raceOption = b ? b.name : ''
+    next.raceOption = b.name
     var self = this
     this.setData({ selections: next }, function () {
       self.buildRaceFeatures()
       self.buildRows()
       self._saveState()
-      wx.showToast({ title: b ? '已选 ' + b.name : '已取消分支', icon: 'none' })
+      wx.showToast({ title: '已选 ' + b.name, icon: 'none' })
     })
   },
 
@@ -1771,7 +1787,7 @@ Page({
     if (t.desc) sections.push({ label: '效果', text: t.desc })
     if (t.note) sections.push({ label: '按所选分支', text: t.note })
     if (g.branch && (t.name === '龙族血统' || /血系|遗赠|先祖|天启/.test(g.branchLabel))) {
-      sections.push({ label: '已选分支', text: g.branch + (g.branchDesc ? '：' + g.branchDesc : '') })
+      sections.push({ label: '已选亚种', text: g.branch + (g.branchDesc ? '：' + g.branchDesc : '') })
     }
     this.setData({
       featureDetail: {

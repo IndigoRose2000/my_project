@@ -1371,6 +1371,13 @@
 .rt-branch-v.is-picked {
   color: #E4CB85;
 }
+.rt-branch-tag {
+  padding: 2rpx 10rpx;
+  font-size: 17rpx;
+  color: #8FA8BE;
+  background: rgba(140, 190, 235, 0.12);
+  border-radius: 999rpx;
+}
 .rt-branch-d {
   margin-top: 4rpx;
   font-size: 18rpx;
@@ -1467,6 +1474,7 @@
 .char.theme-light .rt-branch-k { color: #7C96AF; }
 .char.theme-light .rt-branch-v { color: #8AA4BC; }
 .char.theme-light .rt-branch-v.is-picked { color: #C58A2E; }
+.char.theme-light .rt-branch-tag { color: #7C96AF; background: #EEF4FA; }
 .char.theme-light .rt-branch-d { color: #7C96AF; }
 .char.theme-light .rt-branch-btn { color: #2F6FA8; background: #E4F0FB; }
 .char.theme-light .rt-note { color: #C58A2E; }

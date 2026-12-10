@@ -56,6 +56,7 @@
         <text class="ch-title">{{activeLabel}}</text>
         <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">3 ~ 30</text>
         <text class="ch-badge" wx:elif="{{activeCat === 'class' && skillLimit}}">技能熟练 {{skillCount}} / {{skillLimit}}</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'raceFeature' && raceFeatureGroup.branch}}">{{raceFeatureGroup.branch}}</text>
         <text class="ch-badge" wx:elif="{{activeCat === 'feature' && featureTotal}}">已获得 {{featureAcquired}} / {{featureTotal}} 项</text>
         <text class="ch-badge" wx:elif="{{activeCat === 'spell' && spellLimit}}">已选 {{spellCount}} / {{spellLimit}}</text>
         <text class="ch-badge is-warn" wx:elif="{{activeCat === 'spell' && !spellLimit}}">无装配额度</text>
@@ -196,8 +197,8 @@
         </view>
       </block>
 
-      <block wx:elif="{{activeCat === 'feature'}}">
-        <!-- 种族特性：种族给的固定能力 + 可选分支（龙裔龙种 / 精灵血系 / 提夫林遗赠 …） -->
+      <block wx:elif="{{activeCat === 'raceFeature'}}">
+        <!-- 种族特性：种族固定特质 + 可选亚种/纯血种（龙裔龙种 / 精灵亚种 / 提夫林遗赠 …） -->
         <view class="ft-class ft-race" wx:if="{{raceFeatureGroup}}">
           <view class="ft-head">
             <view class="ft-head-main">
@@ -208,16 +209,18 @@
           </view>
           <view class="ft-sub-line" wx:if="{{raceFeatureGroup.note}}">{{raceFeatureGroup.note}}</view>
 
+          <!-- 亚种 / 纯血种 选择 -->
           <view class="rt-branch" wx:if="{{raceFeatureGroup.branches.length}}"
                 bindtap="openRaceBranchPicker" hover-class="is-tap">
             <view class="rt-branch-main">
               <view class="rt-branch-line">
-                <text class="rt-branch-k">{{raceFeatureGroup.branchLabel}}</text>
-                <text class="rt-branch-v {{raceFeatureGroup.branch ? 'is-picked' : ''}}">{{raceFeatureGroup.branch || '未选择'}}</text>
+                <text class="rt-branch-k">亚种</text>
+                <text class="rt-branch-v is-picked">{{raceFeatureGroup.branch}}</text>
+                <text class="rt-branch-tag" wx:if="{{raceFeatureGroup.branchTag}}">{{raceFeatureGroup.branchTag}}</text>
               </view>
               <text class="rt-branch-d" wx:if="{{raceFeatureGroup.branchDesc}}">{{raceFeatureGroup.branchDesc}}</text>
             </view>
-            <view class="rt-branch-btn">{{raceFeatureGroup.branch ? '重选' : '选择'}} ›</view>
+            <view class="rt-branch-btn">更换 ›</view>
           </view>
 
           <view class="ft-row" wx:for="{{raceFeatureGroup.traits}}" wx:key="id">
@@ -232,13 +235,15 @@
                 <text class="ft-limit">{{item.limit}}</text>
               </view>
               <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
-              <text class="rt-note" wx:if="{{item.note}}">已选分支：{{item.note}}</text>
+              <text class="rt-note" wx:if="{{item.note}}">已选亚种：{{item.note}}</text>
             </view>
             <view class="ft-btn" data-rid="{{item.id}}" catchtap="showRaceTraitDetail">详情</view>
           </view>
         </view>
-        <view class="ft-empty" wx:if="{{!raceFeatureGroup}}">请先在「种族」类目选择种族。这里会列出该种族的固定特质，以及需要选择的分支（如龙裔的龙种与吐息）。</view>
+        <view class="ft-empty" wx:if="{{!raceFeatureGroup}}">请先在「种族」类目选择种族。这里会列出该种族的固定特质，并可选择亚种或纯血种（如龙裔的龙种与吐息）。</view>
+      </block>
 
+      <block wx:elif="{{activeCat === 'feature'}}">
         <!-- 职业特性：狂暴 / 至圣斩 这类随等级获得的职业能力（含子职特性） -->
         <view class="ft-empty" wx:if="{{!classes.length}}">请先在「职业」类目选择职业，这里会按等级列出已获得的职业特性。</view>
         <view class="ft-class" wx:for="{{featureGroups}}" wx:for-item="grp" wx:key="idx">

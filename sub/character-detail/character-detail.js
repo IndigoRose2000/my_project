@@ -193,12 +193,14 @@ Page({
       }
     })
 
-    // 种族（含所选分支：龙种 / 血系 / 遗赠 …）
+    // 种族（含所选亚种/纯血种：龙种 / 血系 / 遗赠 …）
     var raceName = sel.race
     var race = CHAR.races.filter(function (r) { return r.name === raceName })[0] || null
     var branchName = sel.raceOption || ''
+    if (branchName === '默认（不启用该分支）') branchName = '纯血种'
+    if (!branchName) branchName = '纯血种'
     var branch = null
-    if (race && branchName) {
+    if (race && branchName && branchName !== '纯血种') {
       (race.subraces || []).forEach(function (b) { if (b.name === branchName) branch = b })
     }
     var branchDesc = ''
@@ -208,6 +210,8 @@ Page({
         var breath = RB.breathText(branch.name, edition)
         if (breath) branchDesc = branchDesc ? branchDesc + ' · ' + breath : breath
       }
+    } else if (branchName === '纯血种') {
+      branchDesc = '仅保留种族基础特质，不启用亚种或变体加成'
     }
     var raceTraits = race ? race.traits.map(function (t) {
       return {
@@ -417,8 +421,9 @@ Page({
         resist: resistText,
         darkvision: race.darkvision,
         role: race.role,
-        branchLabel: (race.subraces && race.subraces.length && race.subraces[0].category) || '',
-        branch: branch ? branch.name : '',
+        branchLabel: '亚种',
+        branch: branchName,
+        branchTag: branch ? (branch.category || '') : '',
         branchDesc: branchDesc
       } : null,
       raceTraits: raceTraits,
