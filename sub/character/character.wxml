@@ -290,7 +290,7 @@
           <view class="mc-summary-t">兼职规则汇总</view>
           <view class="mc-summary-row" wx:if="{{mcCaster && (mcCaster.hasSpellcasting || mcCaster.hasPact)}}">
             <text class="mc-summary-k">施法</text>
-            <text class="mc-summary-v">{{mcCaster.detail}}{{mcSlotText ? '；法术位 ' + mcSlotText : ''}}{{mcCaster.hasPact ? '；契约法术位 ' + mcCaster.pactSlots : ''}}</text>
+            <text class="mc-summary-v">{{mcCaster.detail}}{{mcSlotText ? '；法术位 ' + mcSlotText : ''}}{{mcCaster.hasPact ? '；契约法术位 ' + mcCaster.pactSlots + ' 个 ' + mcCaster.pactSlotLevel + ' 环' : ''}}</text>
           </view>
           <view class="mc-summary-row" wx:for="{{mcProficiencies}}" wx:key="name">
             <text class="mc-summary-k">{{item.name}}兼职熟练</text>

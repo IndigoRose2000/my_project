@@ -1750,7 +1750,7 @@ Page({
 
     var hintParts = []
     if (caster.detail) hintParts.push('施法等级：' + caster.detail)
-    if (caster.hasPact) hintParts.push('契约魔法：魔契师 ' + caster.pactLevel + ' 级，可用 ' + caster.pactSlots + ' 个契约法术位')
+    if (caster.hasPact) hintParts.push('契约魔法：魔契师 ' + caster.pactLevel + ' 级，可用 ' + caster.pactSlots + ' 个 ' + (caster.pactSlotLevel || Math.ceil(caster.pactLevel / 2)) + ' 环契约法术位')
     if (hasMonkCaster) hintParts.push('四象宗元素法门不在此列')
     if (res.total > items.length) hintParts.push('共 ' + res.total + ' 条，仅显示前 ' + items.length + ' 条，可用搜索缩小范围')
 

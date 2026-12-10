@@ -837,28 +837,28 @@ module.exports = {
           "name": "世界树道途",
           "nameEn": "Path of the World Tree",
           "category": "子职",
-          "traits": "圣树活力 Vitality、灵树枝杈、根击千钧 Battering Roots、世界树之奇旅 Travel along the Tree",
+          "traits": "圣树活力 Vitality of the Tree、灵树枝杈 Branches of the Tree、根击千钧 Battering Roots、世界树之奇旅 Travel along the Tree",
           "desc": "Path of the World Tree 追寻多元宇宙的根系和枝杈 追随世界树道途的野蛮人以狂暴的力量与宇宙之树尤格德拉希尔连接。"
         },
         {
           "name": "兽心道途",
           "nameEn": "Path of Wild Heart",
           "category": "子职",
-          "traits": "动物语者、兽性狂暴、兽之形貌、自然语者 Nature Speaker、兽力威能 Power of the Wilds",
+          "traits": "动物语者 Animal Speaker、兽性狂暴 Rage of the Wilds、兽之形貌 Aspect of the Wilds、自然语者 Nature Speaker、兽力威能 Power of the Wilds",
           "desc": "Path of Wild Heart 与动物世界一同漫步 跟随兽心道途的野蛮人将自身视作动物们的家人。"
         },
         {
           "name": "狂战士道途",
           "nameEn": "Path of the Berserker",
           "category": "子职",
-          "traits": "狂怒 Frenzy、无我狂暴、报偿、威慑之姿 Intimidating Presence",
+          "traits": "狂怒 Frenzy、无我狂暴 Mindless Rage、报偿 Retaliation、威慑之姿 Intimidating Presence",
           "desc": "Path of the Berserker 以心头强烈的愤怒进入狂暴 那些踏上狂战士道途的野蛮人以暴力的方式直接诠释狂暴。"
         },
         {
           "name": "狂热者道途",
           "nameEn": "Path of the Zealot",
           "category": "子职",
-          "traits": "神性之怒、神之勇者、专心炽志、狂热威仪 Zealous Presence、神之狂暴 Rage of the",
+          "traits": "神性之怒 Divine Fury、神之勇者 Warrior of the Gods、专心炽志 Fanatical Focus、狂热威仪 Zealous Presence、神之狂暴 Rage of the Gods",
           "desc": "Path of the Zealot 与神结合的至高愉悦狂暴体验 走上狂热者道途的野蛮人会得到某个神明或某个神系的恩惠。"
         }
       ],
@@ -889,14 +889,14 @@ module.exports = {
           "name": "勇气学院",
           "nameEn": "College of Valor",
           "category": "子职",
-          "traits": "战斗激励Combat Inspiration、战争训练 Martial Training、额外攻击 Extra Attack、战斗魔法 Battle Magic",
+          "traits": "战斗激励 Combat Inspiration、战争训练 Martial Training、额外攻击 Extra Attack、战斗魔法 Battle Magic",
           "desc": "College of Valor 颂歌赞唱旧英杰 勇气学院的吟游诗人是无畏的故事讲述者，他们的故事承载了过往伟大英雄的记忆。"
         },
         {
           "name": "舞蹈学院",
           "nameEn": "College of Dance",
           "category": "子职",
-          "traits": "炫目舞步、鼓舞之移、协同舞步、引导闪避 Leading Evasion",
+          "traits": "炫目舞步 Dazzling Footwork、鼓舞之移 Inspiring Movement、协同舞步 Tandem Footwork、引导闪避 Leading Evasion",
           "desc": "College of Dance 舞步节律谐宇宙 舞蹈学院的吟游诗人们明白，创生圣言不在演讲或歌唱之中，圣言自天体运动中发出，经芥子虫蠕而流淌。"
         },
         {
@@ -910,7 +910,7 @@ module.exports = {
           "name": "魅心学院",
           "nameEn": "College of Glamour",
           "category": "子职",
-          "traits": "惑心魔法、灵感织衣、威仪作锦、不破威仪 Unbreakable Majesty",
+          "traits": "惑心魔法 Beguiling Magic、灵感织衣 Mantle of Inspiration、威仪作锦 Mantle of Majesty、不破威仪 Unbreakable Majesty",
           "desc": "College of Glamour 织魔作惑妖精术 魅心学院的起源要追溯到妖精荒野中的惑心魔法。"
         }
       ],
@@ -941,28 +941,28 @@ module.exports = {
           "name": "光明领域",
           "nameEn": "Light Domain",
           "category": "子职",
-          "traits": "光明领域法术 Light Domain、黎明曙光 Radiance of the、守御之光 Warding、精通守御之光 Improved Warding、光冕 Corona of",
+          "traits": "光明领域法术 Light Domain Spells、黎明曙光 Radiance of the Dawn、守御之光 Warding Flare、精通守御之光 Improved Warding Flare、光冕 Corona of Light",
           "desc": "Light Domain 携光而来，逐尽黑暗 光明领域的神圣力量着重于带来炽烈的火炎与启示。"
         },
         {
           "name": "战争领域",
           "nameEn": "War Domain",
           "category": "子职",
-          "traits": "导引打击 Guided、战争领域法术 War Domain Spells、战争祭司 War Priest、战神祝福 War God&apos;s、战争化身 Avatar of",
+          "traits": "导引打击 Guided Strike、战争领域法术 War Domain Spells、战争祭司 War Priest、战神祝福 War God's Blessing、战争化身 Avatar of Battle",
           "desc": "War Domain 激昂气概，击溃仇敌 战争有多种表现形式。"
         },
         {
           "name": "生命领域",
           "nameEn": "Life Domain",
           "category": "子职",
-          "traits": "生命门徒 Disciple of、生命领域法术 Life Domain、维持生命 Preserve、神祝医者 Blessed、极效治疗 Supreme",
+          "traits": "生命门徒 Disciple of Life、生命领域法术 Life Domain Spells、维持生命 Preserve Life、神祝医者 Blessed Healer、极效治疗 Supreme Healing",
           "desc": "Life Domain 抚慰世界，疗愈伤痛 生命领域专精于掌握支撑着多元宇宙众生灵的正能量。"
         },
         {
           "name": "诡术领域",
           "nameEn": "Trickery Domain",
           "category": "子职",
-          "traits": "诡术祝福 Blessing of the、召现分身 Invoke、诡术领域法术 Trickery Domain、诡诈换位 Trickster&apos;s、精通分身 Improved",
+          "traits": "诡术祝福 Blessing of the Trickster、召现分身 Invoke Duplicity、诡术领域法术 Trickery Domain Spells、诡诈换位 Trickster's Transposition、精通分身 Improved Duplicity",
           "desc": "Trickery Domain 挑起闹剧，直面权威 诡术领域提供了欺诈、幻觉与隐匿的魔法。"
         }
       ],
@@ -993,28 +993,28 @@ module.exports = {
           "name": "大地结社",
           "nameEn": "Circle of the Land",
           "category": "子职",
-          "traits": "大地结社法术 Circle of the Land Spells、大地之援 Land&apos;s、自然恢复 Natural、自然守御 Nature&apos;s、自然庇护 Nature&apos;s",
+          "traits": "大地结社法术 Circle of the Land Spells、大地之援 Land's Aid、自然恢复 Natural Recovery、自然守御 Nature's Ward、自然庇护 Nature's Sanctuary",
           "desc": "Circle of the Land 自然世界，颂之以系 大地结社由守护着远古知识与仪式的秘术师和智者们构成。"
         },
         {
           "name": "星辰结社",
           "nameEn": "Circle of the Stars",
           "category": "子职",
-          "traits": "星图 Star、星耀形态 Starry、宇宙预兆 Cosmic、闪烁星座 Twinkling、灿若繁星 Full of",
+          "traits": "星图 Star Map、星耀形态 Starry Form、宇宙预兆 Cosmic Omen、闪烁星座 Twinkling Constellations、灿若繁星 Full of Stars",
           "desc": "Circle of the Stars 群星隐秘，求索驭力 在无法追忆的过去，星辰结社的德鲁伊们便开始记录天穹中的图案，探索星座之间隐藏的秘密。"
         },
         {
           "name": "月亮结社",
           "nameEn": "Circle of the Moon",
           "category": "子职",
-          "traits": "结社形态 Circle、月亮结社法术 Circle of the Moon、进阶结社形态 Improved Circle、月光飞步 Moonlight、月辉形态 Lunar",
+          "traits": "结社形态 Circle Forms、月亮结社法术 Circle of the Moon Spells、进阶结社形态 Improved Circle Forms、月光飞步 Moonlight Step、月辉形态 Lunar Form",
           "desc": "Circle of the Moon 荒野卫士，身化兽躯 月亮结社的德鲁伊凭借月亮的魔法让自己改变形态。"
         },
         {
           "name": "海洋结社",
           "nameEn": "Circle of the Sea",
           "category": "子职",
-          "traits": "海洋结社法术 Circle of the Sea Spells、瀚海之怒 Wrath of the、水生亲和 Aquatic、风暴降生 Stormborn、大洋慨赠 Oceanic",
+          "traits": "海洋结社法术 Circle of the Sea Spells、瀚海之怒 Wrath of the Sea、水生亲和 Aquatic Affinity、风暴降生 Stormborn、大洋慨赠 Oceanic Gift",
           "desc": "Circle of the Sea 海潮风暴，一体同心 海洋结社的德鲁伊们驱使着世界上海洋和风暴中狂野的自然之力。"
         }
       ],
@@ -1045,28 +1045,28 @@ module.exports = {
           "name": "勇士",
           "nameEn": "Champion",
           "category": "子职",
-          "traits": "精通重击 Improved、运动健将 Remarkable、额外战斗风格 Additional Fighting、勇战英豪 Heroic、高效重击 Superior、百折不挠",
+          "traits": "精通重击 Improved Critical、运动健将 Remarkable Athlete、额外战斗风格 Additional Fighting Style、勇战英豪 Heroic Warrior、高效重击 Superior Critical、百折不挠 Survivor",
           "desc": "Champion 勇冠三军彰英豪 在对胜利的不懈追求中，勇士专注于发展自身的武勇。"
         },
         {
           "name": "奥法骑士",
           "nameEn": "Eldritch Knight",
           "category": "子职",
-          "traits": "施法 Spellcasting、战争联结 War、战争魔法 War、奥法打击 Eldritch、奥能冲锋 Arcane、精通战争魔法 Improved War",
+          "traits": "施法 Spellcasting、战争联结 War Bond、战争魔法 War Magic、奥法打击 Eldritch Strike、奥能冲锋 Arcane Charge、精通战争魔法 Improved War Magic",
           "desc": "Eldritch Knight 奥法遍身附剑戟 奥法骑士将所有战士共通的高超武技与对魔法的精妙研究融合贯通。"
         },
         {
           "name": "战斗大师",
           "nameEn": "Battle Master",
           "category": "子职",
-          "traits": "卓越战技 Combat、战争学者 Student of、料敌机先 Know Your、精通战技 Improved Combat、坚韧、究极战技 Ultimate Combat",
+          "traits": "卓越战技 Combat Superiority、战争学者 Student of War、料敌机先 Know Your Enemy、精通战技 Improved Combat Superiority、坚韧 Relentless、究极战技 Ultimate Combat Superiority",
           "desc": "Battle Master 战技百般昭武艺 战斗大师是研习战斗技艺的学者，他们勤学代代相传的武术。"
         },
         {
           "name": "灵能武士",
           "nameEn": "Psi Warrior",
           "category": "子职",
-          "traits": "灵能力量 Psionic、念力精通 Telekinetic、意念守护 Guarded、力场壁垒 Bulwark of、念力宗师 Telekinetic",
+          "traits": "灵能力量 Psionic Power、念力精通 Telekinetic Adept、意念守护 Guarded Mind、力场壁垒 Bulwark of Force、念力宗师 Telekinetic Master",
           "desc": "Psi Warrior 灵能庇体显神威 灵能武士唤醒他们心灵中的力量以增强自身的体魄，他们将这种被称为灵能的力量注入于刀兵之中，用念动力鞭笞他们的敌人，并以精神力铸造无形壁垒抵御攻击。"
         }
       ],
@@ -1097,28 +1097,28 @@ module.exports = {
           "name": "命流武者",
           "nameEn": "Warrior of Mercy",
           "category": "子职",
-          "traits": "夺命之手 Hand of、予命之手 Hand of、操命本事 Implements of、生死之触 Physician&apos;s、生杀予夺 Flurry of Healing、命极之手 Hand of Ultimate",
+          "traits": "夺命之手 Hand of Harm、予命之手 Hand of Healing、操命本事 Implements of Mercy、生死之触 Physician's Touch、生杀予夺 Flurry of Healing and Harm、命极之手 Hand of Ultimate Mercy",
           "desc": "Warrior of Mercy 掌执命流 命流武者操弄着他人的命流之力。"
         },
         {
           "name": "四象武者",
           "nameEn": "Warrior of the Elements",
           "category": "子职",
-          "traits": "元素同调 Elemental、掌控元素 Manipulate、元素爆破拳 Elemental、四象遁术 Stride of the、四象神通 Elemental",
+          "traits": "元素同调 Elemental Attunement、掌控元素 Manipulate Elements、元素爆破拳 Elemental Burst、四象遁术 Stride of the Elements、四象神通 Elemental Epitome",
           "desc": "Warrior of the Elements 身起四象 四象武者挥洒着来自元素位面的力量。"
         },
         {
           "name": "散打武者",
           "nameEn": "Warrior of the Open Hand",
           "category": "子职",
-          "traits": "散打技巧 Open Hand、混元体 Wholeness of、流星步 Fleet、渗透劲 Quivering",
+          "traits": "散打技巧 Open Hand Technique、混元体 Wholeness of Body、流星步 Fleet Step、渗透劲 Quivering Palm",
           "desc": "Warrior of the Open Hand 散打随心 散打武者是徒手战斗的大师，他们学习了推离和绊摔的技艺妨敌，并用内力保护自己免受伤害。"
         },
         {
           "name": "暗影武者",
           "nameEn": "Warrior of Shadow",
           "category": "子职",
-          "traits": "暗影技艺 Shadow、暗影步 Shadow、无影步 Improved Shadow、幽影斗篷 Cloak of",
+          "traits": "暗影技艺 Shadow Arts、暗影步 Shadow Step、无影步 Improved Shadow Step、幽影斗篷 Cloak of Shadows",
           "desc": "Warrior of Shadow 暗影藏形 暗影武者习练隐匿与遁术，引导，驾驭来自堕影冥界的力量。"
         }
       ],
@@ -1149,28 +1149,28 @@ module.exports = {
           "name": "古贤之誓",
           "nameEn": "Oath of the Ancients",
           "category": "子职",
-          "traits": "自然之怒 Nature&apos;s、古贤之誓法术 Oath of the、守御灵光 Aura of、不灭哨卫 Undying、上古斗士 Elder",
+          "traits": "自然之怒 Nature's Wrath、古贤之誓法术 Oath of the Ancients Spells、守御灵光 Aura of Warding、不灭哨卫 Undying Sentinel、上古斗士 Elder Champion",
           "desc": "Oath of the Ancients 护生驱暗济世界 古贤之誓存在的时间与最初的精灵一族的历史相仿。"
         },
         {
           "name": "复仇之誓",
           "nameEn": "Oath of Vengeance",
           "category": "子职",
-          "traits": "复仇之誓法术 Oath of Vengeance Spells、仇敌誓言 Vow of、坚韧复仇 Relentless、复仇之魂 Soul of、复仇天使 Avenging",
+          "traits": "复仇之誓法术 Oath of Vengeance Spells、仇敌誓言 Vow of Enmity、坚韧复仇 Relentless Avenger、复仇之魂 Soul of Vengeance、复仇天使 Avenging Angel",
           "desc": "Oath of Vengeance 铁面无情伏妖魔 复仇之誓，是立誓惩戒那些严重罪行的庄严承诺。"
         },
         {
           "name": "奉献之誓",
           "nameEn": "Oath of Devotion",
           "category": "子职",
-          "traits": "奉献之誓法术 Oath of Devotion Spells、圣洁武器、奉献灵光 Aura of、卫护斩 Smite of、至圣光轮 Holy",
+          "traits": "奉献之誓法术 Oath of Devotion Spells、圣洁武器 Sacred Weapon、奉献灵光 Aura of Devotion、卫护斩 Smite of Protection、至圣光轮 Holy Nimbus",
           "desc": "Oath of Devotion 当仁不让知行正 奉献之誓让圣武士和正义与秩序的崇高理念连为一体。"
         },
         {
           "name": "荣耀之誓",
           "nameEn": "Oath of Glory",
           "category": "子职",
-          "traits": "鼓舞斩 Inspiring、荣耀之誓法术 Oath of Glory、绝伦健将 Peerless、迅捷灵光 Aura of、辉煌防御 Glorious、现世传说 Living",
+          "traits": "鼓舞斩 Inspiring Smite、荣耀之誓法术 Oath of Glory Spells、绝伦健将 Peerless Athlete、迅捷灵光 Aura of Alacrity、辉煌防御 Glorious Defense、现世传说 Living Legend",
           "desc": "Oath of Glory 砥身励行蜚声英 对荣耀宣誓的圣武士坚信他们将与同伴命中注定将一起达成英勇的伟业。"
         }
       ],
@@ -1201,28 +1201,28 @@ module.exports = {
           "name": "妖精漫游者",
           "nameEn": "Fey Wanderer",
           "category": "子职",
-          "traits": "哀惧灵袭 Dreadful、妖精漫游者魔法 Fey Wanderer、妖冶娴都 Otherworldly、妖思魅缕 Beguiling、精宸所与 Fey、雾行漫游 Misty",
+          "traits": "哀惧灵袭 Dreadful Strikes、妖精漫游者魔法 Fey Wanderer Magic、妖冶娴都 Otherworldly Glamour、妖思魅缕 Beguiling Twist、精宸所与 Fey Reinforcements、雾行漫游 Misty Wanderer",
           "desc": "Fey Wanderer 驾驭妖精的哀与乐 或来自一位至高妖精的恩惠，或是在妖精荒野中的一次奇遇，你的身侧因那次奇遇而有妖精的魔力缠绕。"
         },
         {
           "name": "幽域追猎者",
           "nameEn": "Gloom Stalker",
           "category": "子职",
-          "traits": "恐惧伏击、幽域追猎者魔法 Gloom Stalker、阴影视野 Umbral、钢铁意志 Iron、追猎如风 Stalker&apos;s、如影随行 Shadowy",
+          "traits": "恐惧伏击 Dread Ambusher、幽域追猎者魔法 Gloom Stalker Magic、阴影视野 Umbral Sight、钢铁意志 Iron Mind、追猎如风 Stalker's Flurry、如影随行 Shadowy Dodge",
           "desc": "Gloom Stalker 利用阴影魔法制敌 幽域追猎者们以至暗之地为家，驾驭着来自堕影冥界的魔法与潜伏在黑暗中的敌人作战。"
         },
         {
           "name": "猎人",
           "nameEn": "Hunter",
           "category": "子职",
-          "traits": "猎人学识 Hunter&apos;s、猎杀技艺 Hunter&apos;s、防守战术 Defensive、高阶猎杀技艺 Superior Hunter&apos;s、高阶防守战术 Superior Hunter&apos;s",
+          "traits": "猎人学识 Hunter's Lore、猎杀技艺 Hunter's Prey、防守战术 Defensive Tactics、高阶猎杀技艺 Superior Hunter's Prey、高阶防守战术 Superior Hunter's Defense",
           "desc": "Hunter 保护自然与人民免于毁灭 你追逐猎物直到天涯海角，运用你的猎人的本领去保护自然与人民，使其不受灾祸的毁灭。"
         },
         {
           "name": "驯兽师",
           "nameEn": "Beast Master",
           "category": "子职",
-          "traits": "原初行侣 Primal、特效训练 Exceptional、兽性狂怒 Bestial、法术共享 Share",
+          "traits": "原初行侣 Primal Companion、特效训练 Exceptional Training、兽性狂怒 Bestial Fury、法术共享 Share Spells",
           "desc": "Beast Master 与原始野兽结缘 驯兽师，他们同这片大地有着深刻的共鸣，挥舞着原初魔法与超自然野兽形成了神秘的联系。"
         }
       ],
@@ -1253,28 +1253,28 @@ module.exports = {
           "name": "刺客",
           "nameEn": "Assassin",
           "category": "子职",
-          "traits": "暗杀 Assassinate、刺客工具 Assassin&apos;s、专业渗透 Infiltration、淬毒武器 Envenom、致命袭杀 Death",
+          "traits": "暗杀 Assassinate、刺客工具 Assassin's Tools、专业渗透 Infiltration Expertise、淬毒武器 Envenom Weapons、致命袭杀 Death Strike",
           "desc": "Assassin 践行死亡的不法技艺 刺客专注于利用潜行、毒药和伪装来干净利落地歼灭敌人。"
         },
         {
           "name": "盗贼",
           "nameEn": "Thief",
           "category": "子职",
-          "traits": "快手 Fast、梁上君子 Second-Story、极效潜行 Supreme、使用魔法装置 Use Magic、窃盗本能 Thief&apos;s",
+          "traits": "快手 Fast Hands、梁上君子 Second-Story Work、极效潜行 Supreme Sneak、使用魔法装置 Use Magic Device、窃盗本能 Thief's Reflexes",
           "desc": "Thief 追秘猎宝的经典冒险家 飞贼、宝藏猎人、探险家，你是一切经典冒险者形象的缩影。"
         },
         {
           "name": "诡术师",
           "nameEn": "Arcane Trickster",
           "category": "子职",
-          "traits": "施法 Spellcasting、法师之手诈术 Mage Hand、诡术伏击 Magical、万能诡术 Versatile、法术窃贼 Spell",
+          "traits": "施法 Spellcasting、法师之手诈术 Mage Hand Legerdemain、诡术伏击 Magical Ambush、万能诡术 Versatile Trickster、法术窃贼 Spell Thief",
           "desc": "Arcane Trickster 利用奥术魔法强化潜行 有些游荡者会通过法术来进一步提高自己早已炉火纯青的潜行技艺，并学习各类魔法花招来辅助自己的行当。"
         },
         {
           "name": "魂刃",
           "nameEn": "Soulknife",
           "category": "子职",
-          "traits": "灵能力量 Psionic、念刃 Psychic、灵魂之刃 Soul、灵能面纱 Psychic、撕裂心智 Rend",
+          "traits": "灵能力量 Psionic Power、念刃 Psychic Blades、灵魂之刃 Soul Blades、灵能面纱 Psychic Veil、撕裂心智 Rend Mind",
           "desc": "Soulknife 以念为刃屠戮敌手 魂刃杀手们将意念化作刺杀敌人们的武器，割裂那些阻碍他们的物理和心灵障碍。"
         }
       ],
@@ -1305,21 +1305,21 @@ module.exports = {
           "name": "时械术法",
           "nameEn": "Clockwork Sorcery",
           "category": "子职",
-          "traits": "时械法术 Clockwork、归复平衡 Restore、律令之壁 Bastion of、序列意识 Trance of、时械矩阵 Clockwork",
+          "traits": "时械法术 Clockwork Spells、归复平衡 Restore Balance、律令之壁 Bastion of Law、序列意识 Trance of Order、时械矩阵 Clockwork Cavalcade",
           "desc": "Clockwork Sorcery 引导寰宇的秩序之力 一股源自宇宙本身的秩序力量，从机械境或其他与之类似的钟表般高效的存在位面之中产生，并扩散到你的灵魂之中，使你充满了魔力。"
         },
         {
           "name": "狂野术法",
           "nameEn": "Wild Magic Sorcery",
           "category": "子职",
-          "traits": "狂野魔法浪涌 Wild Magic、混乱之潮 Tide of、扭曲幸运 Bend、受控混沌 Controlled、驯服浪涌 Tamed",
+          "traits": "狂野魔法浪涌 Wild Magic Surge、混乱之潮 Tide of Chaos、扭曲幸运 Bend Luck、受控混沌 Controlled Chaos、驯服浪涌 Tamed Surge",
           "desc": "Wild Magic Sorcery 释放混沌魔力 你的天生魔法来源于创生秩序之下的混沌。"
         },
         {
           "name": "畸变术法",
           "nameEn": "Aberrant Sorcery",
           "category": "子职",
-          "traits": "灵能法术 Psionic、传心谈话 Telepathic、灵能术法 Psionic、心灵防御 Psychic、血肉启示 Revelation in、扭曲内爆 Warping",
+          "traits": "灵能法术 Psionic Spells、传心谈话 Telepathic Speech、灵能术法 Psionic Sorcery、心灵防御 Psychic Defenses、血肉启示 Revelation in Flesh、扭曲内爆 Warping Implosion",
           "desc": "Aberrant Sorcery 操弄非自然的灵能力量 某种异界的影响曾经用它的卷须将你的意识缠绕裹拢，给予了你灵能之力。"
         },
         {
@@ -1333,7 +1333,7 @@ module.exports = {
           "name": "龙族术法",
           "nameEn": "Draconic Sorcery",
           "category": "子职",
-          "traits": "龙族体魄 Draconic、龙族法术 Draconic、元素亲和 Elemental、龙翼 Dragon、龙族伙伴 Dragon",
+          "traits": "龙族体魄 Draconic Resilience、龙族法术 Draconic Spells、元素亲和 Elemental Affinity、龙翼 Dragon Wings、龙族伙伴 Dragon Companion",
           "desc": "Draconic Sorcery 吐纳巨龙魔法 你的天生魔法来自于巨龙的赠礼。"
         }
       ],
@@ -1364,28 +1364,28 @@ module.exports = {
           "name": "天界宗主",
           "nameEn": "Celestial Patron",
           "category": "子职",
-          "traits": "天界法术 Celestial、治愈之光 Healing、光耀之魂 Radiant、天界韧性 Celestial、灼光复仇 Searing",
+          "traits": "天界法术 Celestial Spells、治愈之光 Healing Light、光耀之魂 Radiant Soul、天界韧性 Celestial Resilience、灼光复仇 Searing Vengeance",
           "desc": "Celestial Patron 呼唤天堂诸界之伟力 你的契约从众上层位面，极乐永驻之地处取得力量。"
         },
         {
           "name": "旧日支配者宗主",
           "nameEn": "Great Old One Patron",
           "category": "子职",
-          "traits": "旧日支配者法术 Great Old One、唤醒心灵 Awakened、心灵法术 Psychic Spells、锐眼斗士 Clairvoyant、骇异恶咒 Eldritch Hex、思维之盾 Thought、创造奴仆 Create",
-          "desc": "Great Old One Patron 洞见不可名状的存在与知识 当你选择此子职时，你可能缚身遥远国度中的不可名状之存在，或是只在传说中出现过的失落古神——诸如受缚之神萨瑞兹顿Thatizdun, the Chained God；归来者扎贡Zargon, the Returner；乌黯之饥渴哈达Hadar, the Dark Hunger；或是伟大克苏鲁Great Cthulhu。"
+          "traits": "旧日支配者法术 Great Old One Spells、唤醒心灵 Awakened Mind、心灵法术 Psychic Spells、锐眼斗士 Clairvoyant Combatant、骇异恶咒 Eldritch Hex、思维之盾 Thought Shield、创造奴仆 Create Thrall",
+          "desc": "Great Old One Patron 洞见不可名状的存在与知识 当你选择此子职时，你可能缚身遥远国度中的不可名状之存在，或是只在传说中出现过的失落古神——诸如受缚之神萨瑞兹顿 Thatizdun, the Chained God；归来者扎贡 Zargon, the Returner；乌黯之饥渴哈达 Hadar, the Dark Hunger；或是伟大克苏鲁 Great Cthulhu。"
         },
         {
           "name": "至高妖精宗主",
           "nameEn": "Archfey Patron",
           "category": "子职",
-          "traits": "至高妖精法术 Archfey、妖精步伐 Steps of the、雾遁 Misty、斗转星移 Beguiling、醉心魔法 Bewitching",
+          "traits": "至高妖精法术 Archfey Spells、妖精步伐 Steps of the Fey、雾遁 Misty Escape、斗转星移 Beguiling Defenses、醉心魔法 Bewitching Magic",
           "desc": "Archfey Patron 与喜怒无常的妖精交易 你的契约从妖精荒野，神秘的妖精国度处取得力量。"
         },
         {
           "name": "邪魔宗主",
           "nameEn": "Fiend Patron",
           "category": "子职",
-          "traits": "邪魔法术 Fiend、黑暗赐福 Dark One&apos;s、黑暗强运 Dark One&apos;s Own、邪魔体魄 Fiendish、直坠噩梦 Hurl Through",
+          "traits": "邪魔法术 Fiend Spells、黑暗赐福 Dark One's Blessing、黑暗强运 Dark One's Own Luck、邪魔体魄 Fiendish Resilience、直坠噩梦 Hurl Through Hell",
           "desc": "Fiend Patron 与下层位面之物签订契约 你的契约从众下层位面——诸类邪魔之乡那里取得力量。"
         },
         {
@@ -1393,7 +1393,7 @@ module.exports = {
           "nameEn": "Eldritch Invocation Options",
           "category": "额外选项",
           "traits": "",
-          "desc": "Eldritch Invocation Options 以下是你魔能祈唤特性的选项，依首字母顺序排列： （注：为方便使用，不全书内采用了要求等级-首字母排序） 幽影护甲 Armor of Shadows 你能对自身无需法术位地施展法师护甲Mage Armor。"
+          "desc": "Eldritch Invocation Options 以下是你魔能祈唤特性的选项，依首字母顺序排列： （注：为方便使用，不全书内采用了要求等级-首字母排序） 幽影护甲 Armor of Shadows 你能对自身无需法术位地施展法师护甲 Mage Armor。"
         }
       ],
       "casting": {
@@ -1423,28 +1423,28 @@ module.exports = {
           "name": "塑能师",
           "nameEn": "Evoker",
           "category": "子职",
-          "traits": "塑能学者、强力戏法、法术塑形、强效塑能 Empowered Evocation、超限导能 Overchannel",
+          "traits": "塑能学者 Evocation Savant、强力戏法 Potent Cantrip、法术塑形 Sculpt Spells、强效塑能 Empowered Evocation、超限导能 Overchannel",
           "desc": "Evoker 创造炸裂的元素特效 你专注于研习以魔力创造威力惊人的元素力量，诸如苦寒、灼焰、惊雷、汲电和烈酸。"
         },
         {
           "name": "幻术师",
           "nameEn": "Illusionist",
           "category": "子职",
-          "traits": "幻术学者、强化幻术、魅影生灵、幻影化形 Illusory Self、亦真亦幻 Illusory Reality",
+          "traits": "幻术学者 Illusion Savant、强化幻术 Improved Illusions、魅影生灵 Phantasmal Creatures、幻影化形 Illusory Self、亦真亦幻 Illusory Reality",
           "desc": "Illusionist 编织精妙的欺瞒法术 你专精于能扰乱感官、迷惑心灵的魔法，而你创造的幻象足够以假乱真。"
         },
         {
           "name": "防护师",
           "nameEn": "Abjurer",
           "category": "子职",
-          "traits": "防护学者、奥术守御 Arcane Ward、投射守御 Projected Ward、破法者、法术抗性 Spell Resistance",
+          "traits": "防护学者 Abjuration Savant、奥术守御 Arcane Ward、投射守御 Projected Ward、破法者 Spell Breaker、法术抗性 Spell Resistance",
           "desc": "Abjurer 保卫同伴，放逐仇敌 你对魔法的研究集中在阻挡、驱逐和保护的法术上——结束有害影响、消除邪恶影响和保护弱者。"
         },
         {
           "name": "预言师",
           "nameEn": "Diviner",
           "category": "子职",
-          "traits": "预言学者、预兆、专业预言、天眼通、高等预兆 Greater",
+          "traits": "预言学者 Divination Savant、预兆 Portent、专业预言 Expert Divination、天眼通 The Third Eye、高等预兆 Greater Portent",
           "desc": "Diviner 探究多元宇宙之秘 那些寻求对过去、现在和未来有更清晰了解的人会寻求预言师的建议。"
         }
       ],

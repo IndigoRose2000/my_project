@@ -217,6 +217,8 @@ function calcSpellcasting(classes, edition) {
   var hasPact = false
   var parts = []
   var is2024 = edition === '2024'
+  // 只算真正有等级的条目，用于判断「单职业」情形
+  var liveCount = (classes || []).filter(function (c) { return (Number(c.level) || 0) > 0 }).length
 
   ;(classes || []).forEach(function (c) {
     var name = normClass(c.name)
@@ -227,10 +229,13 @@ function calcSpellcasting(classes, edition) {
       hasSpell = true
       parts.push(name + lv + '（全额）')
     } else if (HALF_CASTERS[name]) {
-      var half = is2024 ? Math.ceil(lv / 2) : Math.floor(lv / 2)
+      // 2024 与奇械师：折半向上取整；2014 圣武士/游侠单职业按本职表（等同向上），
+      // 仅兼职时按 PHB「多个职业」规则向下取整
+      var up = is2024 || name === '奇械师' || liveCount === 1
+      var half = up ? Math.ceil(lv / 2) : Math.floor(lv / 2)
       casterLevel += half
       hasSpell = true
-      parts.push(name + lv + '→' + half + '（折半' + (is2024 ? '向上' : '向下') + '取整）')
+      parts.push(name + lv + '→' + half + '（折半' + (up ? '向上' : '向下') + '取整）')
     } else if (PACT_CASTERS[name]) {
       pactLevel += lv
       hasPact = true
@@ -244,11 +249,15 @@ function calcSpellcasting(classes, edition) {
   })
 
   var slots = casterLevel > 0 && casterLevel <= 20 ? SLOT_TABLE[casterLevel - 1].slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  // 契约魔法：法术位环阶 = min(5, ⌈等级/2⌉)；法术位数量 1/2/3/4 分别在 1/2/11/17 级
+  var pactSlotLevel = pactLevel > 0 ? Math.min(5, Math.ceil(pactLevel / 2)) : 0
+  var pactSlotCount = pactLevel >= 17 ? 4 : pactLevel >= 11 ? 3 : pactLevel >= 2 ? 2 : (pactLevel >= 1 ? 1 : 0)
   return {
     casterLevel: casterLevel,
     slots: slots,
     pactLevel: pactLevel,
-    pactSlots: pactLevel > 0 ? Math.min(5, Math.ceil(pactLevel / 2)) : 0,
+    pactSlots: pactSlotCount,
+    pactSlotLevel: pactSlotLevel,
     hasSpellcasting: hasSpell,
     hasPact: hasPact,
     detail: parts.join(' + ')
