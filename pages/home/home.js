@@ -6,6 +6,7 @@ Page({
     statusStyle: '',
     isLandscape: false,
     isWide: false,
+    isNarrow: false,
     theme: 'dark'
   },
 
@@ -42,12 +43,13 @@ Page({
     this.setData({
       statusStyle: 'padding-top:' + statusBar + 'px;',
       isLandscape: ww > wh,
-      isWide: ww >= 600
+      isWide: ww >= 600,
+      isNarrow: ww > 0 && ww < 360
     })
   },
 
   goCharacter: function () {
-    wx.navigateTo({ url: '/pages/character/character' })
+    wx.navigateTo({ url: '/sub/character/character' })
   },
 
   goSpells: function () {
@@ -56,5 +58,9 @@ Page({
 
   goEquipment: function () {
     wx.navigateTo({ url: '/pages/equipment/equipment' })
+  },
+
+  goMagic: function () {
+    wx.navigateTo({ url: '/sub/magic/magic' })
   }
 })

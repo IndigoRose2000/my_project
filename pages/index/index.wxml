@@ -1,19 +1,18 @@
 <!--index.wxml-->
-<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}">
+<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}">
 
-  <!-- 顶栏：名称 + 版本切换 -->
+  <!-- 顶栏：返回 + 版本切换 + 页名（与建卡页同款） -->
   <view class="header" style="{{headerStyle}}">
     <view class="head-left">
       <view class="back-home" bindtap="goBack">‹</view>
-      <view class="brand">
-        <text class="brand-title">DND5e/5.5e</text>
-        <text class="brand-sub">法表查询</text>
+      <view class="seg">
+        <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
+        <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
       </view>
     </view>
-    <view class="seg">
-      <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
-      <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
-    </view>
+    <text class="head-title">法表查询</text>
+    <!-- 右上角留空，避让小程序胶囊按钮 -->
+    <view class="head-right-spacer"></view>
   </view>
 
   <!-- 筛选条件 -->
@@ -55,6 +54,38 @@
       <view class="add" wx:if="{{addable}}" bindtap="addCondition">＋ 添加条件</view>
       <view class="add is-ghost" wx:else>已达 3 个条件上限</view>
     </view>
+
+    <!-- 资料范围：核心原版 + 各 DLC 独立勾选（默认仅原版） -->
+    <view class="dlc-block">
+      <view class="dlc-bar" bindtap="toggleDlcMenu" hover-class="is-tap">
+        <text class="dlc-bar-label">资料范围</text>
+        <view class="dlc-bar-value {{selectedDlcs.length ? 'has-dlc' : ''}}">
+          <text>{{dlcLabel}}</text>
+          <text class="caret">{{dlcMenuOpen ? '▴' : '▾'}}</text>
+        </view>
+      </view>
+      <view class="dlc-menu" wx:if="{{dlcMenuOpen}}">
+        <view class="dlc-opt dlc-core">
+          <view class="dlc-check is-on">✓</view>
+          <view class="dlc-opt-text">
+            <text class="dlc-opt-name">核心原版（5e / 5.5e）</text>
+            <text class="dlc-opt-count">默认包含</text>
+          </view>
+        </view>
+        <view class="dlc-opt" wx:for="{{dlcs}}" wx:key="code" data-code="{{item.code}}" bindtap="toggleDlc">
+          <view class="dlc-check {{item.checked ? 'is-on' : ''}}">{{item.checked ? '✓' : ''}}</view>
+          <view class="dlc-opt-text">
+            <text class="dlc-opt-name">{{item.name}}</text>
+            <text class="dlc-opt-count">{{item.code}} · {{item.count}} 条</text>
+          </view>
+        </view>
+        <view class="dlc-actions">
+          <text class="dlc-act" bindtap="selectAllDlc">全选</text>
+          <text class="dlc-act" bindtap="clearDlc">仅原版</text>
+          <text class="dlc-done" bindtap="closeDlcMenu">完成</text>
+        </view>
+      </view>
+    </view>
   </view>
 
   <!-- 排序 -->
@@ -94,7 +125,7 @@
         <view class="c c-class">{{item.classes}}</view>
         <view class="c c-school">{{item.school}}</view>
         <view class="c c-ritual {{item.isRitual ? 'is-yes' : 'is-no'}}">{{item.isRitual ? '是' : '否'}}</view>
-        <view class="c c-en">{{item.nameEn}}</view>
+        <view class="c c-en">{{item.nameEn}}<text class="dlc-tag" wx:if="{{item.source === 'dlc'}}">{{item.dlc}}</text></view>
       </view>
 
       <view class="empty" wx:if="{{!list.length}}">没有符合条件的法术</view>
@@ -124,6 +155,7 @@
             <text class="tag tag-class" wx:if="{{detail.classes}}">{{detail.classes}}</text>
             <text class="tag tag-accent" wx:if="{{detail.isRitual}}">仪式</text>
             <text class="tag tag-accent" wx:if="{{detail.isConcentration}}">专注</text>
+            <text class="tag tag-dlc" wx:if="{{detail.source === 'dlc'}}">{{detail.dlcName}}</text>
           </view>
         </view>
 

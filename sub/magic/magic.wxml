@@ -1,0 +1,161 @@
+<!--sub/magic/magic.wxml-->
+<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}">
+
+  <!-- 顶栏：返回 + 版本切换 + 页名（与建卡页同款） -->
+  <view class="header" style="{{headerStyle}}">
+    <view class="head-left">
+      <view class="back-home" bindtap="goBack">‹</view>
+      <view class="seg">
+        <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
+        <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
+      </view>
+    </view>
+    <text class="head-title">魔法物品</text>
+    <view class="head-right-spacer"></view>
+  </view>
+
+  <!-- 筛选 + 搜索 -->
+  <view class="card filter">
+    <view class="filter-row">
+      <picker class="f-pick" mode="selector" range="{{catOptions}}" value="{{catIndex}}" bindchange="onCatChange">
+        <view class="pick {{catIndex ? '' : 'is-empty'}}">
+          <text class="pick-text">{{catLabel}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+      <picker class="f-pick" mode="selector" range="{{rarityOptions}}" value="{{rarityIndex}}" bindchange="onRarityChange">
+        <view class="pick {{rarityIndex ? '' : 'is-empty'}}">
+          <text class="pick-text">{{rarityLabel}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="filter-row">
+      <view class="f-pick last">
+        <view class="src-btn {{srcAll ? '' : 'is-filtered'}}" bindtap="openSrc">
+          <text class="src-btn-t">出处 · {{srcLabel}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="search-row">
+      <view class="search-box {{keyword ? 'has-value' : ''}}">
+        <text class="search-icon">⌕</text>
+        <input class="search-input" type="text" value="{{keyword}}"
+               placeholder="搜索物品名 / 英文名 / 说明"
+               placeholder-class="search-ph" bindinput="onKeywordInput" confirm-type="search" />
+        <view class="search-clear" wx:if="{{keyword}}" bindtap="onClearKeyword">✕</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排序 -->
+  <view class="toolbar">
+    <text class="total">共 {{total}} 条</text>
+    <view class="tools">
+      <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
+        <view class="sort">
+          <text class="sort-label">排序</text>
+          <text class="sort-value">{{sortOptions[sortIndex]}}</text>
+          <text class="caret">▾</text>
+        </view>
+      </picker>
+      <view class="order {{desc ? 'is-desc' : ''}}" bindtap="toggleOrder">
+        <text class="order-arrow">{{desc ? '↓' : '↑'}}</text>
+        <text class="order-text">{{desc ? '倒序' : '正序'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表格 -->
+  <view class="table">
+    <view class="thead">
+      <view class="c c-name">物品名称</view>
+      <view class="c c-cat">类别</view>
+      <view class="c c-rar">稀有度</view>
+      <view class="c c-att">同调</view>
+      <view class="c c-src">出处</view>
+    </view>
+    <scroll-view class="tbody" scroll-y show-scrollbar="{{false}}">
+      <view class="tr {{selectedId === item.id ? 'is-on' : ''}}"
+            wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onRowTap">
+        <view class="c c-name">{{item.name}}</view>
+        <view class="c c-cat">{{item.cat}}</view>
+        <view class="c c-rar">{{item.rarity || '—'}}</view>
+        <view class="c c-att">{{item.attune || '—'}}</view>
+        <view class="c c-src {{item.isDlc ? 'is-dlc' : ''}}">{{item.srcShort}}</view>
+      </view>
+      <view class="empty" wx:if="{{!list.length}}">没有符合条件的魔法物品</view>
+      <view class="tail" wx:if="{{list.length}}"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部详情 -->
+  <view class="sheet {{dragging ? 'is-drag' : ''}}"
+        style="transform: translateY({{dragY}}px);" wx:if="{{detail}}">
+    <view class="sheet-grip"></view>
+
+    <view class="sheet-head"
+          bindtouchstart="onSheetTouchStart" bindtouchmove="onSheetTouchMove"
+          bindtouchend="onSheetTouchEnd" bindtouchcancel="onSheetTouchEnd">
+      <view class="head-top">
+        <view class="titles">
+          <text class="sheet-name">{{detail.name}}</text>
+          <text class="sheet-en" wx:if="{{detail.nameEn}}">{{detail.nameEn}}</text>
+          <view class="tagline">
+            <text class="tag tag-accent">{{detail.edition === '2024' ? '5.5e' : '5e'}}</text>
+            <text class="tag tag-dlc" wx:if="{{detail.isDlc}}">DLC · {{detail.srcName}}</text>
+            <text class="tag" wx:else>{{detail.srcName}}</text>
+          </view>
+        </view>
+        <view class="sheet-close" bindtap="closeDetail" hover-class="is-tap">✕</view>
+      </view>
+
+      <view class="stats" wx:if="{{detail.stats.length}}">
+        <view class="stat" wx:for="{{detail.stats}}" wx:key="k">
+          <text class="stat-k">{{item.k}}</text>
+          <text class="stat-v">{{item.v}}</text>
+          <view class="stat-line" wx:if="{{index < detail.stats.length - 1}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sheet-body-wrap">
+      <scroll-view class="sheet-body" scroll-y show-scrollbar="{{false}}">
+        <view class="body-inner">
+          <block wx:for="{{detail.sections}}" wx:key="title">
+            <view class="sec-title">{{item.title}}</view>
+            <text class="sec-text" user-select wx:if="{{item.text}}">{{item.text}}</text>
+          </block>
+          <view class="no-desc" wx:if="{{!detail.sections.length}}">暂无更多说明</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 出处（DLC）多选面板 -->
+  <block wx:if="{{srcOpen}}">
+    <view class="src-mask" bindtap="closeSrc"></view>
+    <view class="src-panel">
+      <view class="src-head">
+        <text class="src-title">出处 / DLC 筛选</text>
+      </view>
+      <text class="src-desc">核心为由《城主指南》收录的物品；其余为各扩展书（DLC）</text>
+      <view class="src-list">
+        <view class="src-chip {{item.on ? 'is-on' : ''}}" wx:for="{{sources}}" wx:key="code"
+              data-code="{{item.code}}" bindtap="toggleSrc">
+          <text class="src-chip-t">{{item.name}}</text>
+          <text class="src-chip-n">{{item.on ? '✓' : ''}}</text>
+        </view>
+      </view>
+      <view class="src-acts">
+        <view class="src-act" bindtap="srcSelectCore">仅核心</view>
+        <view class="src-act" bindtap="srcSelectAll">全选</view>
+        <view class="src-act last" bindtap="closeSrc">完成</view>
+      </view>
+    </view>
+  </block>
+
+</view>

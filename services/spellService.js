@@ -9,6 +9,7 @@
 
 var DATA = require('../data/spells.js')
 var META = require('../data/meta.js')
+var DATA_DLC = require('../data/spellsDlc.js')
 
 var FIELD_LABELS = {
   level: '环位',
@@ -111,12 +112,66 @@ var DOCS = DATA.spells.map(function (sp) {
     levelMin: cands.reduce(function (m, c) {
       var n = c.rec.levelNum
       return (n !== null && n < m) ? n : m
-    }, 99)
+    }, 99),
+    // 核心法术：source='core'，不参与 DLC 勾选（始终显示）
+    source: 'core',
+    dlcSet: []
   }
   BY_ID[sp.id] = doc
   BY_KEY[sp.key] = doc
   return doc
 })
+
+/* ------------------------------------------------------------------ *
+ * DLC 法术索引（模块加载时执行一次）
+ *   - 每个 DLC 法术只有一个 'base' 候选，不区分 2014/2024；
+ *   - editionSet 用 'base' 标记，详情与列表据此识别来源；
+ *   - 默认不进入检索结果，只有 search 显式传入 dlcs 才纳入。
+ * ------------------------------------------------------------------ */
+
+var DLC_DOCS = DATA_DLC.spells.map(function (sp) {
+  var rec = sp.editions.base
+  var cand = {
+    edition: 'base',
+    rec: rec,
+    schoolLower: lower(rec.school),
+    schoolPy: SCHOOL_PY[rec.school] || lower(rec.school),
+    classesArr: splitList(rec.classes),
+    classLower: lower(rec.classes),
+    damageTypeLower: lower(rec.damageType),
+    damageLower: lower(rec.damage),
+    areaLower: lower(rec.area),
+    saveLower: lower(rec.save),
+    descLower: lower(rec.desc)
+  }
+  var doc = {
+    id: sp.id,
+    key: sp.key,
+    name: sp.name,
+    nameEn: sp.nameEn,
+    py: sp.py || lower(sp.name),
+    nameLower: lower(sp.name),
+    nameEnLower: lower(sp.nameEn),
+    cands: [cand],
+    editionSet: ['base'],
+    levelMin: parseInt(rec.levelNum, 10) || 0,
+    source: 'dlc',
+    dlc: sp.dlc,
+    dlcName: sp.dlcName,
+    dlcSet: sp.dlcSet || [sp.dlc]
+  }
+  BY_ID[sp.id] = doc
+  BY_KEY[sp.key] = doc
+  return doc
+})
+
+// DLC 选项元数据（供页面构建下拉菜单）
+var DLC_LIST = (DATA_DLC.dlcs || []).map(function (d) {
+  return { code: d.code, name: d.name }
+})
+
+// 所有文档：核心 + DLC。检索时按 dlcs 参数决定是否纳入 DLC 部分。
+var ALL_DOCS = DOCS.concat(DLC_DOCS)
 
 /* ------------------------------------------------------------------ *
  * 打分
@@ -209,7 +264,12 @@ function toListItem(doc, cand) {
     duration: r.duration,
     damageType: r.damageType,
     damage: r.damage,
-    save: r.save
+    save: r.save,
+    // 来源标识：核心法术为 'core'；DLC 法术为对应代号与书名
+    source: doc.source || 'core',
+    dlc: doc.dlc || '',
+    dlcName: doc.dlcName || '',
+    dlcSet: doc.dlcSet || []
   }
 }
 
@@ -236,7 +296,9 @@ function compareHits(a, b, sort) {
 
   if (a.doc.levelMin !== b.doc.levelMin) return a.doc.levelMin - b.doc.levelMin
   if (a.doc.py !== b.doc.py) return a.doc.py < b.doc.py ? -1 : 1
-  return a.doc.id - b.doc.id
+  // id 可能是数字（核心）或字符串（DLC），统一转字符串兜底
+  var ai = String(a.doc.id), bi = String(b.doc.id)
+  return ai < bi ? -1 : (ai > bi ? 1 : 0)
 }
 
 /* ------------------------------------------------------------------ *
@@ -258,6 +320,8 @@ function compareHits(a, b, sort) {
  *   sort          'relevance' | 'level' | 'school' | 'name' | 'nameEn'
  *   desc          是否倒序（对整个排序结果取反）
  *   ids           只在这些法术 id 中查（收藏夹用；传 [] 表示结果必为空）
+ *   dlcs          要纳入的 DLC 代号数组，如 ['XGE','TCE']；
+ *                 省略 / 空数组 = 仅核心原版法术（默认，不含任何 DLC）
  *   page          从 1 开始
  *   pageSize      默认 20
  * @returns {{items:Array, total:number, page:number, pageSize:number, hasMore:boolean, keyword:string}}
@@ -267,6 +331,7 @@ function search(opts) {
   var edition = o.edition === '2014' || o.edition === '2024' ? o.edition : 'all'
   var terms = tokenize(o.keyword)
   var ids = Array.isArray(o.ids) ? o.ids : null
+  var dlcs = Array.isArray(o.dlcs) ? o.dlcs : []
   var desc = !!o.desc
   var sort = SORTS.indexOf(o.sort) > -1 ? o.sort : (terms.length ? 'relevance' : 'level')
   var page = Math.max(1, parseInt(o.page, 10) || 1)
@@ -283,15 +348,27 @@ function search(opts) {
   }
 
   var hits = []
-  for (var i = 0; i < DOCS.length; i++) {
-    var doc = DOCS[i]
+  for (var i = 0; i < ALL_DOCS.length; i++) {
+    var doc = ALL_DOCS[i]
     if (ids && ids.indexOf(doc.id) < 0) continue
+
+    // DLC 门槛：默认排除；只有勾选的 DLC 才纳入。
+    // 多来源法术（dlcSet）只要命中任一勾选代号即可。
+    if (doc.source === 'dlc') {
+      var allowed = false
+      for (var d = 0; d < dlcs.length; d++) {
+        if (doc.dlcSet.indexOf(dlcs[d]) > -1) { allowed = true; break }
+      }
+      if (!allowed) continue
+    }
+
     var bestScore = -1
     var bestCand = null
 
     for (var c = 0; c < doc.cands.length; c++) {
       var cand = doc.cands[c]
-      if (edition !== 'all' && cand.edition !== edition) continue
+      // DLC 法术为 'base'（不分版本）：任何版本选择下都显示；核心法术按版本过滤。
+      if (edition !== 'all' && doc.source !== 'dlc' && cand.edition !== edition) continue
       if (!matchFilters(cand, filters)) continue
 
       var score = 0
@@ -325,6 +402,7 @@ function search(opts) {
   return {
     keyword: o.keyword || '',
     edition: edition,
+    dlcs: dlcs,
     sort: sort,
     page: page,
     pageSize: pageSize,
@@ -559,7 +637,9 @@ function getDetail(id, edition) {
   if (!doc) return null
 
   var target = edition === '2014' || edition === '2024' ? edition : null
-  if (!target) target = doc.editionSet.indexOf('2024') > -1 ? '2024' : '2014'
+  // DLC 法术只有一个 'base' 候选，忽略版本参数
+  if (doc.source === 'dlc') target = 'base'
+  else if (!target) target = doc.editionSet.indexOf('2024') > -1 ? '2024' : '2014'
 
   var cur = null
   var other = null
@@ -588,6 +668,10 @@ function getDetail(id, edition) {
     nameEn: doc.nameEn,
     edition: cur.edition,
     editions: doc.editionSet,
+    source: doc.source || 'core',
+    dlc: doc.dlc || '',
+    dlcName: doc.dlcName || '',
+    dlcSet: doc.dlcSet || [],
     levelLabel: levelLabel(cur.rec.levelNum),
     record: cur.rec,
     // 详情页展示用文本：desc 已摘除升环/强化段，foot 为底部补充条目
@@ -688,6 +772,17 @@ function getCategoryOptions() {
   return CATEGORIES.slice()
 }
 
+/** DLC 选项列表（代号 + 书名），用于「加入 DLC 法术」下拉菜单 */
+function getDlcs() {
+  return DLC_LIST.map(function (d) {
+    var n = 0
+    for (var i = 0; i < DLC_DOCS.length; i++) {
+      if (DLC_DOCS[i].dlcSet.indexOf(d.code) > -1) n++
+    }
+    return { code: d.code, name: d.name, count: n }
+  })
+}
+
 /**
  * 某个类目在指定版本下的可选值。
  * @returns {{labels: Array, values: Array}} 两个数组一一对应
@@ -731,6 +826,8 @@ module.exports = {
   getFilterOptions: getFilterOptions,
   getCategoryOptions: getCategoryOptions,
   getCategoryValues: getCategoryValues,
+  getDlcs: getDlcs,
   levelLabel: levelLabel,
-  __docs: DOCS
+  __docs: DOCS,
+  __dlcDocs: DLC_DOCS
 }

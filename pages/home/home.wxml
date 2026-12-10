@@ -1,5 +1,5 @@
 <!--pages/home/home.wxml-->
-<view class="home {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}" style="{{statusStyle}}">
+<view class="home {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}" style="{{statusStyle}}">
   <view class="glow"></view>
 
   <view class="theme-toggle" bindtap="toggleTheme" hover-class="is-tap">
@@ -38,6 +38,15 @@
       <view class="btn-text">
         <view class="btn-label">装备道具查询</view>
         <view class="btn-desc">武器 · 护甲 · 道具检索与详情</view>
+      </view>
+      <view class="btn-arrow">›</view>
+    </view>
+
+    <view class="big-btn magic" bindtap="goMagic" hover-class="is-tap">
+      <view class="btn-icon">✧</view>
+      <view class="btn-text">
+        <view class="btn-label">魔法物品查询</view>
+        <view class="btn-desc">核心与 DLC 魔法物品 · 稀有度 · 同调</view>
       </view>
       <view class="btn-arrow">›</view>
     </view>

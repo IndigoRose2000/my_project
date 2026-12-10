@@ -11,8 +11,7 @@
 
 /* ---------- 横屏 / 大屏 ---------- */
 .app.is-land .header { padding-left: 24rpx; }
-.app.is-land .brand-title { font-size: 28rpx; }
-.app.is-land .brand-sub { font-size: 20rpx; }
+.app.is-land .head-title { font-size: 26rpx; }
 .app.is-land .seg-item { height: 44rpx; line-height: 44rpx; font-size: 22rpx; padding: 0 20rpx; }
 .app.is-land .tab { height: 56rpx; }
 .app.is-land .filter { padding: 10rpx 16rpx 6rpx; margin-top: 4rpx; }
@@ -24,8 +23,7 @@
 .app.is-land .tr { height: 62rpx; }
 .app.is-land .sheet { max-height: 96vh; min-height: 320rpx; }
 
-.app.is-wide .brand-title { font-size: 18px; }
-.app.is-wide .brand-sub { font-size: 12px; }
+.app.is-wide .head-title { font-size: 16px; }
 .app.is-wide .seg { padding: 2px; }
 .app.is-wide .seg-item { height: 26px; line-height: 26px; font-size: 13px; padding: 0 14px; }
 .app.is-wide .tab { height: 40px; }
@@ -50,14 +48,18 @@
   padding-left: 32rpx;
   flex-shrink: 0;
 }
-.head-left { display: flex; align-items: baseline; min-width: 0; }
+.head-left { display: flex; align-items: center; min-width: 0; }
+.head-left .seg { margin-left: 16rpx; }
+.head-right-spacer { flex: 0 0 44rpx; }
 .back-home {
   flex: 0 0 40rpx; height: 44rpx; line-height: 40rpx; text-align: center;
   font-size: 38rpx; color: #2F6FA8; margin-right: 8rpx;
 }
-.brand { display: flex; align-items: baseline; min-width: 0; }
-.brand-title { font-size: 32rpx; font-weight: 600; color: #17324D; letter-spacing: 0.2rpx; }
-.brand-sub { font-size: 22rpx; color: #5C7C99; margin-left: 10rpx; }
+/* 页名（与建卡页同款：居中单行，不再显示 DND5e/5.5e 品牌行） */
+.head-title {
+  flex: 1; min-width: 0; text-align: center;
+  font-size: 28rpx; font-weight: 700; letter-spacing: 3rpx; color: #17324D;
+}
 .seg { display: flex; background: #D8E7F5; border-radius: 999rpx; padding: 4rpx; flex-shrink: 0; }
 .seg-item {
   padding: 0 24rpx; height: 50rpx; line-height: 50rpx; border-radius: 999rpx;
@@ -104,7 +106,7 @@
 }
 .search-box.has-value { border-color: #B9D4EC; background: #FDFEFF; }
 .search-icon { flex-shrink: 0; font-size: 28rpx; color: #8AA4BC; margin-right: 12rpx; line-height: 1; }
-.search-input { flex: 1; min-width: 0; height: 66rpx; line-height: 66rpx; font-size: 26rpx; color: #1F3B54; }
+.search-input { flex: 1; min-width: 0; height: 66rpx; line-height: 66rpx; font-size: 26rpx; color: #1F3B54; background: transparent; border: none; padding: 0; }
 .search-ph { color: #9DB2C6; }
 .search-clear { flex: 0 0 40rpx; height: 66rpx; line-height: 66rpx; text-align: center; font-size: 22rpx; color: #A8BCCE; }
 .filter-foot { display: flex; align-items: center; }
@@ -177,7 +179,17 @@
 .stat-k { font-size: 19rpx; color: #8AA4BC; line-height: 1.4; }
 .stat-v { font-size: 23rpx; color: #1F3B54; margin-top: 5rpx; line-height: 1.4; word-break: break-word; }
 
-.sheet-body { flex: 1 1 auto; min-height: 300rpx; margin: 18rpx 28rpx 0; background: #F7FBFD; border: 1rpx solid #E4EFF8; border-radius: 22rpx; overflow: hidden; }
+/* 描述区：外层负责左右留白（scroll-view 在部分渲染器下默认 width:100%，
+   直接给它 margin 会把右侧顶出父容器，故改用带 padding 的包裹层） */
+.sheet-body-wrap {
+  flex: 1 1 auto; min-height: 0; display: flex;
+  padding: 18rpx 28rpx 0; box-sizing: border-box; overflow: hidden;
+}
+.sheet-body {
+  flex: 1 1 auto; width: 100%; min-width: 0; min-height: 300rpx;
+  background: #F7FBFD; border: 1rpx solid #E4EFF8; border-radius: 22rpx;
+  overflow: hidden; box-sizing: border-box;
+}
 .body-inner { padding: 22rpx 24rpx 40rpx; }
 .sec-title { font-size: 24rpx; font-weight: 600; color: #2F6FA8; margin: 8rpx 0 14rpx; padding-left: 14rpx; border-left: 5rpx solid #2F6FA8; line-height: 1.4; }
 .sec-text { display: block; font-size: 24rpx; line-height: 1.85; color: #2B4257; white-space: pre-wrap; word-break: break-word; }
@@ -191,8 +203,7 @@
  * ================================================================== */
 .app.theme-dark { background: linear-gradient(155deg, #0C111A 0%, #131C2A 60%, #1A2434 100%); font-family: "Songti SC", "STSong", "PingFang SC", serif; }
 .app.theme-dark .back-home { color: #D4AF37; }
-.app.theme-dark .brand-title { color: #F0D98A; }
-.app.theme-dark .brand-sub { color: #C3B98A; }
+.app.theme-dark .head-title { color: #F0D98A; }
 .app.theme-dark .seg { background: #1B2231; }
 .app.theme-dark .seg-item { color: #B7C2D0; }
 .app.theme-dark .seg-item.is-on { background: #D4AF37; color: #1B2231; }
@@ -255,3 +266,8 @@
 .app.theme-dark .kv-name { color: #F0D98A; }
 .app.theme-dark .kv-desc { color: #C9B37A; }
 .app.theme-dark .no-desc { color: #6C7A8D; }
+
+/* 小屏（<360px）：压缩顶栏与标签页间距（字号随 rpx 自然缩放） */
+.app.is-narrow .header { padding-left: 18rpx; }
+.app.is-narrow .seg-item { height: 42rpx; line-height: 42rpx; padding: 0 14rpx; }
+.app.is-narrow .tab { height: 64rpx; }

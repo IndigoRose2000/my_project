@@ -1,14 +1,28 @@
 /**
  * 角色建卡本地存储（Storage，不依赖数据库 / 不依赖登录）
- * 结构 v2：{ v:2, edition, name, level, levelIndex, classes:[{name,level,subclass}],
- *            selections, abilities, featUsedThisLevel }
+ * 结构 v3：{ v:3, edition, name, level, levelIndex, classes:[{name,level,subclass}],
+ *            selections, abilities, featFreeMode, featUsedThisLevel }
+ *   - 按版本分键缓存：`dnd_character_build_2014` / `dnd_character_build_2024`，
+ *     切换 5e / 5.5e 时分别读回各自的记录，互不覆盖（旧 v2 单存档会自动迁移）。
  *   - classes 为多职业（兼职）真相源；selections.class / selections.subclass 保留为「主职业/主子职」
  *     以兼容旧逻辑与人物详细页，二者在页面写入时保持同步（= classes[0]）。
  *   - 总等级 level = 各职业 level 之和。
+ *   - featFreeMode：专长「自由模式」开关（规则外，忽略属性提升名额，随存档保留）。
  * 仅持久化用户勾选项与基础输入，主题偏好仍由 app.js 独立管理。
  */
-var KEY = 'dnd_character_build'
-var VERSION = 2
+var KEY_PREFIX = 'dnd_character_build'
+var KEY_LEGACY = 'dnd_character_build'   // v2 及更早：单档，无版本后缀
+var KEY_EDITION = 'dnd_character_edition' // 上次停留的版本，用于启动时恢复
+var VERSION = 3
+
+function normEdition(ed) {
+  return ed === '2024' ? '2024' : '2014'
+}
+
+/** 版本对应的存储键 */
+function keyOf(edition) {
+  return KEY_PREFIX + '_' + normEdition(edition)
+}
 
 function defaultAbilities() {
   return [
@@ -34,6 +48,7 @@ function defaultState() {
     classes: [],
     selections: emptySelections(),
     abilities: defaultAbilities(),
+    featFreeMode: false,
     featUsedThisLevel: 0
   }
 }
@@ -99,7 +114,8 @@ function normalize(raw) {
     var defaults = defaultAbilities()
     d.abilities = defaults.map(function (base) {
       var found = raw.abilities.filter(function (a) { return a && a.key === base.key })[0]
-      if (found && typeof found.value === 'number' && found.value >= 8 && found.value <= 30) {
+      // 3 = 掷骰法的最低值；30 = 规则上限
+      if (found && typeof found.value === 'number' && found.value >= 3 && found.value <= 30) {
         base.value = Math.floor(found.value)
       }
       return base
@@ -109,50 +125,109 @@ function normalize(raw) {
   if (typeof raw.featUsedThisLevel === 'number' && raw.featUsedThisLevel >= 0) {
     d.featUsedThisLevel = Math.floor(raw.featUsedThisLevel)
   }
+  // 专长自由模式（规则外便利项）随存档保留
+  d.featFreeMode = !!raw.featFreeMode
   return d
 }
 
-function load() {
+function readRaw(key) {
   try {
-    var raw = wx.getStorageSync(KEY)
+    var raw = wx.getStorageSync(key)
     if (!raw) return null
     if (typeof raw === 'string') raw = JSON.parse(raw)
     if (!raw) return null
-    // v1 存档也可迁移（无 v 字段但含 selections 的旧数据）
-    if (raw.v !== VERSION && raw.v !== 1) return null
-    return normalize(raw)
+    if (raw.v !== VERSION && raw.v !== VERSION - 1 && raw.v !== 1) return null
+    return raw
   } catch (e) {
     return null
   }
 }
 
+/** 迁移 v2 单存档：只把属于该版本的记录搬到分版本键下 */
+function migrateLegacy(edition) {
+  var raw = readRaw(KEY_LEGACY)
+  if (!raw) return null
+  var st = normalize(raw)
+  if (normEdition(st.edition) !== normEdition(edition)) return null
+  try {
+    st.edition = normEdition(edition)
+    save(st)
+    wx.removeStorageSync(KEY_LEGACY)
+  } catch (e) {}
+  return st
+}
+
+/** 读取指定版本的建卡记录；无记录返回 null */
+function load(edition) {
+  var ed = normEdition(edition)
+  var raw = readRaw(keyOf(ed))
+  if (raw) {
+    var st = normalize(raw)
+    st.edition = ed
+    return st
+  }
+  return migrateLegacy(ed)
+}
+
 function save(state) {
   if (!state) return false
+  var ed = normEdition(state.edition)
   var classes = Array.isArray(state.classes) ? state.classes : []
   var sum = 0
   classes.forEach(function (c) { sum += Math.max(1, Number(c.level) || 1) })
   var payload = {
     v: VERSION,
-    edition: state.edition || '2014',
+    edition: ed,
     name: typeof state.name === 'string' ? state.name : '',
     level: sum || (Number(state.level) || 1),
     levelIndex: (sum || (Number(state.level) || 1)) - 1,
     classes: classes,
     selections: state.selections || emptySelections(),
     abilities: state.abilities || defaultAbilities(),
+    featFreeMode: !!state.featFreeMode,
     featUsedThisLevel: Number(state.featUsedThisLevel) || 0
   }
   try {
-    wx.setStorageSync(KEY, payload)
+    wx.setStorageSync(keyOf(ed), payload)
+    wx.setStorageSync(KEY_EDITION, ed)
     return true
   } catch (e) {
     return false
   }
 }
 
-function clear() {
+/** 清空指定版本的记录（不传则两版都清） */
+function clear(edition) {
   try {
-    wx.removeStorageSync(KEY)
+    if (edition) {
+      wx.removeStorageSync(keyOf(edition))
+    } else {
+      wx.removeStorageSync(keyOf('2014'))
+      wx.removeStorageSync(keyOf('2024'))
+    }
+    wx.removeStorageSync(KEY_LEGACY)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+/** 上次停留的版本（无指针时回落到旧单档所属版本） */
+function lastEdition() {
+  try {
+    var ed = wx.getStorageSync(KEY_EDITION)
+    if (ed === '2024' || ed === '2014') return ed
+    var legacy = readRaw(KEY_LEGACY)
+    if (legacy && (legacy.edition === '2024' || legacy.edition === '2014')) return legacy.edition
+    return ''
+  } catch (e) {
+    return ''
+  }
+}
+
+function saveEdition(edition) {
+  try {
+    wx.setStorageSync(KEY_EDITION, normEdition(edition))
     return true
   } catch (e) {
     return false
@@ -160,11 +235,14 @@ function clear() {
 }
 
 module.exports = {
-  KEY: KEY,
+  KEY: KEY_PREFIX,
   VERSION: VERSION,
+  keyOf: keyOf,
   load: load,
   save: save,
   clear: clear,
+  lastEdition: lastEdition,
+  saveEdition: saveEdition,
   defaultState: defaultState,
   classesFromLegacy: classesFromLegacy
 }

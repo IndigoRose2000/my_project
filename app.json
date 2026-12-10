@@ -1,10 +1,20 @@
 {
+  "entryPagePath": "pages/home/home",
   "pages": [
     "pages/home/home",
     "pages/index/index",
-    "pages/character/character",
-    "pages/character-detail/character-detail",
     "pages/equipment/equipment"
+  ],
+  "subpackages": [
+    {
+      "root": "sub",
+      "name": "builder",
+      "pages": [
+        "character/character",
+        "character-detail/character-detail",
+        "magic/magic"
+      ]
+    }
   ],
   "window": {
     "navigationBarTextStyle": "black",

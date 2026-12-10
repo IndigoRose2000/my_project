@@ -1,0 +1,349 @@
+<!--pages/character-detail/character-detail.wxml-->
+<view class="cd {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}" style="{{statusStyle}}">
+
+  <view class="cd-head" style="{{headStyle}}">
+    <view class="back" bindtap="goBack">‹</view>
+    <text class="cd-title">角色档案 <text class="cd-edition">{{edition === '2024' ? '· 5.5e' : '· 5e'}}</text></text>
+  </view>
+
+  <scroll-view class="cd-scroll" scroll-y show-scrollbar="{{false}}">
+
+    <!-- 基本信息 -->
+    <view class="cd-card">
+      <view class="cd-name-row">
+        <text class="cd-name">{{name}}</text>
+        <text class="cd-lv">LV {{level}}</text>
+      </view>
+      <view class="cd-kv" wx:if="{{isMulticlass}}"><text class="cd-k">职业构成</text><text class="cd-v">{{multiClasses[0].name}}{{multiClasses[0].level}} / <block wx:for="{{multiClasses}}" wx:key="name" wx:if="{{index > 0}}">{{item.name}}{{item.level}}<text wx:if="{{index < multiClasses.length - 1}}"> / </text></block></text></view>
+      <view class="cd-kv"><text class="cd-k">熟练加值</text><text class="cd-v">+{{proficiencyBonus}}</text></view>
+      <view class="cd-abilities">
+        <view class="cd-ab" wx:for="{{abilities}}" wx:key="key">
+          <text class="cd-ab-k">{{item.short}}</text>
+          <text class="cd-ab-v">{{item.value}}</text>
+          <text class="cd-ab-m">{{item.mod}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兼职规则汇总 -->
+    <view class="cd-card" wx:if="{{isMulticlass}}">
+      <view class="cd-sec-title">兼职规则</view>
+      <view class="cd-block">
+        <text class="cd-text">{{mcGuide}}</text>
+      </view>
+      <view class="cd-kv" wx:if="{{mcCaster && (mcCaster.hasSpellcasting || mcCaster.hasPact)}}">
+        <text class="cd-k">复合施法</text><text class="cd-v">{{mcCaster.detail}}</text>
+      </view>
+      <view class="cd-kv" wx:if="{{mcSlotText}}"><text class="cd-k">法术位</text><text class="cd-v">{{mcSlotText}}</text></view>
+      <view class="cd-kv" wx:if="{{mcCaster && mcCaster.hasPact}}"><text class="cd-k">契约法术位</text><text class="cd-v">{{mcCaster.pactSlots}}</text></view>
+      <view class="cd-kv" wx:if="{{!mcPrereqOk}}"><text class="cd-k">⚠ 先决</text><text class="cd-v">{{mcPrereqIssues[0].name}} 需 {{mcPrereqIssues[0].need}}</text></view>
+      <view class="cd-block" wx:for="{{mcProficiencies}}" wx:key="name">
+        <view class="cd-sub">{{item.name}} · 兼职熟练项</view>
+        <text class="cd-text">{{item.text}}</text>
+      </view>
+      <view class="cd-block" wx:for="{{mcConflicts}}" wx:key="title">
+        <view class="cd-sub">{{item.title}}</view>
+        <text class="cd-text">{{item.text}}</text>
+      </view>
+    </view>
+
+    <!-- 种族 -->
+    <view class="cd-card" wx:if="{{race}}">
+      <view class="cd-sec-title">种族 · {{race.name}}</view>
+      <view class="cd-kv"><text class="cd-k">体型</text><text class="cd-v">{{race.size}}</text></view>
+      <view class="cd-kv" wx:if="{{race.speed}}"><text class="cd-k">速度</text><text class="cd-v">{{race.speed}}</text></view>
+      <view class="cd-kv" wx:if="{{race.asi}}"><text class="cd-k">属性加成</text><text class="cd-v">{{race.asi}}</text></view>
+      <view class="cd-kv" wx:if="{{race.resist && race.resist !== '—'}}"><text class="cd-k">抗性</text><text class="cd-v">{{race.resist}}</text></view>
+      <view class="cd-kv" wx:if="{{race.darkvision && race.darkvision !== '—'}}"><text class="cd-k">黑暗视觉</text><text class="cd-v">{{race.darkvision}}</text></view>
+      <view class="cd-block" wx:if="{{raceTraits.length}}">
+        <view class="cd-sub">种族特质</view>
+        <view class="cd-trait" wx:for="{{raceTraits}}" wx:key="name">
+          <text class="cd-trait-name">{{item.name}}</text>
+          <text class="cd-trait-effect" wx:if="{{item.effect}}">{{item.effect}}</text>
+        </view>
+      </view>
+      <view class="cd-block" wx:if="{{race.role}}">
+        <view class="cd-sub">定位</view>
+        <text class="cd-text">{{race.role}}</text>
+      </view>
+    </view>
+
+    <!-- 职业（单职业） -->
+    <view class="cd-card" wx:if="{{singleClass}}">
+      <view class="cd-sec-title">职业 · {{singleClass.name}} LV {{singleClass.level}}</view>
+      <view class="cd-kv"><text class="cd-k">生命骰</text><text class="cd-v">{{singleClass.hitDie}}</text></view>
+      <view class="cd-kv" wx:if="{{singleClass.primaryAttr}}"><text class="cd-k">主属性</text><text class="cd-v">{{singleClass.primaryAttr}}</text></view>
+      <view class="cd-kv" wx:if="{{singleClass.saveProf}}"><text class="cd-k">豁免熟练</text><text class="cd-v">{{singleClass.saveProf}}</text></view>
+      <view class="cd-kv" wx:if="{{singleClass.spellType}}"><text class="cd-k">施法类型</text><text class="cd-v">{{singleClass.spellType}}</text></view>
+      <view class="cd-block" wx:if="{{singleClass.subclassName}}">
+        <view class="cd-sub">子职 · {{singleClass.subclassName}}</view>
+        <text class="cd-text" wx:if="{{singleClass.subclassDesc}}">{{singleClass.subclassDesc}}</text>
+      </view>
+      <view class="cd-block" wx:if="{{singleClass.intro}}">
+        <view class="cd-sub">简介</view>
+        <text class="cd-text">{{singleClass.intro}}</text>
+      </view>
+    </view>
+
+    <!-- 职业（多职业 / 兼职） -->
+    <block wx:if="{{isMulticlass}}">
+    <view class="cd-card" wx:for="{{multiClasses}}" wx:key="name">
+      <view class="cd-sec-title">{{item.isMain ? '主职业' : '兼职'}} · {{item.name}} LV {{item.level}}</view>
+      <view class="cd-kv"><text class="cd-k">生命骰</text><text class="cd-v">{{item.hitDie}}</text></view>
+      <view class="cd-kv" wx:if="{{item.primaryAttr}}"><text class="cd-k">主属性</text><text class="cd-v">{{item.primaryAttr}}</text></view>
+      <view class="cd-kv" wx:if="{{item.saveProf}}"><text class="cd-k">豁免熟练</text><text class="cd-v">{{item.saveProf}}</text></view>
+      <view class="cd-kv" wx:if="{{item.spellType}}"><text class="cd-k">施法类型</text><text class="cd-v">{{item.spellType}}</text></view>
+      <view class="cd-kv" wx:if="{{item.mcProf}}"><text class="cd-k">兼职熟练</text><text class="cd-v">{{item.mcProf}}</text></view>
+      <view class="cd-block" wx:if="{{item.subclassName}}">
+        <view class="cd-sub">子职 · {{item.subclassName}}</view>
+        <text class="cd-text" wx:if="{{item.subclassDesc}}">{{item.subclassDesc}}</text>
+      </view>
+    </view>
+    </block>
+
+    <!-- 背景 -->
+    <view class="cd-card" wx:if="{{background}}">
+      <view class="cd-sec-title">背景 · {{background.name}}</view>
+      <view class="cd-kv" wx:if="{{backgroundSkills.length}}"><text class="cd-k">熟练技能</text><text class="cd-v">{{backgroundSkills}}</text></view>
+      <view class="cd-block" wx:if="{{background.desc}}">
+        <view class="cd-sub">说明</view>
+        <text class="cd-text">{{background.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 专长 -->
+    <view class="cd-card" wx:if="{{feats.length}}">
+      <view class="cd-sec-title">专长
+        <text class="cd-sec-badge" wx:if="{{featFreeMode}}">自由模式 · 不限名额</text>
+        <text class="cd-sec-badge" wx:elif="{{featOver}}">{{featCount}} 个（规则 {{featCapacity}}）</text>
+        <text class="cd-sec-badge" wx:else>{{featCount}} / {{featCapacity}} 名额</text>
+      </view>
+      <view class="cd-trait" wx:for="{{feats}}" wx:key="name">
+        <text class="cd-trait-name">{{item.name}}</text>
+        <text class="cd-trait-effect" wx:if="{{item.desc}}">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 施法与法术位 -->
+    <view class="cd-card" wx:if="{{mcCaster && (mcCaster.hasSpellcasting || mcCaster.hasPact)}}">
+      <view class="cd-sec-title">施法与法术位</view>
+      <view class="cd-kv"><text class="cd-k">施法职业</text><text class="cd-v">{{casterClassText}}</text></view>
+      <view class="cd-kv" wx:if="{{mcCaster.hasSpellcasting}}"><text class="cd-k">施法等级</text><text class="cd-v">{{mcCaster.casterLevel}}</text></view>
+      <view class="cd-kv" wx:if="{{mcCaster.hasPact}}"><text class="cd-k">契约法术位</text><text class="cd-v">{{mcCaster.pactSlots}} 个 · {{pactRing}}环 · 魔契师 {{mcCaster.pactLevel}} 级</text></view>
+
+      <view class="cd-block" wx:if="{{spellPrep.classes.length}}">
+        <view class="cd-sub">可装配法术 · 合计 {{spellPrep.total}} 道</view>
+        <view class="cd-prep-row" wx:for="{{spellPrep.classes}}" wx:key="name">
+          <text class="cd-prep-name">{{item.name}} {{item.level}}级</text>
+          <text class="cd-prep-count">{{item.count}} 道 · {{item.mode}} · {{item.changeText}}</text>
+        </view>
+        <text class="cd-text">兼职按各职业分别计算后求和。子职/领域提供的常备法术不占用上方数量；准备/已知按职业总计，不按环位分配。</text>
+      </view>
+
+      <view class="cd-slot-table" wx:if="{{slotRows.length}}">
+        <view class="cd-slot-head">
+          <text class="cd-slot-c">环位</text>
+          <text class="cd-slot-c">法术位</text>
+          <text class="cd-slot-c">已勾选法术</text>
+        </view>
+        <view class="cd-slot-row" wx:for="{{slotRows}}" wx:key="ring">
+          <text class="cd-slot-c">{{item.ring}}</text>
+          <text class="cd-slot-c">{{item.slots}}</text>
+          <text class="cd-slot-c">{{item.spellCount}}</text>
+        </view>
+      </view>
+      <view class="cd-block" wx:else>
+        <text class="cd-text">{{mcCaster.hasPact ? '当前未获得标准法术位；契约法术位见上方。' : '当前施法等级尚未获得法术位。'}}</text>
+      </view>
+      <view class="cd-block">
+        <text class="cd-text">「已勾选法术」为建卡页已勾选的该环位法术数量；契约法术使用契约法术位施放。</text>
+      </view>
+    </view>
+
+    <!-- 法术 -->
+    <view class="cd-card" wx:if="{{spells.length}}">
+      <view class="cd-sec-title">已选法术（{{spells.length}}）</view>
+      <view class="cd-spell-row" wx:for="{{spells}}" wx:key="name">
+        <view class="cd-spell-main">
+          <text class="cd-ring-tag {{item.ringNum === 0 ? 'is-cantrip' : ''}}">{{item.ring || '—'}}</text>
+          <view class="cd-spell-info">
+            <text class="cd-trait-name">{{item.name}}</text>
+            <text class="cd-spell-sub" wx:if="{{item.school}}">{{item.school}}{{item.isRitual ? ' · 仪式' : ''}}</text>
+          </view>
+        </view>
+        <view class="cd-spell-btn" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="showSpellDetail">查看详细</view>
+      </view>
+    </view>
+
+    <!-- 职业特性（狂暴 / 至圣斩 / 引导神力 等，只列当前等级已获得） -->
+    <view class="cd-card" wx:if="{{featureCards.length}}">
+      <view class="cd-sec-title">职业特性 · 按职业</view>
+      <view class="cd-cs-class" wx:for="{{featureCards}}" wx:for-item="card" wx:key="idx">
+        <view class="cd-cs-head">
+          <text class="cd-cs-name">{{card.name}}</text>
+          <text class="cd-cs-lv">LV {{card.level}}{{card.subclass ? ' · ' + card.subclass : ''}} · {{card.count}} 项</text>
+        </view>
+        <view class="cd-ft-row" wx:for="{{card.items}}" wx:for-item="ft" wx:key="fid">
+          <text class="cd-ft-lv">{{ft.lv}}</text>
+          <view class="cd-ft-body">
+            <view class="cd-ft-title-line">
+              <text class="cd-cs-skill-name">{{ft.name}}</text>
+              <text class="cd-ft-kind {{ft.kind === '子职' ? 'is-sub' : ''}}">{{ft.kind}}</text>
+              <text class="cd-cs-skill-attr" wx:if="{{ft.limit}}">{{ft.limit}}</text>
+            </view>
+            <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
+          </view>
+          <view class="cd-cs-btn" data-idx="{{card.idx}}" data-fid="{{ft.fid}}" catchtap="showFeatureDetail">详情</view>
+        </view>
+        <text class="cd-cs-empty" wx:if="{{!card.items.length}}">暂未收录该职业的特性数据</text>
+      </view>
+    </view>
+
+    <!-- 职业 / 子职授予的技能熟练 -->
+    <view class="cd-card" wx:if="{{classSkillCards.length}}">
+      <view class="cd-sec-title">技能熟练 · 按职业</view>
+      <view class="cd-cs-class" wx:for="{{classSkillCards}}" wx:key="name">
+        <view class="cd-cs-head">
+          <text class="cd-cs-name">{{item.name}}</text>
+          <text class="cd-cs-lv">LV {{item.level}}{{item.subclassName ? ' · ' + item.subclassName : ''}}</text>
+        </view>
+
+        <view class="cd-cs-row">
+          <text class="cd-cs-k">本职可选</text>
+          <text class="cd-cs-v">{{item.poolText}}</text>
+        </view>
+        <view class="cd-cs-row" wx:if="{{item.sub}}">
+          <text class="cd-cs-k">{{item.sub.name}}</text>
+          <text class="cd-cs-v">{{item.sub.note}}（{{item.sub.count}} 项：{{item.sub.poolText}}）</text>
+        </view>
+        <view class="cd-cs-row" wx:if="{{item.bonus}}">
+          <text class="cd-cs-k">{{item.bonus.feature}}</text>
+          <text class="cd-cs-v">{{item.bonus.note}}（{{item.bonus.count}} 项：{{item.bonus.poolText}}）</text>
+        </view>
+
+        <view class="cd-cs-picked" wx:if="{{item.picked.length}}">
+          <text class="cd-cs-picked-t">已携带 · 本职</text>
+          <view class="cd-cs-skill" wx:for="{{item.picked}}" wx:for-item="sk" wx:key="key">
+            <view class="cd-cs-skill-top">
+              <text class="cd-cs-skill-name">{{sk.name}}</text>
+              <text class="cd-cs-skill-attr">{{sk.attr}}</text>
+              <view class="cd-cs-btn" data-key="{{sk.key}}" bindtap="showSkillDetail">详情</view>
+            </view>
+            <text class="cd-cs-skill-desc" wx:if="{{sk.desc}}">{{sk.desc}}</text>
+          </view>
+        </view>
+
+        <view class="cd-cs-picked" wx:if="{{item.sub && item.sub.picked.length}}">
+          <text class="cd-cs-picked-t">已携带 · {{item.sub.name}}</text>
+          <view class="cd-cs-skill" wx:for="{{item.sub.picked}}" wx:for-item="sk" wx:key="key">
+            <view class="cd-cs-skill-top">
+              <text class="cd-cs-skill-name">{{sk.name}}</text>
+              <text class="cd-cs-skill-attr">{{sk.attr}}</text>
+              <view class="cd-cs-btn" data-key="{{sk.key}}" bindtap="showSkillDetail">详情</view>
+            </view>
+            <text class="cd-cs-skill-desc" wx:if="{{sk.desc}}">{{sk.desc}}</text>
+          </view>
+        </view>
+
+        <view class="cd-cs-picked" wx:if="{{item.bonus && item.bonus.picked.length}}">
+          <text class="cd-cs-picked-t">已携带 · {{item.bonus.feature}}</text>
+          <view class="cd-cs-skill" wx:for="{{item.bonus.picked}}" wx:for-item="sk" wx:key="key">
+            <view class="cd-cs-skill-top">
+              <text class="cd-cs-skill-name">{{sk.name}}</text>
+              <text class="cd-cs-skill-attr">{{sk.attr}}</text>
+              <view class="cd-cs-btn" data-key="{{sk.key}}" bindtap="showSkillDetail">详情</view>
+            </view>
+            <text class="cd-cs-skill-desc" wx:if="{{sk.desc}}">{{sk.desc}}</text>
+          </view>
+        </view>
+
+        <text class="cd-cs-empty" wx:if="{{!item.picked.length && !(item.sub && item.sub.picked.length) && !(item.bonus && item.bonus.picked.length)}}">尚未从此职业选择技能</text>
+      </view>
+    </view>
+
+    <!-- 技能（含熟练加值） -->
+    <view class="cd-card" wx:if="{{skillRows.length}}">
+      <view class="cd-sec-title">技能 · 熟练 {{skillProfCount}} 项</view>
+      <view class="cd-skill-table">
+        <view class="cd-skill-head">
+          <text class="cd-sk-c1">技能</text>
+          <text class="cd-sk-c2">属性</text>
+          <text class="cd-sk-c3">加值</text>
+        </view>
+        <view class="cd-skill-row {{item.proficient ? 'is-prof' : ''}}" wx:for="{{skillRows}}" wx:key="name">
+          <view class="cd-sk-c1">
+            <text class="cd-skill-name">{{item.name}}</text>
+            <text class="cd-skill-src" wx:if="{{item.source}}">{{item.source}}</text>
+          </view>
+          <text class="cd-sk-c2">{{item.attr}}</text>
+          <text class="cd-sk-c3">{{item.bonus}}</text>
+        </view>
+      </view>
+      <view class="cd-block">
+        <text class="cd-text">加值 = 属性调整值 + 熟练加值 +{{proficiencyBonus}}（仅熟练技能计入）；非熟练技能仅含属性调整值。熟练来源标注于技能名后。</text>
+      </view>
+    </view>
+
+    <view class="cd-tail"></view>
+  </scroll-view>
+
+  <!-- 法术详情弹窗 -->
+  <view class="cd-detail-mask" wx:if="{{spellDetail}}" catchtap="closeSpellDetail">
+    <view class="cd-detail-panel" catchtap="stopProp">
+      <view class="cd-detail-head">
+        <view class="cd-detail-titles">
+          <text class="cd-detail-title">{{spellDetail.title}}</text>
+          <text class="cd-detail-sub" wx:if="{{spellDetail.badge}}">{{spellDetail.badge}}</text>
+          <text class="cd-detail-en" wx:if="{{spellDetail.subtitle}}">{{spellDetail.subtitle}}</text>
+        </view>
+        <view class="cd-detail-close" catchtap="closeSpellDetail">✕</view>
+      </view>
+      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
+        <view class="cd-detail-sec" wx:for="{{spellDetail.sections}}" wx:key="label">
+          <text class="cd-detail-label">{{item.label}}</text>
+          <text class="cd-detail-text">{{item.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 技能详情弹窗 -->
+  <view class="cd-detail-mask" wx:if="{{skillDetail}}" catchtap="closeSkillDetail">
+    <view class="cd-detail-panel" catchtap="stopProp">
+      <view class="cd-detail-head">
+        <view class="cd-detail-titles">
+          <text class="cd-detail-title">{{skillDetail.title}}</text>
+          <text class="cd-detail-sub" wx:if="{{skillDetail.badge}}">{{skillDetail.badge}}</text>
+          <text class="cd-detail-en" wx:if="{{skillDetail.subtitle}}">{{skillDetail.subtitle}}</text>
+        </view>
+        <view class="cd-detail-close" catchtap="closeSkillDetail">✕</view>
+      </view>
+      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
+        <view class="cd-detail-sec" wx:for="{{skillDetail.sections}}" wx:key="label">
+          <text class="cd-detail-label">{{item.label}}</text>
+          <text class="cd-detail-text">{{item.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 职业特性详情弹窗 -->
+  <view class="cd-detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
+    <view class="cd-detail-panel" catchtap="stopProp">
+      <view class="cd-detail-head">
+        <view class="cd-detail-titles">
+          <text class="cd-detail-title">{{featureDetail.title}}</text>
+          <text class="cd-detail-sub" wx:if="{{featureDetail.badge}}">{{featureDetail.badge}}</text>
+          <text class="cd-detail-en" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
+        </view>
+        <view class="cd-detail-close" catchtap="closeFeatureDetail">✕</view>
+      </view>
+      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
+        <view class="cd-detail-sec" wx:for="{{featureDetail.sections}}" wx:key="label">
+          <text class="cd-detail-label">{{item.label}}</text>
+          <text class="cd-detail-text">{{item.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

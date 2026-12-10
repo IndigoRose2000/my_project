@@ -1,19 +1,18 @@
 <!--pages/equipment/equipment.wxml-->
-<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}}">
+<view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}">
 
-  <!-- 顶栏：返回 + 标题 + 版本切换 -->
+  <!-- 顶栏：返回 + 版本切换 + 页名（与建卡页同款） -->
   <view class="header" style="{{headerStyle}}">
     <view class="head-left">
       <view class="back-home" bindtap="goBack">‹</view>
-      <view class="brand">
-        <text class="brand-title">DND5e/5.5e</text>
-        <text class="brand-sub">装备道具查询</text>
+      <view class="seg">
+        <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
+        <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
       </view>
     </view>
-    <view class="seg">
-      <view class="seg-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" bindtap="onEdition">5e</view>
-      <view class="seg-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" bindtap="onEdition">5.5e</view>
-    </view>
+    <text class="head-title">装备道具查询</text>
+    <!-- 右上角留空，避让小程序胶囊按钮 -->
+    <view class="head-right-spacer"></view>
   </view>
 
   <!-- 三页签 -->
@@ -181,23 +180,25 @@
       </view>
     </view>
 
-    <scroll-view class="sheet-body" scroll-y show-scrollbar="{{false}}">
-      <view class="body-inner">
-        <block wx:for="{{detail.sections}}" wx:key="title">
-          <view class="sec-title">{{item.title}}</view>
-          <block wx:if="{{item.text}}">
-            <text class="sec-text" user-select>{{item.text}}</text>
+    <view class="sheet-body-wrap">
+      <scroll-view class="sheet-body" scroll-y show-scrollbar="{{false}}">
+        <view class="body-inner">
+          <block wx:for="{{detail.sections}}" wx:key="title">
+            <view class="sec-title">{{item.title}}</view>
+            <block wx:if="{{item.text}}">
+              <text class="sec-text" user-select>{{item.text}}</text>
+            </block>
+            <block wx:if="{{item.items}}">
+              <view class="kv" wx:for="{{item.items}}" wx:for-item="kv" wx:key="name">
+                <text class="kv-name">{{kv.name}}</text>
+                <text class="kv-desc">{{kv.desc}}</text>
+              </view>
+            </block>
           </block>
-          <block wx:if="{{item.items}}">
-            <view class="kv" wx:for="{{item.items}}" wx:for-item="kv" wx:key="name">
-              <text class="kv-name">{{kv.name}}</text>
-              <text class="kv-desc">{{kv.desc}}</text>
-            </view>
-          </block>
-        </block>
-        <view class="no-desc" wx:if="{{!detail.sections.length}}">暂无更多说明</view>
-      </view>
-    </scroll-view>
+          <view class="no-desc" wx:if="{{!detail.sections.length}}">暂无更多说明</view>
+        </view>
+      </scroll-view>
+    </view>
   </view>
 
 </view>

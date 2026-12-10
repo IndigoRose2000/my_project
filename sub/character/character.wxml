@@ -1,0 +1,363 @@
+<!--pages/character/character.wxml-->
+<view class="char {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}" style="{{statusStyle}}">
+  <!-- 顶部建卡预览（点击空白区域跳转详细页；右上角留给小程序胶囊按钮） -->
+  <view class="preview" bindtap="goDetail">
+    <view class="pv-top" style="{{topStyle}}">
+      <view class="back" catchtap="goBack">‹</view>
+      <view class="edition-seg">
+        <view class="edition-item {{edition === '2014' ? 'is-on' : ''}}" data-ed="2014" catchtap="onEdition">5e</view>
+        <view class="edition-item {{edition === '2024' ? 'is-on' : ''}}" data-ed="2024" catchtap="onEdition">5.5e</view>
+      </view>
+      <text class="pv-title">建卡预览 <text class="pv-more">›</text></text>
+      <view class="pv-top-spacer"></view>
+    </view>
+
+    <view class="pv-main">
+      <input class="name-input" type="text" value="{{name}}" bindinput="onName"
+             placeholder="输入冒险者名字" placeholder-class="name-ph" catchtap="stopProp" />
+      <view class="lv-pick-wrap" catchtap="stopProp">
+        <picker mode="selector" range="{{levelRange}}" value="{{levelIndex}}" bindchange="onLevelChange">
+          <view class="lv-pick">等级 {{level}} <text class="caret">▾</text></view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="pv-chips" wx:if="{{chips.length}}">
+      <view class="chip" wx:for="{{chips}}" wx:key="label">
+        <text class="chip-k">{{item.label}}</text>
+        <text class="chip-v">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="pv-abilities">
+      <view class="ab" wx:for="{{abilities}}" wx:key="key">
+        <text class="ab-k">{{item.short}}</text>
+        <text class="ab-v">{{item.value}}</text>
+        <text class="ab-m">{{item.mod}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主体：左侧类目 + 右侧选项 -->
+  <view class="builder">
+    <scroll-view class="sidebar" scroll-y show-scrollbar="{{false}}">
+      <view class="side-title">创建步骤</view>
+      <view class="cat {{activeCat === item.key ? 'is-on' : ''}}"
+            wx:for="{{categories}}" wx:key="key"
+            data-key="{{item.key}}" bindtap="switchCat">
+        <text class="cat-icon">{{item.icon}}</text>
+        <text class="cat-label">{{item.label}}</text>
+        <text class="cat-arrow" wx:if="{{activeCat === item.key}}">›</text>
+      </view>
+      <view class="reset-btn" bindtap="onReset" hover-class="is-tap">重置角色卡</view>
+    </scroll-view>
+
+    <scroll-view class="content" scroll-y scroll-top="{{scrollTop}}" bindscroll="onScroll"
+                 show-scrollbar="{{false}}">
+      <view class="content-head">
+        <text class="ch-title">{{activeLabel}}</text>
+        <text class="ch-badge" wx:if="{{activeCat === 'ability'}}">3 ~ 30</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'class' && skillLimit}}">技能熟练 {{skillCount}} / {{skillLimit}}</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'feature' && featureTotal}}">已获得 {{featureAcquired}} / {{featureTotal}} 项</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'spell' && spellLimit}}">已选 {{spellCount}} / {{spellLimit}}</text>
+        <text class="ch-badge is-warn" wx:elif="{{activeCat === 'spell' && !spellLimit}}">无装配额度</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'feat' && featFreeMode}}">自由模式 · 不限名额</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'feat' && featCapacity}}">专长 {{featCount}} / {{featCapacity}}</text>
+        <text class="ch-badge is-warn" wx:elif="{{activeCat === 'feat'}}">未解锁</text>
+        <text class="ch-badge" wx:elif="{{activeCat === 'subclass' && !subclassUnlocked}}">等级解锁</text>
+      </view>
+
+      <view class="spell-search" wx:if="{{activeCat === 'spell'}}">
+        <input type="text" value="{{spellQuery}}" bindinput="onSpellSearch"
+               placeholder="搜索法术名 / 英文名" placeholder-class="sp-ph" />
+        <view class="spell-filter">
+          <picker mode="selector" range="{{spellRingRange}}" value="{{spellRingIndex}}" bindchange="onSpellRing">
+            <view class="sf-pick">{{spellRingRange[spellRingIndex]}} <text class="sf-caret">▾</text></view>
+          </picker>
+          <picker mode="selector" range="{{spellSchoolRange}}" value="{{spellSchoolIndex}}" bindchange="onSpellSchool">
+            <view class="sf-pick">{{spellSchoolRange[spellSchoolIndex]}} <text class="sf-caret">▾</text></view>
+          </picker>
+          <view class="sf-order {{spellDesc ? 'is-desc' : ''}}" bindtap="toggleSpellOrder">
+            {{spellDesc ? '倒序 ↓' : '顺序 ↑'}}
+          </view>
+        </view>
+        <text class="spell-hint" wx:if="{{spellHint}}">{{spellHint}}</text>
+        <text class="spell-limit" wx:if="{{spellLimit}}">可装配 {{spellLimit}} 道 · 已选 {{spellCount}} 道（戏法不占额度）</text>
+      </view>
+
+      <!-- 职业类目：已选职业（含兼职）管理 -->
+      <block wx:if="{{activeCat === 'class'}}">
+        <view class="mc-panel">
+          <view class="mc-guide">{{mcGuide}}</view>
+          <view class="mc-sum" wx:if="{{classes.length}}">
+            <text>总等级 {{classSum}}</text>
+            <text>熟练加值 +{{mcProfBonus}}</text>
+          </view>
+          <view class="mc-skill-hint" wx:if="{{skillUsage}}">技能熟练名额：{{skillUsage}}</view>
+          <view class="mc-warn" wx:if="{{!classPrereq.ok}}">
+            <text class="mc-warn-t">⚠ 兼职先决不满足</text>
+            <view class="mc-warn-i" wx:for="{{classPrereq.issues}}" wx:key="name">{{item.name}} 需 {{item.need}}</view>
+          </view>
+          <view class="mc-class" wx:for="{{classes}}" wx:key="name">
+            <view class="mc-class-top">
+              <text class="mc-class-name">{{item.name}}<text class="mc-main-tag" wx:if="{{index === 0}}">主</text></text>
+              <view class="mc-lv-ctrl">
+                <view class="mc-lv-btn" data-index="{{index}}" data-delta="-1" catchtap="onClassLevelDelta">−</view>
+                <text class="mc-lv-val">LV {{item.level}}</text>
+                <view class="mc-lv-btn" data-index="{{index}}" data-delta="1" catchtap="onClassLevelDelta">＋</view>
+              </view>
+            </view>
+            <view class="mc-class-sub" wx:if="{{classSubRanges[index] && classSubRanges[index].length}}">
+              <text class="mc-sub-label">子职</text>
+              <picker mode="selector" range="{{classSubRanges[index]}}" value="{{classSubIndex[index]}}" data-index="{{index}}" bindchange="onClassSubclassChange">
+                <view class="mc-sub-pick">{{classes[index].subclass || '未选择'}} ▾</view>
+              </picker>
+            </view>
+
+            <!-- 该职业的技能熟练（本职自选 / 子职授予 / 特性授予，均受名额限制） -->
+            <view class="cs-panel" wx:if="{{classSkillGroups[index]}}">
+              <block wx:if="{{classSkillGroups[index].main}}">
+                <view class="cs-head">
+                  <text class="cs-title">技能熟练</text>
+                  <text class="cs-count">已选 {{classSkillGroups[index].main.used}} / {{classSkillGroups[index].main.count}}</text>
+                </view>
+                <view class="cs-list">
+                  <view class="cs-chip {{item.selected ? 'is-on' : ''}} {{item.blocked ? 'is-off' : ''}} {{item.elsewhere ? 'is-other' : ''}}"
+                        wx:for="{{classSkillGroups[index].main.options}}" wx:key="key"
+                        data-key="{{item.key}}" bindtap="toggleClassSkill">
+                    <text class="cs-name">{{item.name}}</text>
+                    <view class="cs-i" data-key="{{item.key}}" catchtap="showSkillDetail">ⓘ</view>
+                  </view>
+                </view>
+              </block>
+
+              <block wx:if="{{classSkillGroups[index].sub}}">
+                <view class="cs-head cs-head-sub">
+                  <text class="cs-title">{{classSkillGroups[index].sub.title}}</text>
+                  <text class="cs-count">已选 {{classSkillGroups[index].sub.used}} / {{classSkillGroups[index].sub.count}}</text>
+                </view>
+                <text class="cs-note" wx:if="{{classSkillGroups[index].sub.note}}">{{classSkillGroups[index].sub.note}}</text>
+                <view class="cs-list">
+                  <view class="cs-chip {{item.selected ? 'is-on' : ''}} {{item.blocked ? 'is-off' : ''}} {{item.elsewhere ? 'is-other' : ''}}"
+                        wx:for="{{classSkillGroups[index].sub.options}}" wx:key="key"
+                        data-key="{{item.key}}" bindtap="toggleClassSkill">
+                    <text class="cs-name">{{item.name}}</text>
+                    <view class="cs-i" data-key="{{item.key}}" catchtap="showSkillDetail">ⓘ</view>
+                  </view>
+                </view>
+              </block>
+
+              <block wx:if="{{classSkillGroups[index].bonus}}">
+                <view class="cs-head cs-head-bonus">
+                  <text class="cs-title">{{classSkillGroups[index].bonus.title}}</text>
+                  <text class="cs-count">已选 {{classSkillGroups[index].bonus.used}} / {{classSkillGroups[index].bonus.count}}</text>
+                </view>
+                <text class="cs-note" wx:if="{{classSkillGroups[index].bonus.note}}">{{classSkillGroups[index].bonus.note}}</text>
+                <view class="cs-list">
+                  <view class="cs-chip {{item.selected ? 'is-on' : ''}} {{item.blocked ? 'is-off' : ''}} {{item.elsewhere ? 'is-other' : ''}}"
+                        wx:for="{{classSkillGroups[index].bonus.options}}" wx:key="key"
+                        data-key="{{item.key}}" bindtap="toggleClassSkill">
+                    <text class="cs-name">{{item.name}}</text>
+                    <view class="cs-i" data-key="{{item.key}}" catchtap="showSkillDetail">ⓘ</view>
+                  </view>
+                </view>
+              </block>
+
+              <text class="cs-noGrant" wx:if="{{classSkillGroups[index].noGrantText}}">{{classSkillGroups[index].noGrantText}}</text>
+            </view>
+          </view>
+
+          <!-- 固定技能：背景 / 种族自动获得，只读灰框 -->
+          <view class="cs-fixed" wx:if="{{autoSkillList.length}}">
+            <view class="cs-head">
+              <text class="cs-title">固定技能</text>
+              <text class="cs-count">自动获得 · 不占名额</text>
+            </view>
+            <view class="cs-list">
+              <view class="cs-chip is-fixed" wx:for="{{autoSkillList}}" wx:key="key"
+                    data-key="{{item.key}}" bindtap="showSkillDetail">
+                <text class="cs-name">{{item.name}}</text>
+                <text class="cs-src">{{item.source}}</text>
+                <view class="cs-i" data-key="{{item.key}}" catchtap="showSkillDetail">ⓘ</view>
+              </view>
+            </view>
+          </view>
+          <view class="mc-tip" wx:if="{{classes.length === 1}}">选择第二个职业即可开始兼职；职业等级之和为角色总等级（上限 20）。</view>
+        </view>
+
+        <!-- 职业选项：未选职业时为「起始职业」，已选后用于添加兼职 -->
+        <view class="class-pick">
+          <view class="cp-head">
+            <text class="cp-title">{{classes.length ? '添加兼职职业' : '选择起始职业'}}</text>
+            <text class="cp-hint">点击职业卡片即可；再点已选职业可移除</text>
+          </view>
+          <view class="opt-row {{item.selected ? 'is-on' : ''}}"
+                wx:for="{{rows}}" wx:key="id"
+                data-id="{{item.id}}" data-name="{{item.name}}" bindtap="toggleOption">
+            <view class="opt-main">
+              <text class="opt-name">{{item.name}}<text class="cp-main-tag" wx:if="{{item.selected}}">已选</text></text>
+              <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            </view>
+            <view class="opt-detail" wx:if="{{item.detailable}}" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="showOptionDetail">ⓘ</view>
+          </view>
+          <view class="empty" wx:if="{{!rows.length}}">暂无可选职业</view>
+        </view>
+      </block>
+
+      <block wx:elif="{{activeCat === 'feature'}}">
+        <!-- 职业特性：狂暴 / 至圣斩 这类随等级获得的职业能力（含子职特性） -->
+        <view class="ft-empty" wx:if="{{!classes.length}}">请先在「职业」类目选择职业，这里会按等级列出已获得的职业特性。</view>
+        <view class="ft-class" wx:for="{{featureGroups}}" wx:for-item="grp" wx:key="idx">
+          <view class="ft-head">
+            <view class="ft-head-main">
+              <text class="ft-name">{{grp.name}}</text>
+              <text class="ft-main-tag" wx:if="{{grp.isMain}}">主</text>
+              <text class="ft-lv">LV {{grp.level}}</text>
+            </view>
+            <text class="ft-count">{{grp.gotCount}} / {{grp.total}} 项</text>
+          </view>
+          <view class="ft-sub-line" wx:if="{{grp.subclass}}">子职 · {{grp.subclass}}</view>
+
+          <view class="ft-row {{item.got ? '' : 'is-pending'}}" wx:for="{{grp.items}}" wx:for-item="item" wx:key="fid">
+            <view class="ft-lv-tag">{{item.lv}}</view>
+            <view class="ft-body" data-idx="{{grp.idx}}" data-fid="{{item.fid}}" bindtap="showFeatureDetail">
+              <view class="ft-title-line">
+                <text class="ft-title">{{item.name}}</text>
+                <text class="ft-en" wx:if="{{item.nameEn}}">{{item.nameEn}}</text>
+                <text class="ft-kind {{item.kind === '子职' ? 'is-sub' : ''}}">{{item.kind}}</text>
+              </view>
+              <view class="ft-meta" wx:if="{{item.cat || item.limit}}">
+                <text class="ft-cat" wx:if="{{item.cat}}">{{item.cat}}</text>
+                <text class="ft-limit" wx:if="{{item.limit}}">{{item.limit}}</text>
+              </view>
+              <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            </view>
+            <view class="ft-btn" data-idx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="showFeatureDetail">详情</view>
+          </view>
+
+          <view class="ft-toggle" wx:if="{{grp.pendingCount}}" data-idx="{{grp.idx}}" bindtap="toggleFeatureAll">
+            {{grp.all ? '收起未获得的 ' + grp.pendingCount + ' 项' : '展开更强的 ' + grp.pendingCount + ' 项 ↑'}}
+          </view>
+          <text class="ft-note" wx:if="{{grp.empty}}">{{grp.emptyText}}</text>
+        </view>
+      </block>
+
+      <block wx:elif="{{activeCat === 'ability'}}">
+        <view class="opt-row ability-row" wx:for="{{abilities}}" wx:key="key">
+          <view class="ab-info">
+            <text class="ab-name">{{item.label}}</text>
+            <text class="ab-sub">{{item.short}} · 调整值 {{item.mod}}</text>
+          </view>
+          <view class="ab-ctrl">
+            <view class="ab-btn" data-key="{{item.key}}" data-delta="-1" bindtap="onAbilityDelta">−</view>
+            <text class="ab-val">{{item.value}}</text>
+            <view class="ab-btn" data-key="{{item.key}}" data-delta="1" bindtap="onAbilityDelta">＋</view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <!-- 专长：规则名额（达到属性提升等级即累计） + 自由模式开关 -->
+        <view class="feat-bar" wx:if="{{activeCat === 'feat'}}">
+          <view class="feat-bar-info">
+            <text class="feat-bar-t">{{featBarTitle}}</text>
+            <text class="feat-bar-s">{{featHint}}</text>
+          </view>
+          <view class="feat-switch {{featFreeMode ? 'is-on' : ''}}" bindtap="toggleFeatFree">
+            <text class="feat-switch-t">{{featFreeMode ? '自由模式' : '规则名额'}}</text>
+          </view>
+        </view>
+
+        <view class="opt-row {{item.selected ? 'is-on' : ''}} {{item.disabled || item.locked ? 'is-off' : ''}}"
+              wx:for="{{rows}}" wx:key="id"
+              data-id="{{item.id}}" data-name="{{item.name}}" bindtap="toggleOption">
+          <view class="ring-tag" wx:if="{{item.ring}}">{{item.ring}}</view>
+          <view class="opt-main">
+            <text class="opt-name">{{item.name}}<text class="opt-recommend" wx:if="{{item.recommended}}">荐</text></text>
+            <text class="opt-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="opt-lock" wx:if="{{item.locked}}">🔒</text>
+          <view class="opt-detail" wx:if="{{item.detailable}}" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="showOptionDetail">ⓘ</view>
+          <text class="opt-check {{item.selected ? 'is-on' : ''}}">{{item.selected ? '✓' : ''}}</text>
+        </view>
+        <view class="level-note" wx:if="{{activeCat === 'feat' && featCount > featCapacity}}">已选 {{featCount}} 个专长，超出规则名额 {{featCount - featCapacity}} 个（自由模式 · 规则外）</view>
+        <view class="empty" wx:if="{{!rows.length && !spellHint && activeCat !== 'spell'}}">暂无可选项</view>
+      </block>
+
+      <!-- 兼职规则派生汇总（仅职业 / 子职类目展示，避免其它步骤干扰） -->
+      <block wx:if="{{classes.length > 1 && (activeCat === 'class' || activeCat === 'subclass')}}">
+        <view class="mc-summary">
+          <view class="mc-summary-t">兼职规则汇总</view>
+          <view class="mc-summary-row" wx:if="{{mcCaster && (mcCaster.hasSpellcasting || mcCaster.hasPact)}}">
+            <text class="mc-summary-k">施法</text>
+            <text class="mc-summary-v">{{mcCaster.detail}}{{mcSlotText ? '；法术位 ' + mcSlotText : ''}}{{mcCaster.hasPact ? '；契约法术位 ' + mcCaster.pactSlots : ''}}</text>
+          </view>
+          <view class="mc-summary-row" wx:for="{{mcProficiencies}}" wx:key="name">
+            <text class="mc-summary-k">{{item.name}}兼职熟练</text>
+            <text class="mc-summary-v">{{item.text}}</text>
+          </view>
+          <view class="mc-summary-row" wx:for="{{mcConflicts}}" wx:key="title">
+            <text class="mc-summary-k">{{item.title}}</text>
+            <text class="mc-summary-v">{{item.text}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 数据丢失提示（本地缓存，不联网/不登录）——只在「属性」步骤底部保留一处 -->
+      <view class="note-box" wx:if="{{activeCat === 'ability'}}">
+        <view class="note-head">
+          <text class="note-title">⚠ 记录仅保存在本机</text>
+          <view class="note-copy" bindtap="copyBuild" hover-class="is-tap">复制当前记录</view>
+        </view>
+        <text class="note-line">5e 与 5.5e 分开保存，切换版本不会互相清空。但以下情况会丢失记录：点「重置角色卡」、清除微信小程序缓存或删除小程序、更换手机或重装微信。</text>
+        <text class="note-line">建议建卡过程中及时记录（复制上面的记录或截图），以免重填。</text>
+      </view>
+
+      <view class="content-tail"></view>
+    </scroll-view>
+  </view>
+
+  <view class="to-top" wx:if="{{showTop}}" bindtap="backToTop">
+    <text class="to-top-arrow">↑</text>
+    <text class="to-top-label">顶端</text>
+  </view>
+
+  <!-- 选项详情弹窗 -->
+  <view class="detail-mask" wx:if="{{detail}}" catchtap="closeOptionDetail">
+    <view class="detail-panel" catchtap="stopProp">
+      <view class="detail-head">
+        <text class="detail-title">{{detail.title}}</text>
+        <text class="detail-sub" wx:if="{{detail.subtitle}}">{{detail.subtitle}}</text>
+        <view class="detail-close" catchtap="closeOptionDetail">✕</view>
+      </view>
+      <scroll-view class="detail-body" scroll-y show-scrollbar="{{false}}">
+        <block wx:for="{{detail.sections}}" wx:for-item="sec" wx:key="label">
+          <view class="detail-sec">
+            <text class="detail-sec-label">{{sec.label}}</text>
+            <text class="detail-sec-text">{{sec.text}}</text>
+          </view>
+        </block>
+        <view class="detail-empty" wx:if="{{!detail.sections.length}}">暂无更多信息</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 职业特性详情弹窗 -->
+  <view class="detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
+    <view class="detail-panel" catchtap="stopProp">
+      <view class="detail-head">
+        <text class="detail-title">{{featureDetail.title}}</text>
+        <text class="detail-sub" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
+        <view class="detail-close" catchtap="closeFeatureDetail">✕</view>
+      </view>
+      <scroll-view class="detail-body" scroll-y show-scrollbar="{{false}}">
+        <block wx:for="{{featureDetail.sections}}" wx:for-item="sec" wx:key="label">
+          <view class="detail-sec">
+            <text class="detail-sec-label">{{sec.label}}</text>
+            <text class="detail-sec-text">{{sec.text}}</text>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

@@ -219,6 +219,115 @@ function calcSpellcasting(classes, edition) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * 可装配法术（准备/已知数量）
+ *
+ * 2014：吟游诗人/术士/魔契师/游侠按「已知法术」表；牧师/德鲁伊/圣武士/法师按「施法属性调整值 + 本职等级」；
+ *       奥法骑士/诡术师按子职 1/3 施法表。已知法术升级换 1 道；准备法术长休可重备。
+ * 2024：所有施法职业改为职业表「Prepared Spells」列；吟游诗人/术士/魔契师升级换 1 道，
+ *       牧师/德鲁伊/法师长休可全部重备，圣武士/游侠长休换 1 道，奥法骑士/诡术师升级换 1 道。
+ * 数据来源：DND5e PHB / DND2024 PHB（D&D Beyond 职业表、5.5e 免费规则「Spell Preparation by Class」表）。
+ * ------------------------------------------------------------------ */
+
+// 2014 已知法术数量表（索引 = 本职等级）
+var KNOWN_2014 = {
+  '吟游诗人': [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22],
+  '术士': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15],
+  '魔契师': [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+  '游侠': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+  '奥法骑士': [0, 0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11],
+  '诡术师': [0, 0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11]
+}
+
+// 2024 Prepared Spells 数量表（索引 = 本职等级）
+var PREPARED_2024 = {
+  '吟游诗人': [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  '牧师': [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  '德鲁伊': [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  '圣武士': [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
+  '游侠': [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
+  '术士': [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  '魔契师': [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+  '法师': [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25],
+  '奥法骑士': [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13],
+  '诡术师': [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13]
+}
+
+var CAST_ABILITY = {
+  '吟游诗人': 'cha', '牧师': 'wis', '德鲁伊': 'wis', '圣武士': 'cha', '游侠': 'wis',
+  '术士': 'cha', '魔契师': 'cha', '法师': 'int', '奥法骑士': 'int', '诡术师': 'int'
+}
+var CHANGE_TEXT = {
+  level: '升级时更换 1 道',
+  longRestAny: '每次长休可全部重备',
+  longRestOne: '每次长休可更换 1 道'
+}
+var CHANGE_2024 = {
+  '吟游诗人': 'level', '术士': 'level', '魔契师': 'level', '奥法骑士': 'level', '诡术师': 'level',
+  '牧师': 'longRestAny', '德鲁伊': 'longRestAny', '法师': 'longRestAny',
+  '圣武士': 'longRestOne', '游侠': 'longRestOne'
+}
+
+/**
+ * 计算每个施法职业可装配（准备/已知）的法术数量。
+ * 兼职时按各职业独立计算再求和；子职施法（奥法骑士/诡术师）按子职表单独计算。
+ * 返回 { total, classes:[{ name, level, count, mode, change, changeText, ability, detail }] }
+ */
+function spellPreparation(classes, abilities, edition) {
+  var am = abilityMap(abilities)
+  var out = []
+  ;(classes || []).forEach(function (c) {
+    var name = normClass(c.name)
+    var sub = c.subclass || ''
+    var lv = Math.max(0, Number(c.level) || 0)
+    if (lv < 1) return
+    var key = ''
+    if ((name === '战士' && sub === '奥法骑士') || (name === '游荡者' && sub === '诡术师')) key = sub
+    else if (PREPARED_2024[name] || KNOWN_2014[name] || CAST_ABILITY[name]) key = name
+    else return
+
+    var count = 0
+    var mode = ''
+    var change = ''
+    var detail = ''
+    if (edition === '2024' && PREPARED_2024[key]) {
+      count = PREPARED_2024[key][Math.min(lv, 20) - 1] || 0
+      mode = '准备法术'
+      change = CHANGE_2024[key] || 'level'
+      detail = '按 2024 ' + key + ' 职业表（本职 ' + lv + ' 级）'
+    } else if (edition !== '2024' && KNOWN_2014[key]) {
+      count = KNOWN_2014[key][Math.min(lv, 20) - 1] || 0
+      mode = '已知法术'
+      change = 'level'
+      detail = '按 2014 ' + key + ' 已知法术表（本职 ' + lv + ' 级）'
+    } else if (edition !== '2024' && CAST_ABILITY[key]) {
+      var ab = CAST_ABILITY[key]
+      var mod = Math.floor(((am[ab] || 10) - 10) / 2)
+      count = Math.max(1, lv + mod)
+      mode = '准备法术'
+      change = 'longRestAny'
+      detail = abilityLabel(ab) + '调整值 ' + (mod >= 0 ? '+' + mod : mod) + ' + ' + key + '等级 ' + lv
+    } else {
+      return
+    }
+    if (count <= 0) return
+    out.push({
+      name: c.name,
+      key: key,
+      level: lv,
+      count: count,
+      mode: mode,
+      change: change,
+      changeText: CHANGE_TEXT[change] || '',
+      ability: CAST_ABILITY[key] || '',
+      detail: detail
+    })
+  })
+  var total = 0
+  out.forEach(function (x) { total += x.count })
+  return { total: total, classes: out }
+}
+
 /** 熟练加值：按角色总等级（1-4 +2 / 5-8 +3 / 9-12 +4 / 13-16 +5 / 17-20 +6） */
 function proficiencyBonus(classes) {
   var lv = totalLevel(classes)
@@ -308,6 +417,7 @@ module.exports = {
   totalLevel: totalLevel,
   checkPrerequisites: checkPrerequisites,
   calcSpellcasting: calcSpellcasting,
+  spellPreparation: spellPreparation,
   proficiencyBonus: proficiencyBonus,
   multiclassProficiencies: multiclassProficiencies,
   featureConflicts: featureConflicts,

@@ -8,6 +8,7 @@
  *  - 任何筛选/版本变化都清空底部详情。
  */
 var svc = require('../../services/spellService')
+var entry = require('../../services/entryGuard')
 var app = getApp()
 
 var PAGE_SIZE = 500
@@ -103,6 +104,7 @@ Page({
     keyword: '',
     isLandscape: false,
     isWide: false,
+    isNarrow: false,
     theme: 'dark',
 
     conditions: [],
@@ -120,13 +122,71 @@ Page({
     detail: null,
     dragY: 0,
     dragging: false,
-    hasCondition: false
+    hasCondition: false,
+    // 资料范围：DLC 多选
+    dlcs: [],
+    selectedDlcs: [],
+    dlcLabel: '仅原版',
+    dlcMenuOpen: false
   },
 
   onLoad: function () {
+    // 入口兜底：非主页冷启动（部分机型会恢复上次页面）一律回主页
+    if (entry.guardHome()) return
     this.computeNav()
     this.applyTheme()
+    this.initDlcs()
     this.setData({ conditions: [emptyCondition()] })
+    this.applyFilters()
+  },
+
+  /* ---------------- 资料范围（DLC） ---------------- */
+
+  /** 初始化 DLC 选项，默认全部不勾选（仅核心原版） */
+  initDlcs: function () {
+    var list = svc.getDlcs().map(function (d) {
+      return { code: d.code, name: d.name, count: d.count, checked: false }
+    })
+    this.setData({ dlcs: list, selectedDlcs: [], dlcLabel: '仅原版', dlcMenuOpen: false })
+  },
+
+  /** 展开 / 收起 DLC 下拉（展开时点空白关闭由 closeDlcMenu 完成） */
+  toggleDlcMenu: function () {
+    this.setData({ dlcMenuOpen: !this.data.dlcMenuOpen })
+  },
+
+  closeDlcMenu: function () {
+    this.setData({ dlcMenuOpen: false })
+  },
+
+  /** 勾选 / 取消某个 DLC */
+  toggleDlc: function (e) {
+    var code = e.currentTarget.dataset.code
+    if (!code) return
+    var list = this.data.dlcs.map(function (d) {
+      if (d.code === code) d.checked = !d.checked
+      return d
+    })
+    this.syncDlcSelection(list)
+  },
+
+  selectAllDlc: function () {
+    var list = this.data.dlcs.map(function (d) { d.checked = true; return d })
+    this.syncDlcSelection(list)
+  },
+
+  clearDlc: function () {
+    var list = this.data.dlcs.map(function (d) { d.checked = false; return d })
+    this.syncDlcSelection(list)
+  },
+
+  /** 汇总勾选结果 -> 更新标签并重查 */
+  syncDlcSelection: function (list) {
+    var picked = list.filter(function (d) { return d.checked }).map(function (d) { return d.code })
+    var label = '仅原版'
+    if (picked.length === 1) label = '原版 +' + (list.filter(function (d) { return d.code === picked[0] })[0].name)
+    else if (picked.length > 1) label = '原版 +' + picked.length + ' 个 DLC'
+    this.setData({ dlcs: list, selectedDlcs: picked, dlcLabel: label })
     this.applyFilters()
   },
 
@@ -164,7 +224,8 @@ Page({
       headerStyle: 'padding-top:' + statusBar + 'px; height:' + (statusBar + navH) +
         'px; padding-right:' + rightGap + 'px;',
       isLandscape: ww > wh,
-      isWide: ww >= 600
+      isWide: ww >= 600,
+      isNarrow: ww > 0 && ww < 360
     })
   },
 
@@ -301,6 +362,7 @@ Page({
       keyword: this.data.keyword || '',
       sort: this.data.sort,
       desc: this.data.desc,
+      dlcs: this.data.selectedDlcs,
       page: 1,
       pageSize: PAGE_SIZE
     }
@@ -409,6 +471,9 @@ Page({
       nameEn: detail.nameEn,
       levelLabel: detail.levelLabel,
       levelNum: lv,
+      source: detail.source || 'core',
+      dlc: detail.dlc || '',
+      dlcName: detail.dlcName || '',
       levelIcon: pickRes(LEVEL_ICON, lv),
       art: pickRes(SPELL_ART, detail.key),
       school: r.school,
@@ -423,8 +488,8 @@ Page({
   },
 
   onRowTap: function (e) {
-    var id = Number(e.currentTarget.dataset.id)
-    if (isNaN(id) || this.data.selectedId === id) return
+    var id = e.currentTarget.dataset.id
+    if (id === undefined || id === null || id === '' || this.data.selectedId === id) return
     var detail = svc.getDetail(id, this.data.edition)
     if (!detail) return
     this.setData({ selectedId: id, detail: this.buildDetailView(detail), dragY: 0, dragging: false })

@@ -1,0 +1,661 @@
+/* pages/character-detail/character-detail.wxss —— 角色档案（中土风古书做旧 + 金饰） */
+.cd {
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: linear-gradient(155deg, #0C111A 0%, #131C2A 60%, #1A2434 100%);
+  color: #E8DCC0;
+  overflow: hidden;
+  font-family: "Songti SC", "STSong", "PingFang SC", serif;
+}
+
+.cd-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border-bottom: 1rpx solid rgba(212, 175, 55, 0.2);
+}
+.back {
+  flex: 0 0 44rpx;
+  height: 44rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #D4AF37;
+  border: 1rpx solid rgba(212, 175, 55, 0.4);
+  border-radius: 10rpx;
+}
+.cd-title {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+  color: #F0D98A;
+}
+.cd-edition {
+  font-size: 20rpx;
+  font-weight: 400;
+  letter-spacing: 1rpx;
+  color: #D4AF37;
+}
+.cd-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.cd-card {
+  margin: 16rpx 20rpx 0;
+  padding: 20rpx 22rpx;
+  background: linear-gradient(180deg, #1B2231 0%, #161D2A 100%);
+  border: 1rpx solid #6B5326;
+  border-radius: 18rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.cd-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cd-name {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #F6EBCC;
+}
+.cd-lv {
+  font-size: 20rpx;
+  color: #E8DCC0;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1rpx solid rgba(212, 175, 55, 0.35);
+  border-radius: 999rpx;
+  padding: 4rpx 16rpx;
+}
+
+.cd-abilities {
+  display: flex;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(212, 175, 55, 0.15);
+}
+.cd-ab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cd-ab-k { font-size: 17rpx; color: #8C9AAD; letter-spacing: 1rpx; }
+.cd-ab-v { font-size: 26rpx; font-weight: 700; color: #F0D98A; line-height: 1.3; }
+.cd-ab-m { font-size: 16rpx; color: #9FB3C8; }
+
+.cd-sec-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #F0D98A;
+  letter-spacing: 2rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid rgba(212, 175, 55, 0.18);
+  margin-bottom: 12rpx;
+}
+.cd-sec-badge {
+  margin-left: 12rpx;
+  font-size: 18rpx;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #9FB0C4;
+}
+.cd.theme-light .cd-sec-badge { color: #5C7C99; }
+.cd-kv {
+  display: flex;
+  margin-bottom: 8rpx;
+}
+.cd-k {
+  flex: 0 0 140rpx;
+  font-size: 22rpx;
+  color: #8C9AAD;
+}
+.cd-v {
+  flex: 1;
+  font-size: 22rpx;
+  color: #E8DCC0;
+  line-height: 1.5;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-block {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(212, 175, 55, 0.12);
+}
+.cd-sub {
+  font-size: 22rpx;
+  color: #D4AF37;
+  margin-bottom: 8rpx;
+}
+.cd-text {
+  display: block;
+  font-size: 21rpx;
+  color: #B7C2D0;
+  line-height: 1.7;
+  font-family: "PingFang SC", sans-serif;
+  word-break: break-word;
+}
+.cd-trait {
+  margin-bottom: 12rpx;
+}
+.cd-trait-name {
+  display: block;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #E8DCC0;
+}
+.cd-trait-effect {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #94A3B5;
+  line-height: 1.6;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-spell-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid rgba(212, 175, 55, 0.1);
+}
+.cd-spell-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.cd-ring-tag {
+  flex: 0 0 auto;
+  width: 62rpx;
+  height: 40rpx;
+  line-height: 38rpx;
+  margin-right: 12rpx;
+  text-align: center;
+  font-size: 18rpx;
+  color: #12202F;
+  background: #D4AF37;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+}
+.cd-ring-tag.is-cantrip {
+  color: #F0D98A;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1rpx solid rgba(212, 175, 55, 0.4);
+}
+.cd-spell-info {
+  flex: 1;
+  min-width: 0;
+}
+.cd-spell-sub {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #8C9BB0;
+}
+.cd-spell-btn {
+  flex: 0 0 auto;
+  margin-left: 12rpx;
+  padding: 0 16rpx;
+  height: 44rpx;
+  line-height: 42rpx;
+  font-size: 19rpx;
+  color: #D4AF37;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1rpx solid rgba(212, 175, 55, 0.34);
+  border-radius: 999rpx;
+  box-sizing: border-box;
+}
+/* 施法位与可装配法术表 */
+.cd-slot-table {
+  margin-top: 12rpx;
+  border: 1rpx solid rgba(212, 175, 55, 0.2);
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+.cd-slot-head,
+.cd-slot-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 16rpx;
+}
+.cd-slot-head {
+  background: rgba(212, 175, 55, 0.10);
+}
+.cd-slot-row {
+  border-top: 1rpx solid rgba(212, 175, 55, 0.12);
+}
+.cd-slot-c {
+  flex: 1;
+  text-align: center;
+  font-size: 21rpx;
+  color: #E8DCC0;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-slot-head .cd-slot-c {
+  font-weight: 600;
+  color: #D4AF37;
+}
+/* 可装配法术（职业维度） */
+.cd-prep-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid rgba(212, 175, 55, 0.12);
+}
+.cd-prep-name {
+  font-size: 22rpx;
+  color: #F0D98A;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-prep-count {
+  font-size: 20rpx;
+  color: #C9B37A;
+  text-align: right;
+  font-family: "PingFang SC", sans-serif;
+}
+/* 技能表（环位表同款三列） */
+.cd-skill-table {
+  margin-top: 10rpx;
+  border: 1rpx solid rgba(212, 175, 55, 0.2);
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+.cd-skill-head,
+.cd-skill-row {
+  display: flex;
+  align-items: center;
+  padding: 9rpx 14rpx;
+}
+.cd-skill-head {
+  background: rgba(212, 175, 55, 0.1);
+}
+.cd-skill-row {
+  border-top: 1rpx solid rgba(212, 175, 55, 0.1);
+}
+.cd-skill-head .cd-sk-c1,
+.cd-skill-head .cd-sk-c2,
+.cd-skill-head .cd-sk-c3 {
+  font-size: 19rpx;
+  font-weight: 600;
+  color: #D4AF37;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-sk-c1 {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  font-size: 21rpx;
+  color: #E8DCC0;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-sk-c2 {
+  flex: 0 0 84rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #94A3B5;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-sk-c3 {
+  flex: 0 0 84rpx;
+  text-align: right;
+  font-size: 21rpx;
+  color: #C9B37A;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-skill-row.is-prof .cd-sk-c1 { color: #F0D98A; font-weight: 600; }
+.cd-skill-row.is-prof .cd-sk-c3 { color: #D4AF37; font-weight: 600; }
+.cd-skill-name { font-size: 20rpx; color: #E8DCC0; }
+.cd.theme-light .cd-skill-name { color: #17324D; }
+.cd-skill-table .cd-skill-src {
+  margin-left: 8rpx;
+  font-size: 17rpx;
+  color: #8C9AAD;
+  font-weight: 400;
+}
+.cd-tail { height: 24rpx; }
+
+/* ---------- 法术详情弹窗 ---------- */
+.cd-detail-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.58);
+}
+.cd-detail-panel {
+  width: 100%;
+  max-width: 640rpx;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1B2231 0%, #161D2A 100%);
+  border: 1rpx solid #6B5326;
+  border-radius: 18rpx;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.cd-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24rpx 24rpx 16rpx;
+  border-bottom: 1rpx solid rgba(212, 175, 55, 0.2);
+}
+.cd-detail-titles {
+  flex: 1;
+  min-width: 0;
+}
+.cd-detail-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #F0D98A;
+}
+.cd-detail-sub {
+  display: inline-block;
+  margin-top: 6rpx;
+  padding: 2rpx 12rpx;
+  font-size: 18rpx;
+  color: #12202F;
+  background: #D4AF37;
+  border-radius: 6rpx;
+}
+.cd-detail-en {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  color: #8C9BB0;
+}
+.cd-detail-close {
+  flex: 0 0 auto;
+  width: 48rpx;
+  height: 48rpx;
+  margin-left: 12rpx;
+  line-height: 46rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #D4AF37;
+  border: 1rpx solid rgba(212, 175, 55, 0.35);
+  border-radius: 50%;
+}
+.cd-detail-body {
+  flex: 1;
+  min-height: 0;
+  max-height: 62vh;
+  padding: 16rpx 24rpx 24rpx;
+  box-sizing: border-box;
+}
+.cd-detail-sec {
+  margin-bottom: 18rpx;
+}
+.cd-detail-label {
+  display: block;
+  margin-bottom: 6rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #D4AF37;
+  letter-spacing: 1rpx;
+}
+.cd-detail-text {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #DCE3EC;
+  font-family: "PingFang SC", sans-serif;
+  white-space: pre-wrap;
+}
+
+/* ---------- 横屏 / 大屏 ---------- */
+.cd.is-land .cd-card { margin: 10rpx 16rpx 0; padding: 14rpx 18rpx; }
+.cd.is-wide .cd-card { margin: 10px 14px 0; padding: 14px 16px; border-radius: 10px; }
+.cd.is-wide .cd-sec-title { font-size: 16px; }
+.cd.is-wide .cd-name { font-size: 20px; }
+.cd.is-wide .cd-v, .cd.is-wide .cd-text, .cd.is-wide .cd-trait-effect { font-size: 13px; }
+.cd.is-wide .cd-k { flex-basis: 90px; font-size: 13px; }
+
+/* ---------- 明亮蓝白主题 ---------- */
+.cd.theme-light {
+  background: linear-gradient(155deg, #EAF3FC 0%, #F4F9FD 60%, #E8F1FA 100%);
+  color: #1F3B54;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd.theme-light .cd-head { border-bottom-color: #E3EEF9; }
+.cd.theme-light .back { color: #2F6FA8; border-color: #C4DAEE; }
+.cd.theme-light .cd-title { color: #17324D; }
+.cd.theme-light .cd-edition { color: #2F6FA8; }
+.cd.theme-light .cd-card { background: #FFFFFF; border-color: #E3EEF9; box-shadow: 0 6rpx 18rpx rgba(47, 111, 168, 0.08); }
+.cd.theme-light .cd-name { color: #17324D; }
+.cd.theme-light .cd-lv { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
+.cd.theme-light .cd-abilities { border-top-color: #E4EFF8; }
+.cd.theme-light .cd-ab-k { color: #8AA4BC; }
+.cd.theme-light .cd-ab-v { color: #2F6FA8; }
+.cd.theme-light .cd-ab-m { color: #5C7C99; }
+.cd.theme-light .cd-sec-title { color: #17324D; border-bottom-color: #E4EFF8; }
+.cd.theme-light .cd-k { color: #8AA4BC; }
+.cd.theme-light .cd-v { color: #1F3B54; }
+.cd.theme-light .cd-block { border-top-color: #E4EFF8; }
+.cd.theme-light .cd-sub { color: #2F6FA8; }
+.cd.theme-light .cd-text { color: #4A6A87; }
+.cd.theme-light .cd-trait-name { color: #17324D; }
+.cd.theme-light .cd-trait-effect { color: #5C7C99; }
+.cd.theme-light .cd-skill-table { border-color: #C4DAEE; }
+.cd.theme-light .cd-skill-head { background: #EAF3FC; }
+.cd.theme-light .cd-skill-head .cd-sk-c1,
+.cd.theme-light .cd-skill-head .cd-sk-c2,
+.cd.theme-light .cd-skill-head .cd-sk-c3 { color: #2F6FA8; }
+.cd.theme-light .cd-skill-row { border-top-color: #E4EFF8; }
+.cd.theme-light .cd-sk-c1 { color: #17324D; }
+.cd.theme-light .cd-sk-c2 { color: #5C7C99; }
+.cd.theme-light .cd-sk-c3 { color: #3A6E9C; }
+.cd.theme-light .cd-skill-row.is-prof .cd-sk-c1 { color: #17324D; }
+.cd.theme-light .cd-skill-row.is-prof .cd-sk-c3 { color: #2F6FA8; }
+.cd.theme-light .cd-skill-name { color: #17324D; }
+.cd.theme-light .cd-skill-table .cd-skill-src { color: #8AA4BC; }
+.cd.theme-light .cd-spell-row { border-bottom-color: #E4EFF8; }
+.cd.theme-light .cd-slot-table { border-color: #C4DAEE; }
+.cd.theme-light .cd-slot-head { background: #EAF3FC; }
+.cd.theme-light .cd-slot-head .cd-slot-c { color: #2F6FA8; }
+.cd.theme-light .cd-slot-row { border-top-color: #E4EFF8; }
+.cd.theme-light .cd-slot-c { color: #1F3B54; }
+.cd.theme-light .cd-prep-row { border-bottom-color: #E4EFF8; }
+.cd.theme-light .cd-prep-name { color: #17324D; }
+.cd.theme-light .cd-prep-count { color: #2F6FA8; }
+
+/* 职业特性（按等级） */
+.cd-ft-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 10rpx 0;
+  border-top: 1rpx dashed rgba(212, 175, 55, 0.16);
+}
+.cd-ft-lv {
+  flex: 0 0 auto;
+  min-width: 38rpx;
+  height: 30rpx;
+  line-height: 28rpx;
+  margin-top: 2rpx;
+  padding: 0 6rpx;
+  text-align: center;
+  font-size: 17rpx;
+  color: #0C111A;
+  background: linear-gradient(135deg, #E4CB85, #B98E2E);
+  border-radius: 5rpx;
+  box-sizing: border-box;
+}
+.cd-ft-body {
+  flex: 1;
+  min-width: 0;
+  margin: 0 10rpx 0 12rpx;
+}
+.cd-ft-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.cd-ft-kind {
+  padding: 0 6rpx;
+  font-size: 15rpx;
+  line-height: 22rpx;
+  color: #9FB0C4;
+  border: 1rpx solid rgba(140, 154, 173, 0.36);
+  border-radius: 4rpx;
+}
+.cd-ft-kind.is-sub {
+  color: #C9A94E;
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+/* 职业技能（按职业/子职） */
+.cd-cs-class {
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  background: rgba(16, 22, 32, 0.45);
+  border: 1rpx solid rgba(212, 175, 55, 0.18);
+  border-radius: 10rpx;
+}
+.cd-cs-class + .cd-cs-class { margin-top: 12rpx; }
+.cd-cs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+.cd-cs-name { font-size: 24rpx; color: #F0D98A; font-weight: 700; }
+.cd-cs-lv { font-size: 18rpx; color: #8C9AAD; }
+.cd-cs-row { display: flex; margin-top: 8rpx; }
+.cd-cs-k {
+  flex: 0 0 132rpx;
+  font-size: 19rpx;
+  color: #8C9AAD;
+}
+.cd-cs-v {
+  flex: 1;
+  font-size: 19rpx;
+  line-height: 1.6;
+  color: #D8CDB2;
+  word-break: break-all;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-cs-picked {
+  margin-top: 12rpx;
+  padding-top: 10rpx;
+  border-top: 1rpx dashed rgba(212, 175, 55, 0.18);
+}
+.cd-cs-picked-t {
+  display: block;
+  margin-bottom: 8rpx;
+  font-size: 18rpx;
+  color: #C9A94E;
+  letter-spacing: 1rpx;
+}
+.cd-cs-skill { margin-bottom: 10rpx; }
+.cd-cs-skill-top { display: flex; align-items: center; }
+.cd-cs-skill-name { font-size: 21rpx; color: #E8DCC0; font-weight: 600; }
+.cd-cs-skill-attr { margin-left: 10rpx; font-size: 17rpx; color: #8C9AAD; }
+.cd-cs-btn {
+  margin-left: auto;
+  padding: 2rpx 14rpx;
+  font-size: 17rpx;
+  color: #D4AF37;
+  border: 1rpx solid rgba(212, 175, 55, 0.35);
+  border-radius: 999rpx;
+}
+.cd-cs-skill-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.6;
+  color: #A9B6C6;
+  font-family: "PingFang SC", sans-serif;
+}
+.cd-cs-empty {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  color: #7E8B9C;
+}
+.cd.theme-light .cd-cs-class { background: #F7FAFD; border-color: #D5E6F6; }
+.cd.theme-light .cd-cs-name { color: #17324D; }
+.cd.theme-light .cd-cs-lv { color: #8AA4BC; }
+.cd.theme-light .cd-cs-k { color: #8AA4BC; }
+.cd.theme-light .cd-cs-v { color: #1F3B54; }
+.cd.theme-light .cd-cs-picked { border-top-color: #E4EFF8; }
+.cd.theme-light .cd-cs-picked-t { color: #2F6FA8; }
+.cd.theme-light .cd-cs-skill-name { color: #17324D; }
+.cd.theme-light .cd-ft-row { border-top-color: #E4EEF8; }
+.cd.theme-light .cd-ft-kind { color: #7C96AF; border-color: #D5E6F6; }
+.cd.theme-light .cd-ft-kind.is-sub { color: #2F6FA8; border-color: #C4DAEE; }
+.cd.theme-light .cd-cs-skill-attr { color: #8AA4BC; }
+.cd.theme-light .cd-cs-btn { color: #2F6FA8; border-color: #C4DAEE; }
+.cd.theme-light .cd-cs-skill-desc { color: #5C7C99; }
+.cd.theme-light .cd-cs-empty { color: #93A6BA; }
+.cd.theme-light .cd-spell-sub { color: #5C7C99; }
+.cd.theme-light .cd-spell-btn { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
+.cd.theme-light .cd-ring-tag { color: #FFFFFF; background: #2F6FA8; }
+.cd.theme-light .cd-ring-tag.is-cantrip { color: #2F6FA8; background: #EAF3FC; border-color: #C4DAEE; }
+.cd.theme-light .cd-detail-panel { background: #FFFFFF; border-color: #E3EEF9; box-shadow: 0 16rpx 48rpx rgba(47, 111, 168, 0.18); }
+.cd.theme-light .cd-detail-head { border-bottom-color: #E4EFF8; }
+.cd.theme-light .cd-detail-title { color: #17324D; }
+.cd.theme-light .cd-detail-sub { color: #FFFFFF; background: #2F6FA8; }
+.cd.theme-light .cd-detail-en { color: #8AA4BC; }
+.cd.theme-light .cd-detail-close { color: #2F6FA8; border-color: #C4DAEE; }
+.cd.theme-light .cd-detail-label { color: #2F6FA8; }
+.cd.theme-light .cd-detail-text { color: #1F3B54; }
+
+/* ================= 多分辨率适配 ================= */
+
+/* 小屏：只压缩内边距与列宽，字号随 rpx 自然缩放 */
+.cd.is-narrow .cd-head { height: 78rpx; padding: 0 16rpx; }
+.cd.is-narrow .back { flex-basis: 38rpx; height: 38rpx; line-height: 34rpx; }
+.cd.is-narrow .cd-card { margin: 12rpx 12rpx 0; padding: 16rpx 16rpx; }
+.cd.is-narrow .cd-sk-c2 { flex-basis: 70rpx; }
+.cd.is-narrow .cd-sk-c3 { flex-basis: 76rpx; }
+.cd.is-narrow .cd-cs-class { padding: 12rpx 12rpx; }
+.cd.is-narrow .cd-cs-k { flex-basis: 112rpx; }
+.cd.is-narrow .cd-cs-btn { padding: 2rpx 10rpx; }
+.cd.is-narrow .cd-detail-mask { padding: 20rpx; }
+.cd.is-narrow .cd-detail-panel { max-width: 100%; }
+
+/* 宽屏 / 平板：内容最大宽度居中，关键字号用 px */
+.cd.is-wide .cd-scroll {
+  width: 100%;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cd.is-wide .cd-cs-name { font-size: 15px; }
+.cd.is-wide .cd-cs-lv { font-size: 12px; }
+.cd.is-wide .cd-cs-k,
+.cd.is-wide .cd-cs-v { font-size: 12px; }
+.cd.is-wide .cd-cs-k { flex-basis: 88px; }
+.cd.is-wide .cd-cs-picked-t { font-size: 12px; }
+.cd.is-wide .cd-cs-skill-name { font-size: 14px; }
+.cd.is-wide .cd-cs-skill-attr { font-size: 11px; }
+.cd.is-wide .cd-cs-skill-desc { font-size: 12px; }
+.cd.is-wide .cd-cs-btn { font-size: 11px; padding: 1px 9px; }
+.cd.is-wide .cd-cs-class { padding: 8px 10px; }
+.cd.is-wide .cd-detail-panel { max-width: 560px; }
+
+/* 横屏：弹窗更高，卡片间距更紧凑 */
+.cd.is-land .cd-detail-panel { max-height: 90vh; }
+.cd.is-land .cd-cs-skill-desc { line-height: 1.5; }

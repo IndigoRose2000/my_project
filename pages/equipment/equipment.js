@@ -7,6 +7,7 @@
  *  - 详情为底部弹层，支持下拉收起；任何筛选/版本/页签变化都清空详情。
  */
 var svc = require('../../services/equipmentService')
+var entry = require('../../services/entryGuard')
 var app = getApp()
 
 var MAX_COND = 3
@@ -62,6 +63,7 @@ Page({
     headerStyle: '',
     isLandscape: false,
     isWide: false,
+    isNarrow: false,
     edition: '2014',
     activeTab: 'weapon',
     tabs: TABS,
@@ -87,6 +89,8 @@ Page({
   },
 
   onLoad: function () {
+    // 入口兜底：非主页冷启动一律回主页
+    if (entry.guardHome()) return
     this._states = {}
     TABS.forEach(function (t) { this._states[t.key] = newTabState(t.key) }.bind(this))
     this.computeNav()
@@ -118,7 +122,8 @@ Page({
     this.setData({
       headerStyle: 'padding-top:' + statusBar + 'px; height:' + (statusBar + navH) + 'px; padding-right:' + rightGap + 'px;',
       isLandscape: ww > wh,
-      isWide: ww >= 600
+      isWide: ww >= 600,
+      isNarrow: ww > 0 && ww < 360
     })
   },
 
