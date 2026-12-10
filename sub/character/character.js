@@ -215,23 +215,6 @@ var PSEUDO_SUB_FEAT = {
   '超魔法选项': '超魔法'
 }
 
-// 法术行内描述摘要：取详情描述第一句（过长截断），带缓存避免列表刷新时重复解析
-var briefCache = {}
-function spellBrief(id, edition) {
-  var k = id + '|' + edition
-  if (briefCache[k] !== undefined) return briefCache[k]
-  var brief = ''
-  var d = svc.getDetail(id, edition)
-  var t = d && d.text && d.text.desc ? String(d.text.desc).replace(/\s+/g, ' ').trim() : ''
-  if (t) {
-    var m = t.match(/^[^。！？；.!?;]{10,60}[。！？；.!?;]/)
-    brief = m ? m[0] : t.slice(0, 44)
-    if (brief.length > 46) brief = brief.slice(0, 44) + '…'
-  }
-  briefCache[k] = brief
-  return brief
-}
-
 // 判断某职业在指定等级能否使用某环位法术
 function canUseLevel(clsName, level, levelNum) {
   var sc = spellClassName(clsName)
@@ -2067,19 +2050,17 @@ _buildOptionDetail: function (key, row) {
     var items = res.items
       .filter(function (it) { return it.levelNum <= maxRingLv })
       .map(function (it) {
-        var brief = spellBrief(it.id, this.data.edition)
         return {
           id: it.id,
           name: it.name,
           nameEn: it.nameEn,
-          desc: it.levelLabel + ' · ' + (it.school || '') + (it.isRitual ? ' · 仪式' : '') +
-            (brief ? '\n' + brief : ''),
+          desc: it.levelLabel + ' · ' + (it.school || '') + (it.isRitual ? ' · 仪式' : ''),
           ring: it.levelLabel,
           school: it.school || '',
           levelNum: it.levelNum,
           locked: false
         }
-      }, this)
+      })
 
     // 职业特性 / 种族授予的法术：法表未包含时补充进列表。
     // 只补「真法术」（法术库命中的才能施放、耗法术位）；消耗职业技能次数 / 特殊点数的特性技能天然被排除。
@@ -2167,14 +2148,12 @@ _buildOptionDetail: function (key, row) {
       if (schoolName && hit.school !== schoolName) return
       var g = grantedMap[n]
       haveNames[n] = 1
-      var briefG = spellBrief(hit.id, edition)
       rows.push({
         id: hit.id,
         name: hit.name,
         nameEn: hit.nameEn,
         desc: hit.levelLabel + ' · ' + (hit.school || '') + (hit.isRitual ? ' · 仪式' : '') +
-          ' · ' + g.source + (g.mode === 'always' ? '（始终准备）' : '') +
-          (briefG ? '\n' + briefG : ''),
+          ' · ' + g.source + (g.mode === 'always' ? '（始终准备）' : ''),
         ring: hit.levelLabel,
         school: hit.school || '',
         levelNum: hit.levelNum,
