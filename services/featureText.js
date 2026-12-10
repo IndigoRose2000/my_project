@@ -160,5 +160,29 @@ module.exports = {
   baseLevelOf: baseLevelOf,
   levelMentions: levelMentions,
   splitScaling: splitScaling,
-  mergeFeatureList: mergeFeatureList
+  mergeFeatureList: mergeFeatureList,
+  parseFeatureChoices: parseFeatureChoices
+}
+
+/**
+ * 从「有选择」的职业特性描述里解析出可选项（如魔契恩泽、战斗风格的三选一）。
+ * 约定格式：正文含「自选其一 / 选择其一 / 可选风格」，选项以「·」开头、名称与说明用「——」分隔。
+ */
+function parseFeatureChoices(desc) {
+  if (!desc || typeof desc !== 'string') return []
+  if (!/自选其一|选择其一|可选风格|从下列选项中选择/.test(desc)) return []
+  var out = []
+  desc.split('·').slice(1).forEach(function (seg) {
+    seg = seg.replace(/[；;]\s*$/, '').trim()
+    if (!seg) return
+    var dash = seg.indexOf('——')
+    var namePart, body
+    if (dash > 0) { namePart = seg.slice(0, dash).trim(); body = seg.slice(dash + 2).trim() }
+    else { namePart = seg.trim(); body = '' }
+    var m = namePart.match(/^([\u4e00-\u9fa5]+)\s*(.*)$/)
+    var zh = namePart, en = ''
+    if (m) { zh = m[1]; en = (m[2] || '').trim() }
+    out.push({ name: zh, en: en, desc: body.replace(/[。；;]+$/, '') })
+  })
+  return out.filter(function (x) { return x.name })
 }

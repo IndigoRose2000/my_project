@@ -98,6 +98,7 @@ Page({
     // 职业 / 子职携带的职业技能
     classSkillCards: [],
     skillDetail: null,
+    introDetail: null,
     // 职业特性（按职业 + 子职，只列当前等级已获得）
     featureCards: [],
     // 特性视图：class = 按职业分组；type = 按主动 / 被动分组
@@ -194,6 +195,7 @@ Page({
         sub = (info.subclasses || []).filter(function (s) { return s.name === c.subclass })[0] || null
       }
       var prof = MC.MULTICLASS_PROF[MC.normClass(c.name)] || '无'
+      var intro = info ? (info.intro || '') : ''
       return {
         name: c.name,
         nameEn: info ? info.nameEn : '',
@@ -205,7 +207,8 @@ Page({
         spellType: info ? info.spellType : '',
         subclassName: sub ? sub.name : (c.subclass || ''),
         subclassDesc: sub ? (sub.desc || '') : '',
-        intro: info ? info.intro : '',
+        intro: intro,
+        introBrief: intro.length > 80 ? intro.slice(0, 80) + '…' : intro,
         mcProf: idx > 0 ? prof : ''
       }
     })
@@ -489,6 +492,8 @@ Page({
       function pack(list, kind, sourceName) {
         return list.filter(function (f) { return (Number(f.lv) || 0) <= lv })
           .map(function (f) {
+            var choiceKey = c.name + '|' + f.name
+            var choices = FT.parseFeatureChoices(f.desc)
             return {
               fid: idx + '|' + kind + '|' + f.lv + '|' + f.name,
               lv: Number(f.lv) || 0,
@@ -499,7 +504,9 @@ Page({
               desc: f.desc || '',
               scale: f.scale || '',
               kind: kind,
-              sourceName: sourceName
+              sourceName: sourceName,
+              choices: choices,
+              choice: (sel.featureChoice || {})[choiceKey] || ''
             }
           })
       }
@@ -707,6 +714,29 @@ Page({
 
   closeSkillDetail: function () {
     this.setData({ skillDetail: null })
+  },
+
+  /* ---------------- 职业简介弹窗 ---------------- */
+
+  showIntroDetail: function (e) {
+    var name = (e.currentTarget.dataset || {}).name
+    if (!name) return
+    var src = null
+    if (this.data.singleClass && this.data.singleClass.name === name) src = this.data.singleClass
+    else src = (this.data.multiClasses || []).filter(function (x) { return x.name === name })[0]
+    if (!src || !src.intro) return
+    this.setData({
+      introDetail: {
+        title: src.name + ' · 职业简介',
+        subtitle: src.nameEn || '',
+        badge: '',
+        sections: [{ label: '职业介绍', text: src.intro }]
+      }
+    })
+  },
+
+  closeIntroDetail: function () {
+    this.setData({ introDetail: null })
   },
 
   stopProp: function () {}

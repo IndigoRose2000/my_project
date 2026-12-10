@@ -271,6 +271,11 @@
               </view>
               <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
               <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
+              <view class="ft-choice" wx:if="{{item.choices.length}}" data-gidx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="openFeatureChoice">
+                <text class="ft-choice-tag">选</text>
+                <text class="ft-choice-val">{{item.choice ? '已选：' + item.choice : '选择（' + item.choices.length + ' 项）'}}</text>
+                <text class="ft-choice-arrow">›</text>
+              </view>
             </view>
           </view>
 

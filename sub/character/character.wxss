@@ -898,6 +898,7 @@
 .detail-panel {
   width: 100%;
   max-width: 640rpx;
+  height: 78vh;
   max-height: 78vh;
   display: flex;
   flex-direction: column;
@@ -942,6 +943,7 @@
 }
 .detail-body {
   flex: 1;
+  height: 0;
   min-height: 0;
   padding: 20rpx 28rpx 28rpx;
   box-sizing: border-box;
@@ -1306,6 +1308,37 @@
   font-family: "PingFang SC", sans-serif;
   word-break: break-word;
   overflow-wrap: break-word;
+}
+.ft-choice {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 10rpx;
+  padding: 8rpx 12rpx;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1rpx solid rgba(212, 175, 55, 0.32);
+  border-radius: 8rpx;
+}
+.ft-choice-tag {
+  flex: 0 0 auto;
+  padding: 0 8rpx;
+  font-size: 15rpx;
+  line-height: 24rpx;
+  color: #0C111A;
+  background: linear-gradient(135deg, #E4CB85, #B98E2E);
+  border-radius: 4rpx;
+}
+.ft-choice-val {
+  flex: 1;
+  min-width: 0;
+  font-size: 19rpx;
+  color: #E8DCC0;
+  word-break: break-word;
+}
+.ft-choice-arrow {
+  flex: 0 0 auto;
+  font-size: 24rpx;
+  color: #D4AF37;
 }
 .ft-toggle {
   margin-top: 10rpx;

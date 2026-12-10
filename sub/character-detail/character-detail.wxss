@@ -136,6 +136,16 @@
   color: #D4AF37;
   margin-bottom: 8rpx;
 }
+.cd-sub-more {
+  display: inline-block;
+  margin-left: 10rpx;
+  padding: 0 8rpx;
+  font-size: 17rpx;
+  line-height: 26rpx;
+  color: #D4AF37;
+  border: 1rpx solid rgba(212, 175, 55, 0.5);
+  border-radius: 6rpx;
+}
 .cd-text {
   display: block;
   font-size: 21rpx;
@@ -368,6 +378,7 @@
 .cd-detail-panel {
   width: 100%;
   max-width: 640rpx;
+  height: 78vh;
   max-height: 78vh;
   display: flex;
   flex-direction: column;
@@ -423,8 +434,8 @@
 }
 .cd-detail-body {
   flex: 1;
+  height: 0;
   min-height: 0;
-  max-height: 62vh;
   padding: 16rpx 24rpx 24rpx;
   box-sizing: border-box;
 }
@@ -623,6 +634,15 @@
   line-height: 1.6;
   color: #D4AF37;
   font-family: "PingFang SC", sans-serif;
+}
+.cd-choice {
+  display: inline-block;
+  margin-top: 8rpx;
+  padding: 4rpx 14rpx;
+  font-size: 19rpx;
+  color: #0C111A;
+  background: linear-gradient(135deg, #E4CB85, #B98E2E);
+  border-radius: 6rpx;
 }
 .cd-cs-empty {
   display: block;

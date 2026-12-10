@@ -90,8 +90,8 @@
         <text class="cd-text" wx:if="{{singleClass.subclassDesc}}">{{singleClass.subclassDesc}}</text>
       </view>
       <view class="cd-block" wx:if="{{singleClass.intro}}">
-        <view class="cd-sub">简介</view>
-        <text class="cd-text">{{singleClass.intro}}</text>
+        <view class="cd-sub">简介<text class="cd-sub-more" data-name="{{singleClass.name}}" catchtap="showIntroDetail">ⓘ</text></view>
+        <text class="cd-text">{{singleClass.introBrief}}</text>
       </view>
     </view>
 
@@ -107,6 +107,10 @@
       <view class="cd-block" wx:if="{{item.subclassName}}">
         <view class="cd-sub">子职 · {{item.subclassName}}</view>
         <text class="cd-text" wx:if="{{item.subclassDesc}}">{{item.subclassDesc}}</text>
+      </view>
+      <view class="cd-block" wx:if="{{item.intro}}">
+        <view class="cd-sub">简介<text class="cd-sub-more" data-name="{{item.name}}" catchtap="showIntroDetail">ⓘ</text></view>
+        <text class="cd-text">{{item.introBrief}}</text>
       </view>
     </view>
     </block>
@@ -226,6 +230,7 @@
             </view>
             <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
             <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
+            <text class="cd-choice" wx:if="{{ft.choice}}">已选：{{ft.choice}}</text>
           </view>
         </view>
         <text class="cd-cs-empty" wx:if="{{!card.items.length}}">暂未收录该职业的特性数据</text>
@@ -375,6 +380,25 @@
       </view>
       <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
         <view class="cd-detail-sec" wx:for="{{skillDetail.sections}}" wx:key="label">
+          <text class="cd-detail-label">{{item.label}}</text>
+          <text class="cd-detail-text">{{item.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 职业简介弹窗 -->
+  <view class="cd-detail-mask" wx:if="{{introDetail}}" catchtap="closeIntroDetail">
+    <view class="cd-detail-panel" catchtap="stopProp">
+      <view class="cd-detail-head">
+        <view class="cd-detail-titles">
+          <text class="cd-detail-title">{{introDetail.title}}</text>
+          <text class="cd-detail-en" wx:if="{{introDetail.subtitle}}">{{introDetail.subtitle}}</text>
+        </view>
+        <view class="cd-detail-close" catchtap="closeIntroDetail">✕</view>
+      </view>
+      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
+        <view class="cd-detail-sec" wx:for="{{introDetail.sections}}" wx:key="label">
           <text class="cd-detail-label">{{item.label}}</text>
           <text class="cd-detail-text">{{item.text}}</text>
         </view>

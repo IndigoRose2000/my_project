@@ -301,7 +301,8 @@ Page({
     classPrereq: { ok: true, issues: [] },
 
     selections: {
-      race: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: []
+      race: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: [],
+      featureChoice: {}
     },
     abilities: [
       { key: 'str', label: '力量', short: 'STR', value: 10 },
@@ -856,6 +857,10 @@ Page({
     else if (p.kind === 'spellSchool') this.onSpellSchool({ detail: { value: idx } })
     else if (p.kind === 'subclass') this.onClassSubclassChange({ currentTarget: { dataset: { index: p.id } }, detail: { value: idx } })
     else if (p.kind === 'raceBranch') this.applyRaceBranch(idx)
+    else if (p.kind === 'featureChoice') {
+      var choice = (p.items && p.items[idx] && p.items[idx].label) || ''
+      this.applyFeatureChoice(p.key, choice)
+    }
   },
 
   closePicker: function () {
@@ -1849,6 +1854,7 @@ _buildOptionDetail: function (key, row) {
   buildFeatureGroups: function () {
     var classes = this.data.classes || []
     var edition = this.data.edition
+    var fcSel = (this.data.selections || {}).featureChoice || {}
     var prevAll = {}
     ;(this.data.featureGroups || []).forEach(function (g) { prevAll[g.idx] = !!g.all })
 
@@ -1869,6 +1875,8 @@ _buildOptionDetail: function (key, row) {
       function pack(list, kind, sourceName) {
         return list.map(function (f) {
           var flv = Number(f.lv) || 0
+          var choiceKey = c.name + '|' + f.name
+          var choices = FT.parseFeatureChoices(f.desc)
           return {
             fid: idx + '|' + kind + '|' + flv + '|' + f.name,
             lv: flv,
@@ -1880,6 +1888,9 @@ _buildOptionDetail: function (key, row) {
             scale: f.scale || '',
             kind: kind,
             sourceName: sourceName,
+            choices: choices,
+            choiceKey: choiceKey,
+            choice: fcSel[choiceKey] || '',
             got: flv <= lv
           }
         })
@@ -1925,6 +1936,49 @@ _buildOptionDetail: function (key, row) {
     patch['featureGroups[' + idx + '].all'] = !groups[idx].all
     var self = this
     this.setData(patch, function () { self.buildFeatureGroups() })
+  },
+
+  /** 打开「有选择」职业特性的滑动选择弹窗（如魔契恩泽三选一、战斗风格） */
+  openFeatureChoice: function (e) {
+    var ds = e.currentTarget.dataset
+    var gIdx = Number(ds.gidx)
+    var fid = ds.fid
+    var grp = (this.data.featureGroups || [])[gIdx]
+    if (!grp) return
+    var item = (grp.items || []).filter(function (it) { return it.fid === fid })[0]
+    if (!item || !item.choices || !item.choices.length) return
+    var active = -1
+    if (item.choice) {
+      item.choices.forEach(function (ch, i) { if (ch.name === item.choice) active = i })
+    }
+    var items = item.choices.map(function (ch) {
+      return { label: ch.name, desc: (ch.en ? ch.en + ' · ' : '') + (ch.desc || '') }
+    })
+    this.setData({
+      picker: {
+        show: true,
+        title: item.name,
+        subtitle: grp.name + ' · LV ' + grp.level + ' · 请选择一项',
+        items: items,
+        active: active,
+        kind: 'featureChoice',
+        key: item.choiceKey,
+        id: 0
+      }
+    })
+  },
+
+  /** 确认职业特性的选项（写入 selections.featureChoice，持久化并重算特性面板） */
+  applyFeatureChoice: function (key, choiceName) {
+    var sel = this.data.selections || {}
+    var next = Object.assign({}, sel.featureChoice || {})
+    if (choiceName) next[key] = choiceName
+    else delete next[key]
+    var self = this
+    this.setData({ selections: Object.assign({}, sel, { featureChoice: next }) }, function () {
+      self.buildFeatureGroups()
+      self._saveState()
+    })
   },
 
   buildSpellOptions: function (keyword) {
