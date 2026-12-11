@@ -4,10 +4,12 @@ var app = getApp()
 Page({
   data: {
     statusStyle: '',
+    versionTop: '8px',
     isLandscape: false,
     isWide: false,
     isNarrow: false,
-    theme: 'dark'
+    theme: 'dark',
+    version: '1.2.12'
   },
 
   onLoad: function () {
@@ -42,6 +44,7 @@ Page({
     var wh = info.windowHeight || 0
     this.setData({
       statusStyle: 'padding-top:' + statusBar + 'px;',
+      versionTop: (statusBar + 8) + 'px',
       isLandscape: ww > wh,
       isWide: ww >= 600,
       isNarrow: ww > 0 && ww < 360

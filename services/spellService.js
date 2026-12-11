@@ -86,6 +86,7 @@ var DOCS = DATA.spells.map(function (sp) {
     cands.push({
       edition: ed,
       rec: rec,
+      nameLower: lower(rec.name),
       schoolLower: lower(rec.school),
       schoolPy: SCHOOL_PY[rec.school] || lower(rec.school),
       classesArr: splitList(rec.classes),
@@ -134,6 +135,7 @@ var DLC_DOCS = DATA_DLC.spells.map(function (sp) {
   var cand = {
     edition: 'base',
     rec: rec,
+    nameLower: lower(rec.name),
     schoolLower: lower(rec.school),
     schoolPy: SCHOOL_PY[rec.school] || lower(rec.school),
     classesArr: splitList(rec.classes),
@@ -196,6 +198,9 @@ function scoreTerm(doc, cand, t) {
   if (doc.nameLower === t) return W.nameExact
   if (doc.nameLower.indexOf(t) === 0) return W.namePrefix
   if (doc.nameLower.indexOf(t) > -1) return W.nameContains
+  if (cand.nameLower === t) return W.nameExact
+  if (cand.nameLower.indexOf(t) === 0) return W.namePrefix
+  if (cand.nameLower.indexOf(t) > -1) return W.nameContains
   if (doc.nameEnLower === t) return W.enExact
   if (doc.nameEnLower.indexOf(t) === 0) return W.enPrefix
   if (doc.nameEnLower.indexOf(t) > -1) return W.enContains
@@ -248,7 +253,7 @@ function toListItem(doc, cand) {
   return {
     id: doc.id,
     key: doc.key,
-    name: doc.name,
+    name: r.name,
     nameEn: doc.nameEn,
     edition: cand.edition,
     editions: doc.editionSet,
@@ -664,7 +669,7 @@ function getDetail(id, edition) {
   return {
     id: doc.id,
     key: doc.key,
-    name: doc.name,
+    name: cur.rec.name,
     nameEn: doc.nameEn,
     edition: cur.edition,
     editions: doc.editionSet,

@@ -2,6 +2,8 @@
 <view class="home {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}" style="{{statusStyle}}">
   <view class="glow"></view>
 
+  <view class="version" style="top: {{versionTop}}">v{{version}}</view>
+
   <view class="theme-toggle" bindtap="toggleTheme" hover-class="is-tap">
     <text class="theme-toggle-arrow">⇄</text>
     <text class="theme-toggle-text">切换风格</text>
