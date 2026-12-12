@@ -9,7 +9,7 @@ Page({
     isWide: false,
     isNarrow: false,
     theme: 'dark',
-    version: '1.2.12'
+    version: '1.2.13'
   },
 
   onLoad: function () {
