@@ -12,6 +12,7 @@ var CF = require('../data/classFeatureData')
 var FSD = require('../data/featureSpellData')
 var RB = require('../../data/raceBranchData')
 var FT = require('../../services/featureText')
+var FP = require('../../services/featurePick')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -257,7 +258,7 @@ Page({
     activeCat: 'ability',
     activeLabel: '属性',
     // 统一选择弹窗（替代原生 picker；kind = level / spellRing / spellSchool / subclass / raceBranch）
-    picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 },
+    picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0, multi: false, limit: 0, picked: [] },
     // 种族特性分组（特性类目顶部）
     raceFeatureGroup: null,
     rows: [],
@@ -824,6 +825,11 @@ Page({
     if (!cls) return
     var ranges = (this.data.classSubRanges || [])[idx] || []
     if (!ranges.length) {
+      // 兜底：职业变更还没跑过（如刚载入存档）时按数据源现算
+      var clsData = classesOf(this.data.edition).filter(function (x) { return x.name === cls.name })[0]
+      ranges = subclassesOf(clsData && clsData.data).map(function (s) { return s.name })
+    }
+    if (!ranges.length) {
       wx.showToast({ title: '该职业暂无可选子职', icon: 'none' })
       return
     }
@@ -859,12 +865,21 @@ Page({
     else if (p.kind === 'raceBranch') this.applyRaceBranch(idx)
     else if (p.kind === 'featureChoice') {
       var choice = (p.items && p.items[idx] && p.items[idx].label) || ''
-      this.applyFeatureChoice(p.key, choice)
+      this.applyFeatureChoice(p.key, [choice])
     }
   },
 
+  /** 多选弹窗点「确定」：整组结果一次写入 */
+  onPickerConfirm: function (e) {
+    var p = this.data.picker
+    var labels = (e.detail && e.detail.labels) || []
+    this.closePicker()
+    if (p.kind !== 'featureChoice') return
+    this.applyFeatureChoice(p.key, labels)
+  },
+
   closePicker: function () {
-    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0 } })
+    this.setData({ picker: { show: false, title: '', subtitle: '', items: [], active: -1, kind: '', id: 0, multi: false, limit: 0, picked: [] } })
   },
 
   onPickerClose: function () {
@@ -1854,6 +1869,7 @@ _buildOptionDetail: function (key, row) {
   buildFeatureGroups: function () {
     var classes = this.data.classes || []
     var edition = this.data.edition
+    var self = this
     var fcSel = (this.data.selections || {}).featureChoice || {}
     var prevAll = {}
     ;(this.data.featureGroups || []).forEach(function (g) { prevAll[g.idx] = !!g.all })
@@ -1867,12 +1883,28 @@ _buildOptionDetail: function (key, row) {
     var acquiredSum = 0
     var totalSum = 0
     var rawFeat = {}
+    var groupPicks = {}
+    var boundSeen = {}
+    // 已熟练的技能：专精类特性的候选项要标出来（未熟练的也能选，但会提示）
+    var profSkills = []
+    try {
+      var skPlan = this._skillPlan()
+      ;(skPlan.auto || []).forEach(function (k) { profSkills.push(SR.skillName(k)) })
+    } catch (err) {}
+    ;(this.data.selections.skill || []).forEach(function (n) {
+      if (profSkills.indexOf(n) < 0) profSkills.push(n)
+    })
+
     var groups = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       var all = !!prevAll[idx]
       // 同名特性随等级重复的条目合并为一条（等级标只显示获得等级，级值进 ★ 行）
       var mainList = FT.mergeFeatureList(classFeatures(edition, c.name))
       var subList = FT.mergeFeatureList(subclassFeatures(edition, c.name, c.subclass))
+      var siblings = mainList.concat(subList)
+      // 子职名单独取：classSubRanges 依赖先跑过职业变更，重新载入存档时可能还没算好
+      var clsData = classesOf(edition).filter(function (x) { return x.name === c.name })[0]
+      var subNames = subclassesOf(clsData && clsData.data).map(function (s) { return s.name })
 
       function pack(list, kind, sourceName) {
         return list.map(function (f) {
@@ -1881,6 +1913,37 @@ _buildOptionDetail: function (key, row) {
           var choices = FT.parseFeatureChoices(f.desc)
           var rawKey = idx + '|' + kind + '|' + flv + '|' + f.name
           rawFeat[rawKey] = { edition: edition, cls: c.name, sub: kind === '子职' ? (c.subclass || '') : '', name: f.name, desc: f.desc || '' }
+
+          // 「有分支可选」的特性：奥术传承选学派、专精选技能、战斗风格…
+          var pick = FP.parsePick({
+            edition: edition,
+            cls: c.name,
+            sub: kind === '子职' ? (c.subclass || '') : '',
+            name: f.name,
+            desc: f.desc || '',
+            allDesc: f.descAll || f.desc,
+            lv: flv,
+            lvs: f.lvs,
+            level: lv,
+            siblings: siblings,
+            subclasses: subNames,
+            proficient: profSkills
+          })
+          // 子职绑定型（「这个特性就是选子职」）每个职业只留最早的一条，避免重复挂同一入口
+          if (pick && pick.bound) {
+            if (boundSeen[c.name]) pick = null
+            else boundSeen[c.name] = true
+          }
+          if (pick) groupPicks[rawKey] = pick
+
+          var picked = FP.pickedOf(fcSel[choiceKey])
+          if (pick && pick.bound) picked = c.subclass ? [c.subclass] : []
+          var pickText = ''
+          if (pick) {
+            if (pick.bound) pickText = c.subclass ? '已选：' + c.subclass : '点击前往「子职」选择'
+            else pickText = FP.textOf(pick, picked)
+          }
+
           return {
             fid: rawKey,
             rawKey: rawKey,
@@ -1896,6 +1959,13 @@ _buildOptionDetail: function (key, row) {
             kind: kind,
             sourceName: sourceName,
             choices: choices,
+            pick: !!pick,
+            pickBound: !!(pick && pick.bound),
+            pickTitle: pick ? pick.title : '',
+            pickNeed: pick ? pick.count : 0,
+            pickGot: picked.length,
+            pickPicked: picked,
+            pickText: pickText,
             choiceKey: choiceKey,
             choice: fcSel[choiceKey] || '',
             got: flv <= lv
@@ -1932,6 +2002,7 @@ _buildOptionDetail: function (key, row) {
     })
 
     this._rawFeat = rawFeat
+    this._picks = groupPicks
     this.setData({ featureGroups: groups, featureAcquired: acquiredSum, featureTotal: totalSum })
   },
 
@@ -1979,7 +2050,11 @@ _buildOptionDetail: function (key, row) {
     this.setData(patch, function () { self.buildFeatureGroups() })
   },
 
-  /** 打开「有选择」职业特性的滑动选择弹窗（如魔契恩泽三选一、战斗风格） */
+  /**
+   * 打开职业特性的分支选择弹窗。
+   * 两类：①本职业特性的固定选项（战斗风格 / 专精 / 超魔法 …）单选或多选；
+   *       ②「这个特性就是选子职」（奥术传承 / 宗派 / 神圣领域）直接转到子职选择。
+   */
   openFeatureChoice: function (e) {
     var ds = e.currentTarget.dataset
     var gIdx = Number(ds.gidx)
@@ -1987,21 +2062,42 @@ _buildOptionDetail: function (key, row) {
     var grp = (this.data.featureGroups || [])[gIdx]
     if (!grp) return
     var item = (grp.items || []).filter(function (it) { return it.fid === fid })[0]
-    if (!item || !item.choices || !item.choices.length) return
-    var active = -1
-    if (item.choice) {
-      item.choices.forEach(function (ch, i) { if (ch.name === item.choice) active = i })
+    if (!item || !item.pick) return
+    var pick = (this._picks || {})[fid]
+    if (!pick) return
+
+    // 子职绑定型：交给「子职」选择器，避免两处各记一份
+    if (pick.bound) {
+      this.openSubclassPicker({ currentTarget: { dataset: { index: grp.idx } } })
+      return
     }
-    var items = item.choices.map(function (ch) {
-      return { label: ch.name, desc: (ch.en ? ch.en + ' · ' : '') + (ch.desc || '') }
+
+    var picked = FP.pickedOf(item.pickPicked).filter(function (n) {
+      return pick.options.some(function (o) { return o.name === n })
     })
+    var active = -1
+    if (pick.count === 1 && picked.length) {
+      pick.options.forEach(function (o, i) { if (o.name === picked[0]) active = i })
+    }
+    var items = pick.options.map(function (o) {
+      return {
+        label: o.name,
+        desc: (o.en ? o.en + ' · ' : '') + (o.desc || '')
+      }
+    })
+    var sub = grp.name + ' · LV ' + grp.level
+    if (pick.count > 1) sub += ' · 选 ' + pick.count + ' 项 · 已选 ' + picked.length + ' 项'
+    else sub += ' · 选 1 项' + (pick.note ? ' · ' + pick.note : '')
     this.setData({
       picker: {
         show: true,
-        title: item.name,
-        subtitle: grp.name + ' · LV ' + grp.level + ' · 请选择一项',
+        title: pick.title || item.name,
+        subtitle: sub,
         items: items,
         active: active,
+        multi: pick.mode === 'multi',
+        limit: pick.count,
+        picked: picked,
         kind: 'featureChoice',
         key: item.choiceKey,
         id: 0
@@ -2010,10 +2106,13 @@ _buildOptionDetail: function (key, row) {
   },
 
   /** 确认职业特性的选项（写入 selections.featureChoice，持久化并重算特性面板） */
-  applyFeatureChoice: function (key, choiceName) {
+  applyFeatureChoice: function (key, names) {
     var sel = this.data.selections || {}
     var next = Object.assign({}, sel.featureChoice || {})
-    if (choiceName) next[key] = choiceName
+    var arr = (Array.isArray(names) ? names : [names]).filter(function (x) {
+      return typeof x === 'string' && x
+    })
+    if (arr.length) next[key] = arr
     else delete next[key]
     var self = this
     this.setData({ selections: Object.assign({}, sel, { featureChoice: next }) }, function () {

@@ -152,6 +152,9 @@ function mergeFeatureList(list) {
     out.lvs = lvs
     out.desc = sp.desc
     out.scale = scale
+    // 各等级条目的原文合在一起：合并后只保留一条描述，但「第10级再选两项」这类
+    // 只写在另一条里的信息（决定可选名额）还要靠它来判断
+    out.descAll = entries.map(function (e) { return String(e.desc || '') }).join(' ')
     // 属性值提升（ASI）：随等级重复、每条描述相同，统一为一条清晰描述——
     // 说明「到哪些等级、每次一次选择、可选提升属性或换取专长」
     if (/属性值提升|属性提升/.test(name)) {

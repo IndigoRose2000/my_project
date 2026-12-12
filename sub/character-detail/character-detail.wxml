@@ -231,7 +231,7 @@
             </view>
             <text class="cd-cs-skill-desc" wx:if="{{ft.brief}}">{{ft.brief}}</text>
             <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
-            <text class="cd-choice" wx:if="{{ft.choice}}">已选：{{ft.choice}}</text>
+            <text class="cd-choice" wx:if="{{ft.pickText}}">{{ft.pickText}}</text>
           </view>
         </view>
         <text class="cd-cs-empty" wx:if="{{!card.items.length}}">暂未收录该职业的特性数据</text>

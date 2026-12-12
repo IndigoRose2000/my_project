@@ -11,6 +11,7 @@ var FSD = require('../data/featureSpellData')
 var RS = require('../data/featureScaleData')
 var svc = require('../../services/spellService')
 var FT = require('../../services/featureText')
+var FP = require('../../services/featurePick')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -494,12 +495,22 @@ Page({
         return list.filter(function (f) { return (Number(f.lv) || 0) <= lv })
           .map(function (f) {
             var choiceKey = c.name + '|' + f.name
-            var choices = FT.parseFeatureChoices(f.desc)
             var rawKey = idx + '|' + kind + '|' + f.lv + '|' + f.name
             // 原文留在页面实例上，供 ⓘ 展开时按需生成结构化详细（不进 setData）
             rawFeat[rawKey] = {
               edition: edition, cls: c.name, sub: kind === '子职' ? (c.subclass || '') : '',
               name: f.name, desc: f.desc || ''
+            }
+            // 分支选项只用来描述「已选了几项」，详情页不提供改选
+            var picked = FP.pickedOf((sel.featureChoice || {})[choiceKey])
+            var pickText = ''
+            if (picked.length) {
+              var pick = FP.parsePick({
+                edition: edition, cls: c.name, sub: kind === '子职' ? (c.subclass || '') : '',
+                name: f.name, desc: f.desc || '', allDesc: f.descAll || f.desc,
+                lv: Number(f.lv) || 0, lvs: f.lvs, level: lv, subclasses: []
+              })
+              pickText = pick ? FP.textOf(pick, picked) : '已选：' + picked.join('、')
             }
             return {
               fid: rawKey,
@@ -515,8 +526,7 @@ Page({
               scale: f.scale || '',
               kind: kind,
               sourceName: sourceName,
-              choices: choices,
-              choice: (sel.featureChoice || {})[choiceKey] || ''
+              pickText: pickText
             }
           })
       }

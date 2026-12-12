@@ -272,9 +272,10 @@
               </view>
               <text class="ft-desc" wx:if="{{item.brief}}">{{item.brief}}</text>
               <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
-              <view class="ft-choice" wx:if="{{item.choices.length}}" data-gidx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="openFeatureChoice">
-                <text class="ft-choice-tag">选</text>
-                <text class="ft-choice-val">{{item.choice ? '已选：' + item.choice : '选择（' + item.choices.length + ' 项）'}}</text>
+              <view class="ft-choice {{item.pickGot ? 'is-picked' : ''}}" wx:if="{{item.pick}}"
+                    data-gidx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="openFeatureChoice" hover-class="is-tap">
+                <text class="ft-choice-tag {{item.pickBound ? 'is-bound' : ''}}">{{item.pickBound ? '子职' : '选'}}</text>
+                <text class="ft-choice-val">{{item.pickText}}</text>
                 <text class="ft-choice-arrow">›</text>
               </view>
             </view>
@@ -406,12 +407,13 @@
     </view>
   </view>
 
-  <!-- 统一选择弹窗：等级 / 法术筛选 / 子职 / 种族分支 -->
+  <!-- 统一选择弹窗：等级 / 法术筛选 / 子职 / 种族分支 / 特性分支（多选时点「确定」提交） -->
   <choice-sheet show="{{picker.show}}" title="{{picker.title}}" subtitle="{{picker.subtitle}}"
                 items="{{picker.items}}" active="{{picker.active}}"
+                multi="{{picker.multi}}" limit="{{picker.limit}}" picked="{{picker.picked}}"
                 theme="{{theme === 'light' ? 'light' : 'dark'}}"
                 wide="{{isWide}}" land="{{isLandscape}}"
-                bind:select="onPickerSelect" bind:close="onPickerClose" />
+                bind:select="onPickerSelect" bind:confirm="onPickerConfirm" bind:close="onPickerClose" />
 
   <!-- 特性详细弹窗（ⓘ） -->
   <view class="detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">

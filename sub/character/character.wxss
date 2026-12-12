@@ -1340,6 +1340,18 @@
   font-size: 24rpx;
   color: #D4AF37;
 }
+/* 已选定：底色加亮，未选时保持低调，避免整页都是高亮块 */
+.ft-choice.is-picked {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+.ft-choice-tag.is-bound {
+  background: linear-gradient(135deg, #8FC0E8, #4E86B8);
+  color: #0C111A;
+}
+.ft-choice.is-tap {
+  opacity: 0.72;
+}
 .ft-toggle {
   margin-top: 10rpx;
   padding: 10rpx 0 8rpx;
@@ -1496,6 +1508,12 @@
 .char.theme-light .ft-desc { color: #5B7590; }
 .char.theme-light .ft-scale { color: #B98E2E; }
 .char.theme-light .ft-toggle { color: #2F6FA8; border-top-color: #E4EEF8; }
+.char.theme-light .ft-choice { background: #FBF6E6; border-color: #E6D3A0; }
+.char.theme-light .ft-choice-val { color: #8A6A20; }
+.char.theme-light .ft-choice-arrow { color: #C58A2E; }
+.char.theme-light .ft-choice.is-picked { background: #FDF4DC; border-color: #D9B96A; }
+.char.theme-light .ft-choice-tag { color: #FFFFFF; }
+.char.theme-light .ft-choice-tag.is-bound { background: #2F6FA8; }
 .char.theme-light .ft-note { color: #7C96AF; }
 .char.theme-light .ft-race { background: #FFFFFF; border-color: #C4DAEE; }
 .char.theme-light .ft-race .ft-name { color: #1F3B54; }

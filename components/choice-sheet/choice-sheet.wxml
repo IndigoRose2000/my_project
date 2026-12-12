@@ -18,7 +18,7 @@
       </view>
     </view>
 
-    <scroll-view class="cs-list" scroll-y show-scrollbar="{{false}}"
+    <scroll-view class="cs-list {{multi ? 'has-foot' : ''}}" scroll-y show-scrollbar="{{false}}"
                  scroll-into-view="{{intoView}}" scroll-with-animation>
       <view class="cs-opt {{item.on ? 'is-on' : ''}}"
             wx:for="{{rows}}" wx:key="key" id="cs-{{index}}"
@@ -27,10 +27,21 @@
           <text class="cs-name">{{item.label}}</text>
           <text class="cs-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
         </view>
-        <view class="cs-mark {{item.on ? 'is-on' : ''}}">{{item.on ? '✓' : ''}}</view>
+        <view class="cs-mark {{item.on ? 'is-on' : ''}} {{multi ? 'is-box' : ''}}">{{item.on ? '✓' : ''}}</view>
       </view>
       <view class="cs-empty" wx:if="{{!rows.length}}">{{empty}}</view>
       <view class="cs-tail"></view>
     </scroll-view>
+
+    <!-- 多选：底部确认条 -->
+    <view class="cs-foot" wx:if="{{multi}}">
+      <view class="cs-foot-info">
+        <text class="cs-foot-n">已选 {{selCount}}{{limit > 0 ? ' / ' + limit : ''}} 项</text>
+        <text class="cs-foot-hint" wx:if="{{limit > 0 && !full}}">还可选 {{limit - selCount}} 项</text>
+        <text class="cs-foot-hint" wx:else>点选项切换，确认后生效</text>
+      </view>
+      <view class="cs-foot-clear" bindtap="onClear" hover-class="cs-tap">清空</view>
+      <view class="cs-foot-ok {{selCount ? '' : 'is-dim'}}" bindtap="onConfirm" hover-class="cs-tap">确定</view>
+    </view>
   </view>
 </view>

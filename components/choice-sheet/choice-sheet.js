@@ -22,6 +22,12 @@ Component({
     wide: { type: Boolean, value: false },
     /** 横屏 */
     land: { type: Boolean, value: false },
+    /** 多选模式：点选不关闭，底部「确定」一次性提交 */
+    multi: { type: Boolean, value: false },
+    /** 多选上限（0 = 不限） */
+    limit: { type: Number, value: 0 },
+    /** 多选已选项（字符串数组，按 label 匹配） */
+    picked: { type: Array, value: [] },
     empty: { type: String, value: '暂无可选项' }
   },
 
@@ -30,18 +36,20 @@ Component({
     dragY: 0,
     dragging: false,
     rows: [],
-    intoView: ''
+    intoView: '',
+    selCount: 0,
+    full: false
   },
 
   observers: {
-    'items, active': function () {
-      this._buildRows()
+    'items, active, picked': function () {
+      this._syncSel()
     }
   },
 
   lifetimes: {
     attached: function () {
-      this._buildRows()
+      this._syncSel()
     },
     detached: function () {
       clearTimeout(this._openTimer)
@@ -53,15 +61,66 @@ Component({
   methods: {
     /* ---------------- 行数据 ---------------- */
 
+    /** 多选已选下标（按 label 对齐 picked） */
+    _syncSel: function () {
+      var picked = this.data.picked || []
+      var items = this.data.items || []
+      var sel = []
+      items.forEach(function (it, i) {
+        var label = typeof it === 'string' ? it : (it && (it.label || it.name)) || ''
+        if (picked.indexOf(label) >= 0) sel.push(i)
+      })
+      this._sel = sel
+      this._buildRows()
+    },
+
     _buildRows: function () {
       var items = this.data.items || []
       var active = this.data.active
+      var multi = !!this.data.multi
+      var sel = this._sel || []
       var rows = items.map(function (it, i) {
         var label = typeof it === 'string' ? it : (it && (it.label || it.name)) || ''
         var desc = typeof it === 'string' ? '' : (it && (it.desc || it.subtitle)) || ''
-        return { key: 'i' + i, label: label, desc: desc, on: i === active }
+        return { key: 'i' + i, label: label, desc: desc, on: multi ? sel.indexOf(i) >= 0 : i === active }
       })
-      this.setData({ rows: rows })
+      var limit = Number(this.data.limit) || 0
+      this.setData({
+        rows: rows,
+        selCount: sel.length,
+        full: limit > 0 && sel.length >= limit
+      })
+    },
+
+    /** 多选：切换某一项 */
+    _toggle: function (idx) {
+      var sel = (this._sel || []).slice()
+      var at = sel.indexOf(idx)
+      var limit = Number(this.data.limit) || 0
+      if (at >= 0) sel.splice(at, 1)
+      else {
+        if (limit > 0 && sel.length >= limit) {
+          wx.showToast({ title: '最多选 ' + limit + ' 项', icon: 'none' })
+          return
+        }
+        sel.push(idx)
+      }
+      this._sel = sel
+      this._buildRows()
+    },
+
+    onClear: function () {
+      this._sel = []
+      this._buildRows()
+    },
+
+    onConfirm: function () {
+      var rows = this.data.rows || []
+      var sel = (this._sel || []).slice().sort(function (a, b) { return a - b })
+      this.triggerEvent('confirm', {
+        indexes: sel,
+        labels: sel.map(function (i) { return rows[i] ? rows[i].label : '' }).filter(Boolean)
+      })
     },
 
     /* ---------------- 显示 / 隐藏 ---------------- */
@@ -76,7 +135,7 @@ Component({
       clearTimeout(this._closeTimer)
       clearTimeout(this._openTimer)
       this._closing = false
-      this._buildRows()
+      this._syncSel()
       this.setData({ visible: true, dragY: 900, dragging: false, intoView: '' }, function () {
         self._openTimer = setTimeout(function () {
           if (!self.data.visible || self._closing) return
@@ -118,6 +177,10 @@ Component({
       var idx = Number(e.currentTarget.dataset.index)
       var row = this.data.rows[idx]
       if (!row) return
+      if (this.data.multi) {
+        this._toggle(idx)
+        return
+      }
       this.triggerEvent('select', { index: idx, label: row.label })
     },
 

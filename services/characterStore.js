@@ -36,7 +36,7 @@ function defaultAbilities() {
 }
 
 function emptySelections() {
-  return { race: '', raceOption: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: [] }
+  return { race: '', raceOption: '', class: '', background: '', subclass: '', feat: [], spell: [], skill: [], featureChoice: {} }
 }
 
 function defaultState() {
@@ -76,6 +76,17 @@ function normalize(raw) {
         d.selections[k] = s[k].filter(function (x) { return typeof x === 'string' })
       }
     })
+    // 职业特性的分支选择：{ '职业|特性名': ['选项', …] }（旧存档可能是单个字符串，统一为数组）
+    if (s.featureChoice && typeof s.featureChoice === 'object') {
+      var fc = {}
+      Object.keys(s.featureChoice).forEach(function (k) {
+        var v = s.featureChoice[k]
+        var arr = typeof v === 'string' ? [v] : (Array.isArray(v) ? v : [])
+        arr = arr.filter(function (x) { return typeof x === 'string' && x })
+        if (arr.length) fc[k] = arr
+      })
+      d.selections.featureChoice = fc
+    }
   }
 
   // 多职业：优先使用 classes；否则从旧的单职业 + 总等级迁移

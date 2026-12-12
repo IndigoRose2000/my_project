@@ -142,6 +142,61 @@
   background: #EAF3FC;
   font-weight: bold;
 }
+/* 多选：勾选框，未选时留空框 */
+.cs-mark.is-box {
+  border: 1rpx solid #D5E2EE;
+  border-radius: 8rpx;
+}
+.cs-mark.is-box.is-on {
+  border-color: transparent;
+}
+
+/* ---------- 多选底部确认条 ---------- */
+.cs-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 24rpx 6rpx;
+  border-top: 1rpx solid #EEF4FA;
+}
+.cs-foot-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cs-foot-n {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #1F3B54;
+  line-height: 1.4;
+}
+.cs-foot-hint {
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #8AA4BC;
+}
+.cs-foot-clear {
+  flex: 0 0 auto;
+  padding: 10rpx 20rpx;
+  font-size: 23rpx;
+  color: #6E869C;
+  background: #F2F6FA;
+  border-radius: 8rpx;
+}
+.cs-foot-ok {
+  flex: 0 0 auto;
+  padding: 10rpx 34rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: #2F6FA8;
+  border-radius: 8rpx;
+}
+.cs-foot-ok.is-dim {
+  opacity: 0.45;
+}
 
 .cs-empty {
   padding: 70rpx 0;
@@ -176,6 +231,13 @@
 .cs.is-dark .cs-opt.is-on .cs-name { color: #F0D98A; }
 .cs.is-dark .cs-mark { color: #F0D98A; }
 .cs.is-dark .cs-mark.is-on { background: rgba(212, 175, 55, 0.16); }
+.cs.is-dark .cs-mark.is-box { border-color: #3C4A5E; }
+.cs.is-dark .cs-mark.is-box.is-on { border-color: transparent; }
+.cs.is-dark .cs-foot { border-top-color: #2C3849; }
+.cs.is-dark .cs-foot-n { color: #E8DCC0; }
+.cs.is-dark .cs-foot-hint { color: #8C9AAD; }
+.cs.is-dark .cs-foot-clear { color: #B9C6D6; background: #232C3D; }
+.cs.is-dark .cs-foot-ok { color: #14202E; background: linear-gradient(135deg, #E4CB85, #B98E2E); }
 
 /* ---------- 大屏（iPad / PC / 横屏宽窗）：px 放大 ---------- */
 .cs.is-wide .cs-panel {
@@ -194,6 +256,12 @@
 .cs.is-wide .cs-desc { font-size: 11px; }
 .cs.is-wide .cs-mark { flex: 0 0 22px; height: 22px; line-height: 21px; font-size: 12px; }
 .cs.is-wide .cs-empty { font-size: 13px; padding: 40px 0; }
+.cs.is-wide .cs-foot { gap: 8px; padding: 8px 14px 4px; }
+.cs.is-wide .cs-foot-n { font-size: 14px; }
+.cs.is-wide .cs-foot-hint { font-size: 11px; }
+.cs.is-wide .cs-foot-clear { font-size: 13px; padding: 6px 12px; }
+.cs.is-wide .cs-foot-ok { font-size: 13px; padding: 6px 20px; }
+.cs.is-wide .cs-list.has-foot { height: 46vh; }
 
 /* ---------- 横屏：高度吃紧 ---------- */
 .cs.is-land .cs-panel { max-height: 94vh; }
