@@ -173,11 +173,14 @@ var subRows = []
 ;['2014', '2024'].forEach(function (ed) {
   classesOf(ed).forEach(function (c) {
     (c.subclasses || []).forEach(function (s) {
-      subRows.push([ed, c.name, s.name, s.nameEn, dash(s.category), dash(s.traits), dash(s.desc)])
+      var sc = (SKF.subclassCaster || {})[s.name]
+      var caster = ''
+      if (sc) caster = sc.ringType === 'third' ? '1/3 施法者（' + sc.spellClass + '法表）' : (sc.spellClass + ' 施法（气）')
+      subRows.push([ed, c.name, s.name, s.nameEn, dash(s.category), dash(s.traits), caster, dash(s.desc)])
     })
   })
 })
-table('cls_sub', '02_子职', ['版本', '职业', '子职', '英文名', '类别', '特性概览', '简介'], subRows,
+table('cls_sub', '02_子职', ['版本', '职业', '子职', '英文名', '类别', '特性概览', '施法者类型', '简介'], subRows,
   '子职清单与特性名一览。子职特性的正文在「03_职业特性」按「子职」列筛选')
 
 var featRows = []
@@ -329,10 +332,11 @@ var ruleRows = []
     var ca = c.casting || {}
     var asi = ((SKF.asiLevels || {})[ed] || {})[c.name] || ((SKF.asiLevels || {})[ed] || {})['魔契师（邪术师）'] || []
     var subLv = ((SKF.subclassLevel || {})[ed] || {})[c.name] || ((SKF.subclassLevel || {})[ed] || {})['魔契师（邪术师）'] || ''
-    ruleRows.push([ed, c.name, asi.join('、'), subLv, dash(ca.changeRule), dash(ca.cantripRule)])
+    var epic = ((SKF.epicBoonLevel || {})[ed]) || ''
+    ruleRows.push([ed, c.name, asi.join('、'), subLv, epic, dash(ca.changeRule), dash(ca.cantripRule)])
   })
 })
-table('cls_rule', '08_等级与施法', ['版本', '职业', '属性值提升等级', '子职选择等级', '换法规则', '戏法规则'], ruleRows,
+table('cls_rule', '08_等级与施法', ['版本', '职业', '属性值提升等级', '子职选择等级', '传奇恩惠等级', '换法规则', '戏法规则'], ruleRows,
   '建卡与升级规则参数：属性值提升（ASI）等级、子职起始等级、法术更换规则')
 
 /* ---------------- 3. 种族与背景 ---------------- */
