@@ -485,5 +485,7 @@ module.exports = {
   parsePick: parsePick,
   pickedOf: pickedOf,
   textOf: textOf,
-  countOf: countOf
+  countOf: countOf,
+  /* 手工补充的分支表（数据导出 / 排查用） */
+  curatedList: function () { return CURATED }
 }
