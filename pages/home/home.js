@@ -56,11 +56,11 @@ Page({
   },
 
   goSpells: function () {
-    wx.navigateTo({ url: '/pages/index/index' })
+    wx.navigateTo({ url: '/sub/spell/spell' })
   },
 
   goEquipment: function () {
-    wx.navigateTo({ url: '/pages/equipment/equipment' })
+    wx.navigateTo({ url: '/sub/equipment/equipment' })
   },
 
   goMagic: function () {

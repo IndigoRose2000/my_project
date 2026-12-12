@@ -1,4 +1,4 @@
-/* pages/equipment/equipment.wxss —— 与法术查询同一套视觉语言：淡蓝底、白卡片、浅描边 */
+/* sub/equipment/equipment.wxss —— 与法术查询同一套视觉语言：淡蓝底、白卡片、浅描边 */
 .app {
   position: relative;
   height: 100vh;

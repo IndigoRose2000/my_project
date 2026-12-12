@@ -1,6 +1,6 @@
 // 人物建卡页：博德之门风格的类目 / 选项式建卡界面（静态数据，不依赖云服务）
 // 数据来源：data/characterData.js（2014 职业特点 / 种族指南）、data/characterData2024.js（2024 版）、data/skillFeatData.js（技能专长）
-var svc = require('../../services/spellService')
+var svc = require('../services/spellService')
 var CHAR2014 = require('../data/characterData')
 var CHAR2024 = require('../data/characterData2024')
 var SKF = require('../data/skillFeatData')

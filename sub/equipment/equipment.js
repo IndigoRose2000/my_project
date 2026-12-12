@@ -6,7 +6,7 @@
  *  - 武器页提供最多 3 个筛选条件（类目不可重复），护甲/道具不做筛选；
  *  - 详情为底部弹层，支持下拉收起；任何筛选/版本/页签变化都清空详情。
  */
-var svc = require('../../services/equipmentService')
+var svc = require('../services/equipmentService')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -499,6 +499,6 @@ Page({
   onUnload: function () { clearTimeout(this._hideTimer) },
 
   onShareAppMessage: function () {
-    return { title: 'DND5e/5.5e 装备道具查询', path: '/pages/equipment/equipment' }
+    return { title: 'DND5e/5.5e 装备道具查询', path: '/sub/equipment/equipment' }
   }
 })

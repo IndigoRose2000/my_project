@@ -1,9 +1,7 @@
 {
   "entryPagePath": "pages/home/home",
   "pages": [
-    "pages/home/home",
-    "pages/index/index",
-    "pages/equipment/equipment"
+    "pages/home/home"
   ],
   "subpackages": [
     {
@@ -12,10 +10,20 @@
       "pages": [
         "character/character",
         "character-detail/character-detail",
-        "magic/magic"
+        "magic/magic",
+        "spell/spell",
+        "equipment/equipment"
       ]
     }
   ],
+  "preloadRule": {
+    "pages/home/home": {
+      "network": "all",
+      "packages": [
+        "builder"
+      ]
+    }
+  },
   "window": {
     "navigationBarTextStyle": "black",
     "navigationStyle": "custom"

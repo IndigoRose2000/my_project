@@ -1,4 +1,4 @@
-<!--pages/equipment/equipment.wxml-->
+<!--sub/equipment/equipment.wxml-->
 <view class="app {{theme === 'light' ? 'theme-light' : 'theme-dark'}} {{isLandscape ? 'is-land' : ''}} {{isWide ? 'is-wide' : ''}} {{isNarrow ? 'is-narrow' : ''}}">
 
   <!-- 顶栏：返回 + 版本切换 + 页名（与建卡页同款） -->

@@ -1,6 +1,6 @@
 {
   "usingComponents": {
-    "choice-sheet": "/components/choice-sheet/choice-sheet"
+    "choice-sheet": "../components/choice-sheet/choice-sheet"
   },
   "navigationStyle": "custom",
   "disableScroll": true,

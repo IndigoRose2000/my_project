@@ -52,6 +52,14 @@
       {
         "type": "suffix",
         "value": ".bak"
+      },
+      {
+        "type": "file",
+        "value": "/services/favoriteService.js"
+      },
+      {
+        "type": "folder",
+        "value": "/components/navigation-bar"
       }
     ],
     "include": []

@@ -1,4 +1,4 @@
-/* pages/index/index.wxss —— 淡蓝底、白卡片、浅描边，整体克制 */
+/* sub/spell/spell.wxss —— 淡蓝底、白卡片、浅描边，整体克制 */
 
 .app {
   position: relative;

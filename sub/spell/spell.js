@@ -7,7 +7,7 @@
  *  - 只有全部条件都满足才命中；
  *  - 任何筛选/版本变化都清空底部详情。
  */
-var svc = require('../../services/spellService')
+var svc = require('../services/spellService')
 var entry = require('../../services/entryGuard')
 var app = getApp()
 
@@ -732,6 +732,6 @@ Page({
   },
 
   onShareAppMessage: function () {
-    return { title: 'DND5e/5.5e 法表查询', path: '/pages/index/index' }
+    return { title: 'DND5e/5.5e 法表查询', path: '/sub/spell/spell' }
   }
 })
