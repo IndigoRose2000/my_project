@@ -17,22 +17,22 @@ global.wx = { getStorageSync: function () {}, setStorageSync: function () {}, sh
 var ROOT = path.resolve(__dirname, '..')
 function req(p) { return require(path.join(ROOT, p)) }
 
-var FT = req('services/featureText')
-var FP = req('services/featurePick')
+var FT = req('sub/services/featureText')
+var FP = req('sub/services/featurePick')
 var CF = req('sub/data/classFeatureData')
 var SCALE = req('sub/data/featureScaleData')
 var FSPELL = req('sub/data/featureSpellData')
-var CD14 = req('data/characterData')
-var CD24 = req('data/characterData2024')
+var CD14 = req('sub/data/characterData')
+var CD24 = req('sub/data/characterData2024')
 var SPELLS = req('data/spells')
 var SPELL_META = req('data/meta')
 var SPELL_DLC = req('data/spellsDlc')
 var EQUIP = req('data/equipment')
-var SKF = req('data/skillFeatData')
-var SKP = req('data/skillProfData')
+var SKF = req('sub/data/skillFeatData')
+var SKP = req('sub/data/skillProfData')
 var MAGIC = req('sub/data/magicItems')
-var RACEBRANCH = req('data/raceBranchData')
-var BRIEF = req('services/featureBrief')
+var RACEBRANCH = req('sub/data/raceBranchData')
+var BRIEF = req('sub/services/featureBrief')
 var PICK_CURATED = FP.curatedList ? FP.curatedList() : null
 
 /* ---------------- 工具 ---------------- */

@@ -2,9 +2,9 @@
 // 用法：node tools/probe_feature_picks.js [2014|2024]
 global.getApp = function () { return { globalData: { theme: 'dark' } } }
 var CF = require('../sub/data/classFeatureData')
-var FP = require('../services/featurePick')
-var FT = require('../services/featureText')
-var SKF = require('../data/skillFeatData')
+var FP = require('../sub/services/featurePick')
+var FT = require('../sub/services/featureText')
+var SKF = require('../sub/data/skillFeatData')
 
 var only = process.argv[2] || ''
 var total = 0

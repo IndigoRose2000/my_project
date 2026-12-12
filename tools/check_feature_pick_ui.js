@@ -11,8 +11,8 @@ global.wx = {
 }
 require('../sub/character/character.js')
 var page = module.__page
-var CHAR = { '2014': require('../data/characterData'), '2024': require('../data/characterData2024') }
-var ST = require('../services/characterStore')
+var CHAR = { '2014': require('../sub/data/characterData'), '2024': require('../sub/data/characterData2024') }
+var ST = require('../sub/services/characterStore')
 
 function make(ed, cls, sub, lv, skill) {
   var inst = Object.create(page)

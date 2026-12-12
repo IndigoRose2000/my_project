@@ -28,6 +28,30 @@
       {
         "type": "folder",
         "value": "/minitest"
+      },
+      {
+        "type": "folder",
+        "value": "/.cache"
+      },
+      {
+        "type": "folder",
+        "value": "/tools"
+      },
+      {
+        "type": "file",
+        "value": "/.eslintrc.js"
+      },
+      {
+        "type": "suffix",
+        "value": ".md"
+      },
+      {
+        "type": "suffix",
+        "value": ".py"
+      },
+      {
+        "type": "suffix",
+        "value": ".bak"
       }
     ],
     "include": []
