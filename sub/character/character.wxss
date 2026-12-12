@@ -1563,3 +1563,58 @@
   border-color: rgba(143, 211, 168, 0.4);
 }
 .char.theme-light .opt-recommend.is-grant { color: #1F7A46; background: #EAF8EF; border-color: #A8DCBC; }
+
+/* ================= 特性 ⓘ 与详细弹窗 ================= */
+.ft-info {
+  margin-left: auto;
+  width: 28rpx;
+  height: 28rpx;
+  line-height: 26rpx;
+  text-align: center;
+  font-size: 17rpx;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: #8C9AAD;
+  border: 1rpx solid rgba(140, 154, 173, 0.5);
+  border-radius: 50%;
+}
+.ft-info:active { color: #D4AF37; border-color: rgba(212, 175, 55, 0.6); }
+
+.detail-titles { flex: 1; min-width: 0; }
+.detail-en {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #8C9AAD;
+  font-family: "PingFang SC", sans-serif;
+}
+.ftb-p {
+  display: block;
+  margin: 0 0 16rpx;
+  font-size: 22rpx;
+  line-height: 1.72;
+  color: #DCE3EC;
+}
+.ftb-li { display: flex; margin: 0 0 10rpx; padding-left: 2rpx; }
+.ftb-dot { flex: none; width: 20rpx; color: #D4AF37; font-size: 22rpx; line-height: 1.72; }
+.ftb-li-x { flex: 1; font-size: 22rpx; line-height: 1.72; color: #DCE3EC; }
+.ftb-box {
+  margin: 0 0 16rpx;
+  padding: 12rpx 16rpx;
+  border: 1rpx solid rgba(212, 175, 55, 0.32);
+  border-left: 4rpx solid rgba(212, 175, 55, 0.72);
+  border-radius: 8rpx;
+  background: rgba(212, 175, 55, 0.06);
+}
+.ftb-box-h { display: block; margin-bottom: 6rpx; font-size: 21rpx; font-weight: 600; color: #E8DCC0; }
+.ftb-box-x { display: block; font-size: 21rpx; line-height: 1.7; color: #C7D2DE; }
+
+/* 浅色主题 */
+.char.theme-light .ft-info { color: #8AA4BC; border-color: #C4DAEE; }
+.char.theme-light .detail-en { color: #8AA4BC; }
+.char.theme-light .ftb-p,
+.char.theme-light .ftb-li-x,
+.char.theme-light .ftb-box-x { color: #1F3B54; }
+.char.theme-light .ftb-dot { color: #2F6FA8; }
+.char.theme-light .ftb-box { border-color: #CFE2F2; border-left-color: #2F6FA8; background: rgba(47, 111, 168, 0.05); }
+.char.theme-light .ftb-box-h { color: #17324D; }

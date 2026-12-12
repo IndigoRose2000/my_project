@@ -1014,21 +1014,21 @@ module.exports = {
           "nameEn": "Light Domain",
           "category": "子职",
           "traits": "附赠戏法 Bonus Cantrips、守御闪光 Warding Flare、引导神力：黎明曙光 Channel Divinity: Radiance of the Dawn、精通闪光 Improved Flare、强力施法 Potent Spellcasting、光冕 Corona of Light；子职法术：妖火 Faerie Fire、炽焰法球 Flaming Sphere、灼热射线 Scorching Ray、昼明术 Daylight、火球术 Fireball、信仰守卫 Guardian of Faith、火墙术 Wall of Fire、焰击术 Flame Strike、探知术 Scrying",
-          "desc": "作为一个牧师，你将选择神职能的其中一个方面来着重体现，同时你也将被授予有关该领域的部分权能。"
+          "desc": "光明之神（包括海姆Helm、洛山达Lathander、佛尔图斯Pholtus、布兰查拉Branchala、银焰Silver Flame、巴莱纳斯Belenus、阿波罗Apollo 以及拉·赫拉克提Re-Horakhty）促进世间的理念，如重生与革新、真理、警觉以及美丽，其通常的象征为太阳。某些这类的神会被描绘为太阳本身，或是驾着战车引领太阳划过天际；还有一些则是不懈的哨兵之眼，时刻洞穿每一片阴影与诡计。\n光明之神的牧师们致力于指引并灌输光耀的灵魂，其守护神的力量洞悉幻象、驱散谎言并烧尽一切晦暗。"
         },
         {
           "name": "战争领域",
           "nameEn": "War Domains",
           "category": "子职",
           "traits": "额外熟练项 Bonus Proficiencies、战争祭司 War Priest、引导神力：导引打击 Channel Divinity: Guided Strike、引导神力：战神祝福 Channel Divinity: War God's Blessing、神圣打击 Divine Strike、战斗化身 Avatar of Battle；子职法术：虔诚护盾 Shield of Faith、魔化武器 Magic Weapon、灵体武器 Spiritual Weapon、十字军披风 Crusader's Mantle、灵体卫士 Spirit Guardians、行动自如 Freedom of Movement、焰击术 Flame Strike",
-          "desc": "它充满绝望与恐惧，伴随着残忍与懦弱的行为却也交织着卓越与勇气。"
+          "desc": "战争有许多种表现形式。它可以造就普通人成为英雄；它充满绝望与恐惧，伴随着残忍与懦弱的行为，却也交织着卓越与勇气。不论何种情况，战争之神都会守望着武者们，并为他们伟大的行为作出奖赏。\n这些神的牧师们善于战斗，也鼓舞其他人在战斗中赢得荣耀——亦或是将暴行作为祭礼献上。"
         },
         {
           "name": "生命领域",
           "nameEn": "Life Domain",
           "category": "子职",
           "traits": "附赠熟练项 Bonus Proficiency、生命门徒 Disciple of Life、引导神力：维持生命 Channel Divinity: Preserve Life、神佑医者 Blessed Healer、神圣打击 Divine Strike、极效治疗 Supreme Healing；子职法术：疗伤术 Cure Wounds、次等复原术 Lesser Restoration、灵体武器 Spiritual Weapon、希望信标 Beacon of Hope、回生术 Revivify、防死结界 Death Ward、信仰守卫 Guardian of Faith、群体疗伤术 Mass Cure Wounds、死者复活 Raise Dead",
-          "desc": "作为另一可能，你对领域的选择也可以只是单纯由于个人偏好，然后再去选择可以满足你这方面要求的神。"
+          "desc": "生命领域专注于活跃的正能量，它既是组成宇宙的主能量之一，也是维持所有生命延续的基础。生命之神的神职就是恢复人们的健康和伤痛、照顾需要帮助者，同时对抗死亡和不死的力量。\n几乎所有的非邪恶神都可以宣称在这一领域有影响，特别是农业神（如裳亚Chauntea、阿拉瓦依Arawai 和德墨忒尔Demeter）、太阳神（洛山达Lathander、培罗Pelor 和拉·赫拉克提Re-Horakhty）、医疗或坚韧之神（如伊尔马特Ilmater、米莎凯Mishakal、阿波罗Apollo 和迪安斯彻特Diancecht）以及家庭和社会之神（如赫斯提亚Hestia、哈托尔Hathor 和博得雷Boldrei）。"
         },
         {
           "name": "知识领域",
@@ -1381,21 +1381,21 @@ module.exports = {
           "nameEn": "The Great Old One",
           "category": "子职",
           "traits": "唤醒心灵 Awakened Mind、熵光结界 Entropic Ward、思维之盾 Thought Shield、创造奴仆 Create Thrall；子职法术：鹰眼术 Clairvoyance、短讯术 Sending、支配野兽 Dominate Beast、支配类人 Dominate Person、心灵遥控 Telekinesis",
-          "desc": "如果你的宗主是至高妖精，那么你的武器可能是一把被藤蔓所缠绕的细长剑刃。"
+          "desc": "你的宗主是一个神秘的存在实体，其本质与现实的结构格格不入。它可能来自于遥远国度、现实之外的空间，或是一位只有在传说之中才能有所耳闻的古神。其行为无法让凡人理解，其知识却异常渊博，乃至世间最伟大的图书馆也无法与其掌握的虚空之秘相比拟。旧日支配者可能完全没有意识到你的存在，或是对你的存在无动于衷，但你所学的神秘知识让你得以从其身上获得魔法。\n这类存在包括被称作「潜伏者That Which Lurks」的关纳德Ghaunadaur、「受缚之神Chained God」萨瑞兹顿Tharizdun、「暗夜巨蛇Night Serpent」丹达尔Dendar、「归来者Returner」扎贡Zargon、「伟大克苏鲁Great Cthulhu」，以及其他一些不可名状之存在。"
         },
         {
           "name": "至高妖精",
           "nameEn": "The Archfey",
           "category": "子职",
           "traits": "妖精仪态 Fey Presence、雾遁 Misty Escape、斗转星移 Beguiling Defenses、幻影黑幕 Dark Delirium；子职法术：睡眠术 Sleep、安定心神 Calm Emotions、闪现术 Blink、植物滋长 Plant Growth、支配野兽 Dominate Beast、支配类人 Dominate Person、伪装术 Seeming",
-          "desc": "因为旧日支配者不可名状的本质，任何形态的魔宠都适合它。"
+          "desc": "你的宗主是一位妖精的领主或女王，身为传奇生物的他们守护着凡人种族出现前就早已被遗忘的秘密。他们的行为往往难以理解，有时甚至不可理喻，而其动机通常是关于寻求更强魔力，或是渴望报复老旧仇怨。\n这类存在包括霜冻亲王Prince of Frost、「薄暮议会Gloaming Court」的统治者空暗女王Queen of Air and Darkness、「仲夏议会Summer Court」的泰坦尼娅Titania和她的丈夫「苍翠之王Green Lord」奥伯龙Oberon，以及「愚者亲王Prince of Fools」希尔萨姆Hyrsam 和各远古鬼婆们。"
         },
         {
           "name": "邪魔",
           "nameEn": "The Fiend",
           "category": "子职",
           "traits": "黑暗赐福 Dark One's Blessing、黑暗强运 Dark One's Own Luck、邪魔体魄 Fiendish Resilience、直坠噩梦 Hurl Through Hell；子职法术：命令术 Command、灼热射线 Scorching Ray、火球术 Fireball、臭云术 Stinking Cloud、火焰护盾 Fire Shield、焰击术 Flame Strike、圣居 Hallow",
-          "desc": "因为旧日支配者不可名状的本质，任何形态的魔宠都适合它。"
+          "desc": "你与某位下层位面的邪魔缔结了契约。这些存在抱有邪恶的企图，但你不一定愿意与之同流合污。邪魔们追求着世间万物的堕落与毁灭，而这连你本身最终也无法独善其身。\n那些强大到能与凡人缔结契约的邪魔包括狄摩高根Demogorgon、奥喀斯Orcus、弗拉兹厄鲁Fraz-Urb’luu 和巴弗灭Baphomet 这样的恶魔领主；阿斯蒙蒂斯Asmodeus、迪斯帕特Dispater、墨菲斯托费利斯Mephistopheles 和彼列Belial 这样的大魔鬼；一些特别强大的深狱炼魔和巴洛炎魔；以及奥法罗斯魔与其他尤格罗斯魔领主。"
         },
         {
           "name": "魔能祈唤",

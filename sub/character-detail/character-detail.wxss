@@ -821,3 +821,85 @@
   color: #6F8296;
 }
 .cd.theme-light .cd-res-note { color: #8AA4BC; }
+
+/* ================= 特性 ⓘ 与详细弹窗 ================= */
+.cd-ft-info {
+  margin-left: 8rpx;
+  width: 26rpx;
+  height: 26rpx;
+  line-height: 24rpx;
+  text-align: center;
+  font-size: 16rpx;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: #8C9AAD;
+  border: 1rpx solid rgba(140, 154, 173, 0.5);
+  border-radius: 50%;
+}
+.cd-ft-info:active { color: #D4AF37; border-color: rgba(212, 175, 55, 0.6); }
+
+/* 详细正文：段落 / 列表 / 框体 */
+.cd-ftb-p {
+  display: block;
+  margin: 0 0 14rpx;
+  font-size: 22rpx;
+  line-height: 1.72;
+  color: #DCE3EC;
+}
+.cd-ftb-li {
+  display: flex;
+  margin: 0 0 10rpx;
+  padding-left: 4rpx;
+}
+.cd-ftb-dot {
+  flex: none;
+  width: 20rpx;
+  color: #D4AF37;
+  font-size: 22rpx;
+  line-height: 1.72;
+}
+.cd-ftb-li-x {
+  flex: 1;
+  font-size: 22rpx;
+  line-height: 1.72;
+  color: #DCE3EC;
+}
+.cd-ftb-box {
+  margin: 0 0 14rpx;
+  padding: 12rpx 16rpx;
+  border: 1rpx solid rgba(212, 175, 55, 0.32);
+  border-left: 4rpx solid rgba(212, 175, 55, 0.72);
+  border-radius: 8rpx;
+  background: rgba(212, 175, 55, 0.06);
+}
+.cd-ftb-box-h {
+  display: block;
+  margin-bottom: 6rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #E8DCC0;
+}
+.cd-ftb-box-x {
+  display: block;
+  font-size: 21rpx;
+  line-height: 1.7;
+  color: #C7D2DE;
+}
+.cd-ftb-box-li {
+  display: flex;
+  margin-top: 6rpx;
+}
+
+/* 浅色主题 */
+.cd.theme-light .cd-ft-info { color: #8AA4BC; border-color: #C4DAEE; }
+.cd.theme-light .cd-ft-info:active { color: #2F6FA8; border-color: #2F6FA8; }
+.cd.theme-light .cd-ftb-p,
+.cd.theme-light .cd-ftb-li-x,
+.cd.theme-light .cd-ftb-box-x { color: #1F3B54; }
+.cd.theme-light .cd-ftb-dot { color: #2F6FA8; }
+.cd.theme-light .cd-ftb-box {
+  border-color: #CFE2F2;
+  border-left-color: #2F6FA8;
+  background: rgba(47, 111, 168, 0.05);
+}
+.cd.theme-light .cd-ftb-box-h { color: #17324D; }

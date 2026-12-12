@@ -1860,11 +1860,13 @@ _buildOptionDetail: function (key, row) {
 
     if (!classes.length) {
       this.setData({ featureGroups: [], featureAcquired: 0, featureTotal: 0 })
+      this._rawFeat = {}
       return
     }
 
     var acquiredSum = 0
     var totalSum = 0
+    var rawFeat = {}
     var groups = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       var all = !!prevAll[idx]
@@ -1877,13 +1879,18 @@ _buildOptionDetail: function (key, row) {
           var flv = Number(f.lv) || 0
           var choiceKey = c.name + '|' + f.name
           var choices = FT.parseFeatureChoices(f.desc)
+          var rawKey = idx + '|' + kind + '|' + flv + '|' + f.name
+          rawFeat[rawKey] = { edition: edition, cls: c.name, sub: kind === '子职' ? (c.subclass || '') : '', name: f.name, desc: f.desc || '' }
           return {
-            fid: idx + '|' + kind + '|' + flv + '|' + f.name,
+            fid: rawKey,
+            rawKey: rawKey,
             lv: flv,
             name: f.name,
             nameEn: f.en || '',
             cat: f.cat || '',
             limit: f.limit || '',
+            brief: FT.briefOf(edition, c.name, kind === '子职' ? (c.subclass || '') : '', f.name, f.desc) ||
+              FT.formatDescLines(f.desc) || '',
             desc: FT.formatDescLines(f.desc) || '',
             scale: f.scale || '',
             kind: kind,
@@ -1924,7 +1931,41 @@ _buildOptionDetail: function (key, row) {
       }
     })
 
+    this._rawFeat = rawFeat
     this.setData({ featureGroups: groups, featureAcquired: acquiredSum, featureTotal: totalSum })
+  },
+
+  /* ---------------- 特性详细弹窗（ⓘ） ---------------- */
+
+  showFeatureDetail: function (e) {
+    var key = (e.currentTarget.dataset || {}).key
+    var raw = this._rawFeat && this._rawFeat[key]
+    if (!raw) return
+    var item = null
+    ;(this.data.featureGroups || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) { if (it.rawKey === key) item = it })
+    })
+    var blocks = FT.detailOf(raw.edition, raw.cls, raw.sub, raw.name, raw.desc)
+    if (!blocks.length) blocks = [{ t: 'p', x: '暂无详细文本。' }]
+    var meta = []
+    if (item) {
+      if (item.lv) meta.push('第 ' + item.lv + ' 级')
+      if (item.kind) meta.push(item.kind)
+      if (item.cat) meta.push(item.cat)
+      if (item.limit) meta.push(item.limit)
+    }
+    this.setData({
+      featureDetail: {
+        title: raw.name,
+        subtitle: item ? (item.nameEn || '') : '',
+        meta: meta.join(' · '),
+        blocks: blocks
+      }
+    })
+  },
+
+  closeFeatureDetail: function () {
+    this.setData({ featureDetail: null })
   },
 
   /** 展开 / 收起某职业「尚未获得」的特性 */

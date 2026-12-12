@@ -487,6 +487,7 @@ Page({
         return { name: entry.name, value: value, note: entry.note || '' }
       })
     }
+    var rawFeat = {}
     var featureCards = classes.map(function (c, idx) {
       var lv = Number(c.level) || 1
       function pack(list, kind, sourceName) {
@@ -494,13 +495,22 @@ Page({
           .map(function (f) {
             var choiceKey = c.name + '|' + f.name
             var choices = FT.parseFeatureChoices(f.desc)
+            var rawKey = idx + '|' + kind + '|' + f.lv + '|' + f.name
+            // 原文留在页面实例上，供 ⓘ 展开时按需生成结构化详细（不进 setData）
+            rawFeat[rawKey] = {
+              edition: edition, cls: c.name, sub: kind === '子职' ? (c.subclass || '') : '',
+              name: f.name, desc: f.desc || ''
+            }
             return {
-              fid: idx + '|' + kind + '|' + f.lv + '|' + f.name,
+              fid: rawKey,
+              rawKey: rawKey,
               lv: Number(f.lv) || 0,
               name: f.name,
               nameEn: f.en || '',
               cat: f.cat || '',
               limit: f.limit || '',
+              brief: FT.briefOf(edition, c.name, kind === '子职' ? (c.subclass || '') : '', f.name, f.desc) ||
+                FT.formatDescLines(f.desc) || '',
               desc: FT.formatDescLines(f.desc) || '',
               scale: f.scale || '',
               kind: kind,
@@ -546,11 +556,12 @@ Page({
       card.items.forEach(function (ft) {
         apItems.push({
           fid: card.idx + '|' + ft.fid,
+          rawKey: ft.rawKey,
           name: ft.name,
           lv: ft.lv,
           kind: ft.kind,
           sourceName: card.name + (card.subclass ? ' · ' + card.subclass : ''),
-          desc: ft.desc,
+          desc: ft.brief || ft.desc,
           scale: ft.scale,
           active: isActiveText(ft.desc, ft.limit)
         })
@@ -561,6 +572,7 @@ Page({
       { key: 'passive', title: '被动特性', items: apItems.filter(function (x) { return !x.active }) }
     ]
 
+    this._rawFeat = rawFeat
     this.setData({
       name: name,
       level: level,
@@ -654,6 +666,39 @@ Page({
 
   closeSpellDetail: function () {
     this.setData({ spellDetail: null })
+  },
+
+  /* ---------------- 特性详细弹窗（ⓘ） ---------------- */
+
+  showFeatureDetail: function (e) {
+    var key = (e.currentTarget.dataset || {}).key
+    var raw = this._rawFeat && this._rawFeat[key]
+    if (!raw) return
+    var item = null
+    ;(this.data.featureCards || []).forEach(function (card) {
+      card.items.forEach(function (ft) { if (ft.rawKey === key) item = ft })
+    })
+    var blocks = FT.detailOf(raw.edition, raw.cls, raw.sub, raw.name, raw.desc)
+    if (!blocks.length) blocks = [{ t: 'p', x: '暂无详细文本。' }]
+    var meta = []
+    if (item) {
+      if (item.lv) meta.push('第 ' + item.lv + ' 级')
+      if (item.kind) meta.push(item.kind)
+      if (item.cat) meta.push(item.cat)
+      if (item.limit) meta.push(item.limit)
+    }
+    this.setData({
+      featureDetail: {
+        title: raw.name,
+        subtitle: item ? (item.nameEn || '') : '',
+        meta: meta.join(' · '),
+        blocks: blocks
+      }
+    })
+  },
+
+  closeFeatureDetail: function () {
+    this.setData({ featureDetail: null })
   },
 
   /* ---------------- 特性视图切换（按职业 / 按主动被动） ---------------- */

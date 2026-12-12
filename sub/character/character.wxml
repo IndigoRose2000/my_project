@@ -234,7 +234,7 @@
               <view class="ft-meta" wx:if="{{item.limit}}">
                 <text class="ft-limit">{{item.limit}}</text>
               </view>
-              <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+              <text class="ft-desc" wx:if="{{item.brief}}">{{item.brief}}</text>
               <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
               <text class="rt-note" wx:if="{{item.note}}">已选亚种：{{item.note}}</text>
             </view>
@@ -264,12 +264,13 @@
                 <text class="ft-title">{{item.name}}</text>
                 <text class="ft-en" wx:if="{{item.nameEn}}">{{item.nameEn}}</text>
                 <text class="ft-kind {{item.kind === '子职' ? 'is-sub' : ''}}">{{item.kind}}</text>
+                <text class="ft-info" data-key="{{item.rawKey}}" catchtap="showFeatureDetail">i</text>
               </view>
               <view class="ft-meta" wx:if="{{item.cat || item.limit}}">
                 <text class="ft-cat" wx:if="{{item.cat}}">{{item.cat}}</text>
                 <text class="ft-limit" wx:if="{{item.limit}}">{{item.limit}}</text>
               </view>
-              <text class="ft-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+              <text class="ft-desc" wx:if="{{item.brief}}">{{item.brief}}</text>
               <text class="ft-scale" wx:if="{{item.scale}}">★ {{item.scale}}</text>
               <view class="ft-choice" wx:if="{{item.choices.length}}" data-gidx="{{grp.idx}}" data-fid="{{item.fid}}" catchtap="openFeatureChoice">
                 <text class="ft-choice-tag">选</text>
@@ -412,4 +413,32 @@
                 wide="{{isWide}}" land="{{isLandscape}}"
                 bind:select="onPickerSelect" bind:close="onPickerClose" />
 
+  <!-- 特性详细弹窗（ⓘ） -->
+  <view class="detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
+    <view class="detail-panel" catchtap="stopProp">
+      <view class="detail-head">
+        <view class="detail-titles">
+          <text class="detail-title">{{featureDetail.title}}</text>
+          <text class="detail-en" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
+          <text class="detail-en" wx:if="{{featureDetail.meta}}">{{featureDetail.meta}}</text>
+        </view>
+        <view class="detail-close" catchtap="closeFeatureDetail">✕</view>
+      </view>
+      <scroll-view class="detail-body" scroll-y show-scrollbar="{{false}}">
+        <block wx:for="{{featureDetail.blocks}}" wx:key="index" wx:for-item="b">
+          <view class="ftb-box" wx:if="{{b.t === 'box'}}">
+            <text class="ftb-box-h">{{b.h}}</text>
+            <text class="ftb-box-x" wx:if="{{b.x}}">{{b.x}}</text>
+            <view class="ftb-li" wx:for="{{b.items}}" wx:key="index" wx:for-item="it">
+              <text class="ftb-dot">·</text><text class="ftb-li-x">{{it}}</text>
+            </view>
+          </view>
+          <view class="ftb-li" wx:elif="{{b.t === 'li'}}">
+            <text class="ftb-dot">·</text><text class="ftb-li-x">{{b.x}}</text>
+          </view>
+          <text class="ftb-p" wx:else>{{b.x}}</text>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
 </view>

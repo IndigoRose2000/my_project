@@ -176,13 +176,262 @@ function formatDescLines(desc) {
   return s
 }
 
+/* ================================================================== *
+ * 两层文本：列表里显示 brief（一句话），ⓘ 里显示 detail（结构化块）
+ * ================================================================== */
+
+var BRIEF = require('./featureBrief')
+
+/** 去掉标签、统一标点，并把句子切成一行一句（「·」开头的单独成项） */
+function cleanText(s) {
+  var t = String(s || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/[ \t\u3000]+/g, ' ')
+  // 括号里的冒号不能当断句点（如「淬毒 Poison（花费：1d6）。」），先换成占位符
+  t = t.replace(/[（(][^）)]{0,40}[）)]/g, function (m) { return m.replace(/：/g, '\u0001') })
+  return t
+    .replace(/\s*([。！？：])\s*/g, '$1\n')
+    .replace(/\n[·•]\s*/g, '\n·')
+    .replace(/\n{2,}/g, '\n')
+    .trim()
+}
+
+function splitLines(text) {
+  var out = []
+  var arr = String(text || '').split('\n')
+  for (var i = 0; i < arr.length; i++) {
+    var s = arr[i].trim()
+    if (!s) continue
+    if (/^[·•]/.test(s)) out.push({ t: 'li', x: s.replace(/^[·•]\s*/, '') })
+    else out.push({ t: 'p', x: s })
+  }
+  return out
+}
+
+/* ---- 详细：小标题「中文名 English」独立成框 ---- */
+var LABEL_RE = /^([\u4e00-\u9fa5][^。，、；：]{1,13}?)\s*([A-Za-z][A-Za-z'’.\-\s]{1,42})\s*([（(][^）)]{0,24}[）)])?$/
+
+function labelOf(line) {
+  var body = String(line || '').replace(/[。：:]$/, '').trim()
+  if (!body || body.length > 34) return ''
+  if (/[，、；]/.test(body)) return ''
+  var m = body.match(LABEL_RE)
+  if (!m) return ''
+  if (/^(你|该|此|其|它|他|她|这|那|如果|若|当|在|从|每|一旦)/.test(m[1].trim())) return ''
+  return body
+}
+
+/**
+ * 表格被压平成一行的段落（如「…德鲁伊等级结社法术3火焰箭 Fire Bolt 燃烧之手 Burning Hands5火球术…」）
+ * 还原成「3 级：火焰箭、燃烧之手」这样的列表项。
+ */
+var LEVEL_MARK = /(?<![\d])(3|5|7|9|11|13|15|17)(?=[\u4e00-\u9fa5])/g
+
+function formatFlattenedList(text) {
+  var s = String(text || '')
+  if (!s || s.length < 30) return null
+  // 去掉被压平的表头字样（「德鲁伊等级结社法术」「圣武士等级…法术」）
+  s = s.replace(/(?:德鲁伊|圣武士|法师|牧师|游侠|魔契师|吟游诗人|术士|战士|野蛮人|武僧|游荡者)等级[^0-9]{0,10}?法术/g, '')
+  var marks = s.match(LEVEL_MARK)
+  if (!marks || marks.length < 3) return null
+  var parts = s.split(LEVEL_MARK)
+  var out = []
+  for (var i = 0; i < parts.length; i++) {
+    if (i % 2 !== 1) continue
+    var seg = parts[i + 1] || ''
+    var names = seg
+      .replace(/\b[A-Za-z][A-Za-z'’\-.\s]*/g, '、')
+      .replace(/[，,、;；]/g, '、')
+      .replace(/\s+/g, '')
+      .replace(/、{2,}/g, '、')
+      .replace(/^、+|、+$/g, '')
+      .replace(/(?:荒漠|极地|温带|热带)[、]?$/, '')
+      .replace(/、+$/, '')
+    if (names) out.push(parts[i] + ' 级：' + names)
+  }
+  return out.length >= 3 ? out : null
+}
+
+/**
+ * 详细块：段落 / 列表 / 框体。
+ * 框体用于「小标题 + 说明」的并列条目（战技、祈唤、魔能形态…），
+ * 框内若以「：」引出若干短句，则再拆成框内列表。
+ */
+function buildBlocks(desc) {
+  var text = cleanText(desc)
+  if (!text) return []
+  var list = splitLines(text)
+  var labelCount = 0
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].t === 'p' && labelOf(list[i].x)) labelCount++
+  }
+  var boxed = labelCount >= 2
+  var blocks = []
+  var cur = null
+  var listMode = false
+  function close() {
+    if (cur && (cur.x.trim() || (cur.items && cur.items.length))) blocks.push(cur)
+    cur = null
+  }
+  for (var k = 0; k < list.length; k++) {
+    var s = list[k]
+    var lb = s.t === 'p' ? labelOf(s.x) : ''
+    if (boxed && lb) {
+      close()
+      listMode = false
+      cur = { t: 'box', h: lb, x: '' }
+      continue
+    }
+    if (cur) {
+      var short = s.x.length <= 34 && /[。；]$/.test(s.x)
+      if (listMode && short) {
+        cur.items = cur.items || []
+        cur.items.push(s.x.replace(/[。；]$/, ''))
+        continue
+      }
+      cur.x += s.x
+      if (/[：:]$/.test(s.x)) listMode = true
+      continue
+    }
+    if (s.t === 'li') {
+      blocks.push({ t: 'li', x: s.x.replace(/[。；]$/, '') })
+      continue
+    }
+    var flat = formatFlattenedList(s.x)
+    if (flat) {
+      for (var n = 0; n < flat.length; n++) blocks.push({ t: 'li', x: flat[n] })
+      listMode = false
+      continue
+    }
+    blocks.push({ t: 'p', x: s.x })
+    listMode = /[：:]$/.test(s.x)
+  }
+  close()
+  for (var q = 0; q < blocks.length; q++) {
+    if (blocks[q].x) blocks[q].x = blocks[q].x.replace(/\u0001/g, '：')
+    if (blocks[q].h) blocks[q].h = blocks[q].h.replace(/\u0001/g, '：')
+    if (blocks[q].items) {
+      for (var w = 0; w < blocks[q].items.length; w++) blocks[q].items[w] = blocks[q].items[w].replace(/\u0001/g, '：')
+    }
+  }
+  return blocks
+}
+
+/* ---- 摘要 ---- */
+var MECH = /(附赠动作|反应|动作|长休|短休|次数|恢复|骰|d\d+|检定|豁免|优势|劣势|伤害|生命值|AC|DC|尺|环|法术位|熟练加值|抗性|免疫|速度|先攻|选择|习得|获得|提升|重击|触及|专注|隐形|传送|召唤|投掷)/
+var POINTER = /(详见|见第|见后文|参考第|职业表|后文|列表|章节|一栏)/
+var LIMIT = /(次数|恢复|长休|短休|持续|直至|至多|不能|无法|限|结束|消耗)/
+var CHOICE = /(选择|习得|获得|自选)/
+
+function scoreSent(s) {
+  var sc = 0
+  if (MECH.test(s)) sc += 2
+  if (/\d/.test(s)) sc += 1
+  if (/可以|能够|必须|不能|直至|直到/.test(s)) sc += 1
+  if (POINTER.test(s) && !/(习得|选择|获得|次数|骰|d\d)/.test(s)) sc -= 4
+  if (/^(如同|例如|比如|举例)/.test(s)) sc -= 1
+  if (/^(你带着|你的)/.test(s) && !/(可以|习得|获得|能够)/.test(s)) sc -= 1
+  if (s.replace(/[。！？；：]/g, '').length < 8) sc -= 2
+  return sc
+}
+
+function tidy(s) {
+  return String(s || '').replace(/[。．.：:；;，,]\s*$/, '')
+}
+
+/** 自动凝练：抓「进入方式 / 核心效果 / 恢复限制」三类句子，压到一句话。 */
+function condense(desc) {
+  var text = cleanText(desc).replace(/\n/g, '')
+  if (!text) return ''
+  text = text.replace(/^(从)?第\s*\d+\s*级(起|时)?[，,]?\s*/, '')
+  text = text.replace(/[（(](?:详见|参见|见)[^）)]*[）)]/g, '')
+  text = text.replace(/[，,]?\s*(?:具体)?(?:见|详见)[^。；]*?(?:表|一栏|章节|后文)[^。；]*/g, '')
+  var list = splitLines(cleanText(text))
+  var pool = []
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i].x
+    if (list[i].t !== 'p') continue
+    if (/^(例如|比如)/.test(s)) continue
+    if (scoreSent(s) >= 2) pool.push(s)
+  }
+  if (!pool.length) {
+    var only = tidy(list.length ? list[0].x : text)
+    return only + (/[。…]$/.test(only) ? '' : '。')
+  }
+  var picked = [pool[0]]
+  var rest = pool.slice(1)
+  var lim = ''
+  var cho = ''
+  for (var j = 0; j < rest.length; j++) {
+    if (!lim && LIMIT.test(rest[j])) lim = rest[j]
+    else if (!cho && CHOICE.test(rest[j]) && rest[j].length < 46) cho = rest[j]
+  }
+  if (cho) picked.push(cho)
+  if (lim && lim !== cho) picked.push(lim)
+  var brief = ''
+  for (var k = 0; k < picked.length; k++) {
+    var t = tidy(picked[k])
+    if (!t) continue
+    brief += (brief ? '；' : '') + t
+  }
+  if (brief.length > 76) {
+    var cut = brief.slice(0, 74)
+    var p = Math.max(cut.lastIndexOf('；'), cut.lastIndexOf('，'))
+    brief = (p > 20 ? cut.slice(0, p) : cut) + '…'
+  }
+  return brief + (/[。…]$/.test(brief) ? '' : '。')
+}
+
+/** 「X法术」这类列表型特性：摘要只交代范围与解锁方式 */
+function isSpellListFeature(name, desc) {
+  return /法术$/.test(String(name || '')) && /(始终准备|准备着)/.test(String(desc || ''))
+}
+
+/**
+ * 取摘要：手写表优先 → 法术列表规则 → 自动凝练。
+ */
+function briefOf(edition, cls, sub, name, desc) {
+  var key = [edition, cls, sub || '', name].join('|')
+  if (BRIEF[key]) return BRIEF[key]
+  if (isSpellListFeature(name, desc)) {
+    return '始终准备该表所列法术（随职业等级逐步解锁），不占准备位、无需准备。'
+  }
+  return condense(desc)
+}
+
+/** 取详细块：法术列表型补一段按等级分组的神术清单 */
+function detailOf(edition, cls, sub, name, desc, spellList) {
+  var blocks = buildBlocks(desc)
+  if (spellList && spellList.length) {
+    var byLv = {}
+    var order = []
+    spellList.forEach(function (s) {
+      var lv = Number(s.atLv) || 0
+      if (!byLv[lv]) { byLv[lv] = []; order.push(lv) }
+      if (byLv[lv].indexOf(s.name) < 0) byLv[lv].push(s.name)
+    })
+    order.sort(function (a, b) { return a - b })
+    order.forEach(function (lv) {
+      blocks.push({ t: 'li', x: (lv > 0 ? lv + ' 级：' : '起始：') + byLv[lv].join('、') })
+    })
+  }
+  return blocks
+}
+
 module.exports = {
   baseLevelOf: baseLevelOf,
   levelMentions: levelMentions,
   splitScaling: splitScaling,
   mergeFeatureList: mergeFeatureList,
   parseFeatureChoices: parseFeatureChoices,
-  formatDescLines: formatDescLines
+  formatDescLines: formatDescLines,
+  cleanText: cleanText,
+  buildBlocks: buildBlocks,
+  condense: condense,
+  briefOf: briefOf,
+  detailOf: detailOf
 }
 
 /**

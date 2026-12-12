@@ -227,8 +227,9 @@
               <text class="cd-cs-skill-name">{{ft.name}}</text>
               <text class="cd-ft-kind {{ft.kind === '子职' ? 'is-sub' : ''}}">{{ft.kind}}</text>
               <text class="cd-cs-skill-attr" wx:if="{{ft.limit}}">{{ft.limit}}</text>
+              <text class="cd-ft-info" data-key="{{ft.rawKey}}" catchtap="showFeatureDetail">i</text>
             </view>
-            <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
+            <text class="cd-cs-skill-desc" wx:if="{{ft.brief}}">{{ft.brief}}</text>
             <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
             <text class="cd-choice" wx:if="{{ft.choice}}">已选：{{ft.choice}}</text>
           </view>
@@ -248,6 +249,7 @@
               <text class="cd-cs-skill-name">{{ft.name}}</text>
               <text class="cd-ft-kind {{ft.kind === '种族' ? 'is-race' : (ft.kind === '子职' ? 'is-sub' : '')}}">{{ft.kind}}</text>
               <text class="cd-cs-skill-attr" wx:if="{{ft.limit}}">{{ft.limit}}</text>
+              <text class="cd-ft-info" wx:if="{{ft.rawKey}}" data-key="{{ft.rawKey}}" catchtap="showFeatureDetail">i</text>
             </view>
             <text class="cd-cs-skill-desc" wx:if="{{ft.desc}}">{{ft.desc}}</text>
             <text class="cd-scale" wx:if="{{ft.scale}}">★ {{ft.scale}}</text>
@@ -402,6 +404,34 @@
           <text class="cd-detail-label">{{item.label}}</text>
           <text class="cd-detail-text">{{item.text}}</text>
         </view>
+      </scroll-view>
+    </view>
+  </view>
+  <!-- 特性详细弹窗（ⓘ） -->
+  <view class="cd-detail-mask" wx:if="{{featureDetail}}" catchtap="closeFeatureDetail">
+    <view class="cd-detail-panel" catchtap="stopProp">
+      <view class="cd-detail-head">
+        <view class="cd-detail-titles">
+          <text class="cd-detail-title">{{featureDetail.title}}</text>
+          <text class="cd-detail-en" wx:if="{{featureDetail.subtitle}}">{{featureDetail.subtitle}}</text>
+          <text class="cd-detail-en" wx:if="{{featureDetail.meta}}">{{featureDetail.meta}}</text>
+        </view>
+        <view class="cd-detail-close" catchtap="closeFeatureDetail">✕</view>
+      </view>
+      <scroll-view class="cd-detail-body" scroll-y show-scrollbar="{{false}}">
+        <block wx:for="{{featureDetail.blocks}}" wx:key="index" wx:for-item="b">
+          <view class="cd-ftb-box" wx:if="{{b.t === 'box'}}">
+            <text class="cd-ftb-box-h">{{b.h}}</text>
+            <text class="cd-ftb-box-x" wx:if="{{b.x}}">{{b.x}}</text>
+            <view class="cd-ftb-box-li" wx:for="{{b.items}}" wx:key="index" wx:for-item="it">
+              <text class="cd-ftb-dot">·</text><text class="cd-ftb-li-x">{{it}}</text>
+            </view>
+          </view>
+          <view class="cd-ftb-li" wx:elif="{{b.t === 'li'}}">
+            <text class="cd-ftb-dot">·</text><text class="cd-ftb-li-x">{{b.x}}</text>
+          </view>
+          <text class="cd-ftb-p" wx:else>{{b.x}}</text>
+        </block>
       </scroll-view>
     </view>
   </view>
