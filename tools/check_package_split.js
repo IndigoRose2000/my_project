@@ -77,7 +77,8 @@ function ignored(p) {
     return r === v
   })
 }
-var mainJs = walkJs(ROOT, function (name) { return name === 'sub' }).filter(function (f) { return !ignored(rel(f)) })
+var PKG_ROOTS = (app.subpackages || []).map(function (sp) { return sp.root })
+var mainJs = walkJs(ROOT, function (name) { return PKG_ROOTS.indexOf(name) >= 0 }).filter(function (f) { return !ignored(rel(f)) })
 var seen = {}
 function visit(f) {
   if (seen[f] || !fs.existsSync(f)) return
@@ -98,6 +99,31 @@ app.pages.forEach(function (p) {
 })
 mainJs.forEach(function (f) {
   if (!seen[f]) issues.push('主包内有未被主包入口使用的 js：' + rel(f))
+})
+
+// 分包内可达性（分包页面 + 主包入口可达的部分都算「有人用」）
+;(app.subpackages || []).forEach(function (sp) {
+  var root = abs(sp.root)
+  var pkgSeen = {}
+  function visitPkg(f) {
+    if (pkgSeen[f] || !fs.existsSync(f)) return
+    pkgSeen[f] = 1
+    requiresOf(f).forEach(visitPkg)
+  }
+  sp.pages.forEach(function (p) {
+    var page = sp.root + '/' + p
+    if (exists(page + '.js')) visitPkg(abs(page + '.js'))
+    if (!exists(page + '.json')) return
+    var cfg = JSON.parse(fs.readFileSync(abs(page + '.json'), 'utf8'))
+    Object.keys(cfg.usingComponents || {}).forEach(function (k) {
+      var v = cfg.usingComponents[k]
+      if (v[0] === '/') visitPkg(abs(v.slice(1) + '.js'))
+      else visitPkg(path.resolve(abs(sp.root), v + '.js'))
+    })
+  })
+  walkJs(root).forEach(function (f) {
+    if (!pkgSeen[f] && !ignored(rel(f))) issues.push('分包 ' + sp.name + ' 内有该分包未使用的 js：' + rel(f))
+  })
 })
 
 /* ---------------- 4. 体积 ---------------- */
@@ -122,10 +148,15 @@ function sizeOf(dir) {
 function mb(n) { return (n / 1048576).toFixed(2) + ' MB' }
 
 var all = sizeOf(ROOT)
-var sub = sizeOf(abs('sub'))
-console.log('主包（未压缩）: ' + mb(all.total - sub.total) + ' / ' + (all.files - sub.files) + ' 文件')
-console.log('分包 sub    : ' + mb(sub.total) + ' / ' + sub.files + ' 文件')
-console.log('页面数: 主包 ' + app.pages.length + '，分包 ' + pages.length)
+var pkgSum = { total: 0, files: 0 }
+PKG_ROOTS.forEach(function (r) {
+  var s = sizeOf(abs(r))
+  pkgSum.total += s.total
+  pkgSum.files += s.files
+  console.log('分包 ' + r.padEnd(8) + ': ' + mb(s.total) + ' / ' + s.files + ' 文件' + (s.total > 2048 * 1024 ? '  ❌超 2MB' : ''))
+})
+console.log('主包（未压缩）: ' + mb(all.total - pkgSum.total) + ' / ' + (all.files - pkgSum.files) + ' 文件')
+console.log('页面数: 主包 ' + app.pages.length + '，分包 ' + (pages.length - app.pages.length))
 
 if (issues.length) {
   console.log('\n问题 ' + issues.length + ' 条：')

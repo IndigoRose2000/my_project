@@ -24,10 +24,10 @@ var SCALE = req('sub/data/featureScaleData')
 var FSPELL = req('sub/data/featureSpellData')
 var CD14 = req('sub/data/characterData')
 var CD24 = req('sub/data/characterData2024')
-var SPELLS = req('sub/data/spells')
-var SPELL_META = req('sub/data/meta')
-var SPELL_DLC = req('sub/data/spellsDlc')
-var EQUIP = req('sub/data/equipment')
+var SPELLS = req('data/spells')
+var SPELL_META = req('data/meta')
+var SPELL_DLC = req('data/spellsDlc')
+var EQUIP = req('query/data/equipment')
 var SKF = req('sub/data/skillFeatData')
 var SKP = req('sub/data/skillProfData')
 var MAGIC = req('sub/data/magicItems')
@@ -73,7 +73,7 @@ SPELLS.spells.forEach(function (s) {
   })
 })
 table('spell_main', '01_法术', SPELL_COLS, spellMain,
-  '一行 = 一个法术的一个版本。同一法术两版内容独立成行，用「法术ID」串起来。来源 sub/data/spells.js（393 个法术）')
+  '一行 = 一个法术的一个版本。同一法术两版内容独立成行，用「法术ID」串起来。来源 data/spells.js（393 个法术）')
 
 var spellDlc = []
 SPELL_DLC.spells.forEach(function (s) {
@@ -87,7 +87,7 @@ SPELL_DLC.spells.forEach(function (s) {
 })
 table('spell_dlc', '02_法术_DLC',
   SPELL_COLS.slice(0, 19).concat(['来源代码', '来源书名', '来源集合']).concat(SPELL_COLS.slice(19)),
-  spellDlc, '扩展书 / 第三方 / 模组新增法术。来源 sub/data/spellsDlc.js（175 条）')
+  spellDlc, '扩展书 / 第三方 / 模组新增法术。来源 data/spellsDlc.js（175 条）')
 
 // 统计
 var statDims = {
@@ -523,7 +523,7 @@ function lc(n) { return (n < 10 ? '0' : '') + n }
 var meta = {
   generatedAt: ts.getFullYear() + '-' + lc(ts.getMonth() + 1) + '-' + lc(ts.getDate()) + ' ' +
     lc(ts.getHours()) + ':' + lc(ts.getMinutes()) + ':' + lc(ts.getSeconds()),
-  source: 'project_dnd_wx 静态数据（主包 services/ + 分包 sub/）',
+  source: 'project_dnd_wx 静态数据（主包 data+services / 分包 sub+query）',
   tables: Object.keys(T).map(function (k) {
     return { key: k, sheet: T[k].sheet, cols: T[k].columns.length, rows: T[k].rows.length, note: T[k].note }
   })

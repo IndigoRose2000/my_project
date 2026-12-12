@@ -1,18 +1,24 @@
 {
   "entryPagePath": "pages/home/home",
   "pages": [
-    "pages/home/home"
+    "pages/home/home",
+    "pages/spell/spell"
   ],
   "subpackages": [
+    {
+      "root": "query",
+      "name": "query",
+      "pages": [
+        "equipment/equipment"
+      ]
+    },
     {
       "root": "sub",
       "name": "builder",
       "pages": [
         "character/character",
         "character-detail/character-detail",
-        "magic/magic",
-        "spell/spell",
-        "equipment/equipment"
+        "magic/magic"
       ]
     }
   ],
@@ -20,7 +26,7 @@
     "pages/home/home": {
       "network": "all",
       "packages": [
-        "builder"
+        "query"
       ]
     }
   },

@@ -499,6 +499,6 @@ Page({
   onUnload: function () { clearTimeout(this._hideTimer) },
 
   onShareAppMessage: function () {
-    return { title: 'DND5e/5.5e 装备道具查询', path: '/sub/equipment/equipment' }
+    return { title: 'DND5e/5.5e 装备道具查询', path: '/query/equipment/equipment' }
   }
 })
